@@ -1,0 +1,46 @@
+/* Import shared styles - must be first */
+@import '@sequentyol/ui/styles/base.css';
+@import '@sequentyol/ui/styles/components.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Landing page specific styles */
+.hero-gradient {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+}
+
+.hero-pattern {
+  background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                    radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.project-card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-card-hover:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+}
+
+/* Animated background */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+.float-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+.float-animation-delayed {
+  animation: float 8s ease-in-out infinite;
+  animation-delay: -2s;
+}

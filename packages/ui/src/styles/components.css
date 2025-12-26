@@ -1,0 +1,302 @@
+/**
+ * Sequentyol Component Styles
+ * Theme-aware semantic component classes
+ */
+
+/* Button styles */
+.theme-button {
+  background-color: var(--color-primary);
+  color: white;
+  border: 2px solid transparent;
+}
+
+.theme-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.theme-button:focus {
+  border-color: var(--color-accent);
+}
+
+.theme-button-secondary {
+  background-color: var(--color-panel-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+}
+
+.theme-button-secondary:hover:not(:disabled) {
+  background-color: var(--color-hover);
+}
+
+.theme-button-danger {
+  background-color: #ef4444;
+  color: white;
+  border: 2px solid transparent;
+}
+
+.theme-button-danger:hover:not(:disabled) {
+  background-color: #dc2626;
+}
+
+.theme-button-ghost {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 2px solid transparent;
+}
+
+.theme-button-ghost:hover:not(:disabled) {
+  background-color: var(--color-hover);
+}
+
+/* Input styles */
+.theme-input {
+  background-color: var(--color-panel-bg);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.theme-input:focus {
+  border-color: var(--color-primary);
+  ring-color: var(--color-primary);
+}
+
+.theme-input::placeholder {
+  color: var(--color-muted);
+}
+
+/* Panel styles */
+.theme-panel {
+  background-color: var(--color-panel-bg);
+  border: 1px solid var(--color-border);
+}
+
+/* Text styles */
+.theme-heading {
+  color: var(--color-text);
+}
+
+.theme-primary {
+  color: var(--color-primary);
+}
+
+.theme-accent {
+  color: var(--color-accent);
+}
+
+.theme-muted {
+  color: var(--color-muted);
+}
+
+.theme-perfect {
+  color: var(--color-perfect);
+}
+
+.theme-cycle {
+  color: var(--color-cycle);
+}
+
+.theme-border {
+  border-color: var(--color-border);
+}
+
+.theme-error {
+  color: #ef4444;
+}
+
+.theme-warning {
+  color: #f59e0b;
+}
+
+/* Badge styles */
+.theme-badge-deficient {
+  background-color: var(--color-edge);
+  color: var(--color-text);
+}
+
+.theme-badge-perfect {
+  background-color: var(--color-perfect);
+  color: white;
+}
+
+.theme-badge-aspiring {
+  background-color: var(--color-aspiring);
+  color: #1e293b;
+}
+
+.theme-badge-abundant {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+.theme-badge-cycle {
+  background-color: var(--color-cycle);
+  color: white;
+}
+
+.theme-badge-terminal {
+  background-color: var(--color-muted);
+  color: white;
+}
+
+.theme-badge-colossally-abundant {
+  background-color: var(--color-colossally-abundant);
+  color: white;
+}
+
+.theme-badge-amicable {
+  background-color: var(--color-amicable);
+  color: white;
+}
+
+.theme-badge-sociable {
+  background-color: var(--color-sociable);
+  color: white;
+}
+
+/* Collatz-specific badges */
+.theme-badge-record-holder {
+  background-color: var(--color-record-holder);
+  color: white;
+}
+
+.theme-badge-high-peak {
+  background-color: var(--color-high-peak);
+  color: white;
+}
+
+/* Generic badge variants */
+.theme-badge-primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.theme-badge-secondary {
+  background-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.theme-badge-accent {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+.theme-badge-warning {
+  background-color: #f59e0b;
+  color: white;
+}
+
+/* Chip styles */
+.theme-chip {
+  background-color: var(--color-hover);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.theme-chip-cycle {
+  background-color: var(--color-cycle);
+  color: white;
+}
+
+.theme-chip-terminal {
+  background-color: var(--color-muted);
+  color: white;
+}
+
+.theme-chip-reachable {
+  background-color: var(--color-accent);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+/* Status styles */
+.theme-status-perfect {
+  background-color: var(--color-perfect);
+  color: white;
+}
+
+.theme-status-terminated {
+  background-color: var(--color-muted);
+  color: white;
+}
+
+.theme-status-cycle {
+  background-color: var(--color-cycle);
+  color: white;
+}
+
+.theme-status-default {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* Message styles */
+.theme-message-success {
+  background-color: #10b981;
+  color: white;
+}
+
+.theme-message-error {
+  background-color: #ef4444;
+  color: white;
+}
+
+/* Scrollbar styles */
+.theme-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.theme-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.theme-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 4px;
+}
+
+.theme-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-muted);
+}
+
+/* Graph background */
+.theme-graph-bg {
+  background-color: var(--color-panel-bg);
+  position: relative;
+}
+
+/* Card styles */
+.theme-card {
+  background-color: var(--color-panel-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Link styles */
+.theme-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.theme-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* Divider */
+.theme-divider {
+  border-color: var(--color-border);
+}

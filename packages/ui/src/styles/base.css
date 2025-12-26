@@ -1,0 +1,149 @@
+/**
+ * Sequentyol Base Styles
+ * Theme-aware CSS custom properties
+ */
+
+/* Light theme */
+:root[data-theme='light'] {
+  --color-bg: #f9fafb;
+  --color-text: #334155;
+  --color-primary: #4f46e5;
+  --color-accent: #0ea5e9;
+  --color-edge: #cbd5e1;
+  --color-border: #e2e8f0;
+  --color-panel-bg: #ffffff;
+  --color-muted: #64748b;
+  --color-hover: #f1f5f9;
+  /* Semantic colors */
+  --color-perfect: #f59e0b;
+  --color-aspiring: #fbbf24;
+  --color-cycle: #d946ef;
+  --color-terminal: #64748b;
+  --color-amicable: #ec4899;
+  --color-sociable: #8b5cf6;
+  --color-colossally-abundant: #10b981;
+  /* Collatz-specific */
+  --color-record-holder: #ef4444;
+  --color-high-peak: #f97316;
+}
+
+/* Natural theme */
+:root[data-theme='natural'] {
+  --color-bg: #fafaf5;
+  --color-text: #374151;
+  --color-primary: #65a30d;
+  --color-accent: #f97316;
+  --color-edge: #a8a29e;
+  --color-border: #d6d3d1;
+  --color-panel-bg: #ffffff;
+  --color-muted: #78716c;
+  --color-hover: #f5f5f0;
+  /* Semantic colors */
+  --color-perfect: #eab308;
+  --color-aspiring: #fbbf24;
+  --color-cycle: #ea580c;
+  --color-terminal: #57534e;
+  --color-amicable: #db2777;
+  --color-sociable: #7c3aed;
+  --color-colossally-abundant: #059669;
+  /* Collatz-specific */
+  --color-record-holder: #dc2626;
+  --color-high-peak: #ea580c;
+}
+
+/* Dark theme */
+:root[data-theme='dark'] {
+  --color-bg: #0f172a;
+  --color-text: #e2e8f0;
+  --color-primary: #38bdf8;
+  --color-accent: #f472b6;
+  --color-edge: #475569;
+  --color-border: #1e293b;
+  --color-panel-bg: #1e293b;
+  --color-muted: #94a3b8;
+  --color-hover: #334155;
+  /* Semantic colors */
+  --color-perfect: #fbbf24;
+  --color-aspiring: #fde047;
+  --color-cycle: #f472b6;
+  --color-terminal: #94a3b8;
+  --color-amicable: #f472b6;
+  --color-sociable: #a78bfa;
+  --color-colossally-abundant: #34d399;
+  /* Collatz-specific */
+  --color-record-holder: #f87171;
+  --color-high-peak: #fb923c;
+}
+
+/* Base styles */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Dark mode shimmer effect */
+:root[data-theme='dark'] .theme-graph-bg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(56, 189, 248, 0.1) 0%,
+    transparent 50%
+  );
+  animation: shimmer 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

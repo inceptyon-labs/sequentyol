@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Decorative circles (representing graph nodes) -->
+  <circle cx="150" cy="200" r="40" fill="#6366f1" opacity="0.3"/>
+  <circle cx="250" cy="350" r="30" fill="#8b5cf6" opacity="0.3"/>
+  <circle cx="100" cy="450" r="25" fill="#a78bfa" opacity="0.3"/>
+  <circle cx="1050" cy="180" r="35" fill="#6366f1" opacity="0.3"/>
+  <circle cx="1100" cy="400" r="45" fill="#8b5cf6" opacity="0.3"/>
+  <circle cx="950" cy="500" r="20" fill="#a78bfa" opacity="0.3"/>
+
+  <!-- Connecting lines -->
+  <line x1="150" y1="200" x2="250" y2="350" stroke="#6366f1" stroke-width="2" opacity="0.3"/>
+  <line x1="250" y1="350" x2="100" y2="450" stroke="#8b5cf6" stroke-width="2" opacity="0.3"/>
+  <line x1="1050" y1="180" x2="1100" y2="400" stroke="#6366f1" stroke-width="2" opacity="0.3"/>
+  <line x1="1100" y1="400" x2="950" y2="500" stroke="#8b5cf6" stroke-width="2" opacity="0.3"/>
+
+  <!-- Main title -->
+  <text x="600" y="260" font-family="system-ui, -apple-system, sans-serif" font-size="120" font-weight="900" fill="white" text-anchor="middle" letter-spacing="8">ALYQON</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="400" fill="#94a3b8" text-anchor="middle">Visual Aliquot Sum &amp; Sequence Explorer</text>
+
+  <!-- Tagline -->
+  <text x="600" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="300" fill="#64748b" text-anchor="middle">Discover Perfect, Amicable &amp; Sociable Numbers</text>
+
+  <!-- Accent line -->
+  <rect x="450" y="460" width="300" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Domain -->
+  <text x="600" y="560" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#6366f1" text-anchor="middle">alyqon.inceptyon.io</text>
+</svg>

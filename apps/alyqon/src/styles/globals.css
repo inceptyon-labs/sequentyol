@@ -1,0 +1,9 @@
+/* Import shared base styles - these provide all theme CSS variables */
+@import '@sequentyol/ui/styles/base.css';
+@import '@sequentyol/ui/styles/components.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Alyqon uses the same theme variables as the shared package, no overrides needed */
