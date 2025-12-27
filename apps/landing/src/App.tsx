@@ -2,7 +2,7 @@
  * Sequentyol Landing Page App
  */
 
-import { ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { ThemeSwitcher, useTheme, Footer } from '@sequentyol/ui';
 import { Hero } from './components/Hero';
 import { ProjectGrid } from './components/ProjectGrid';
 
@@ -29,37 +29,7 @@ function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t theme-border py-8">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-0">
-                <img src="/s.png" alt="" className="h-6 w-auto" />
-                <span className="font-display font-bold theme-primary -ml-2">equentyol</span>
-              </div>
-              <span className="theme-muted">by Inceptyon Labs</span>
-            </div>
-            <div className="flex items-center gap-6">
-              <a
-                href="https://github.com/inceptyon-labs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="theme-link text-sm"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://ko-fi.com/inceptyon"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="theme-link text-sm"
-              >
-                Support
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

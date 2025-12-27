@@ -1,46 +1,71 @@
 /**
- * Common footer layout component
+ * Common footer layout component with support section
  */
 
-import type { ReactNode } from 'react';
-
-interface FooterLink {
-  label: string;
-  href: string;
-  external?: boolean;
-}
+import { SupportButton } from '../components/SupportButton';
 
 interface FooterProps {
-  brand?: string;
-  links?: FooterLink[];
-  actions?: ReactNode;
+  /** App name to display (e.g., "Alyqon", "Collatz") */
+  appName?: string;
+  /** Optional additional info text */
+  infoText?: string;
+  /** Optional link for more info about the app/topic */
+  infoLink?: {
+    label: string;
+    href: string;
+  };
   className?: string;
 }
 
-export function Footer({ brand = 'Sequentyol', links = [], actions, className = '' }: FooterProps) {
+export function Footer({ appName, infoText, infoLink, className = '' }: FooterProps) {
   return (
-    <footer
-      className={`flex flex-wrap items-center justify-between gap-4 px-4 py-3 border-t theme-panel theme-border ${className}`}
-    >
-      <div className="flex items-center gap-4">
-        <span className="text-sm theme-muted">{brand}</span>
-        {links.length > 0 && (
-          <nav className="flex items-center gap-3">
-            {links.map((link) => (
+    <footer className={`border-t theme-border py-6 ${className}`}>
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex flex-col gap-4">
+          {/* Support Section */}
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
+            <span className="text-sm theme-muted">Support development:</span>
+            <SupportButton />
+          </div>
+
+          {/* Info Row */}
+          <div className="flex flex-col sm:flex-row gap-2 items-center justify-between text-sm theme-muted border-t theme-border pt-4">
+            <div className="flex items-center gap-2">
+              {appName && (
+                <>
+                  <span className="font-semibold theme-text">{appName}</span>
+                  <span>•</span>
+                </>
+              )}
+              <span>Brought to you by Inceptyon Labs</span>
+            </div>
+            <div className="flex items-center gap-4">
+              {infoLink && (
+                <>
+                  <a
+                    href={infoLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline theme-primary"
+                  >
+                    {infoLink.label}
+                  </a>
+                  {infoText && <span>•</span>}
+                </>
+              )}
+              {infoText && <span>{infoText}</span>}
               <a
-                key={link.href}
-                href={link.href}
-                className="text-sm theme-link"
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
+                href="https://twitter.com/inceptyonlabs"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline theme-primary"
               >
-                {link.label}
+                @inceptyonlabs
               </a>
-            ))}
-          </nav>
-        )}
+            </div>
+          </div>
+        </div>
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </footer>
   );
 }

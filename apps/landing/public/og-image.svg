@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#4F46E5"/>
+      <stop offset="50%" style="stop-color:#7C3AED"/>
+      <stop offset="100%" style="stop-color:#DB2777"/>
+    </linearGradient>
+    <linearGradient id="node1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="node2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06b6d4"/>
+      <stop offset="100%" style="stop-color:#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="node3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ec4899"/>
+      <stop offset="100%" style="stop-color:#f43f5e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Grid pattern -->
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="0.5" opacity="0.3"/>
+  </pattern>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <!-- Decorative graph nodes - left side -->
+  <circle cx="120" cy="180" r="35" fill="url(#node1)" opacity="0.6"/>
+  <circle cx="200" cy="320" r="28" fill="url(#node2)" opacity="0.5"/>
+  <circle cx="80" cy="450" r="22" fill="url(#node3)" opacity="0.4"/>
+  <line x1="120" y1="180" x2="200" y2="320" stroke="#6366f1" stroke-width="2" opacity="0.4"/>
+  <line x1="200" y1="320" x2="80" y2="450" stroke="#06b6d4" stroke-width="2" opacity="0.3"/>
+
+  <!-- Decorative graph nodes - right side -->
+  <circle cx="1080" cy="160" r="30" fill="url(#node2)" opacity="0.5"/>
+  <circle cx="1120" cy="350" r="40" fill="url(#node1)" opacity="0.6"/>
+  <circle cx="1000" cy="480" r="25" fill="url(#node3)" opacity="0.4"/>
+  <line x1="1080" y1="160" x2="1120" y2="350" stroke="#6366f1" stroke-width="2" opacity="0.4"/>
+  <line x1="1120" y1="350" x2="1000" y2="480" stroke="#ec4899" stroke-width="2" opacity="0.3"/>
+
+  <!-- Main title -->
+  <text x="600" y="250" font-family="system-ui, -apple-system, sans-serif" font-size="110" font-weight="900" fill="white" text-anchor="middle" letter-spacing="6">SEQUENTYOL</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="330" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="400" fill="#94a3b8" text-anchor="middle">Interactive Mathematical Sequence Visualizations</text>
+
+  <!-- Tagline -->
+  <text x="600" y="400" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="300" fill="#64748b" text-anchor="middle">Explore Aliquot Sums, Collatz Conjecture &amp; More</text>
+
+  <!-- Accent line -->
+  <rect x="400" y="440" width="400" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Domain -->
+  <text x="600" y="540" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500" fill="#6366f1" text-anchor="middle">sequentyol.com</text>
+</svg>

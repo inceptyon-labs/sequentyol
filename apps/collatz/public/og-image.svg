@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Hailstone sequence visualization (left) -->
+  <g opacity="0.4">
+    <!-- Sequence path going up and down like hailstones -->
+    <polyline points="80,500 120,300 160,450 200,200 240,350 280,150 320,280"
+              fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="80" cy="500" r="8" fill="#6366f1"/>
+    <circle cx="120" cy="300" r="8" fill="#8b5cf6"/>
+    <circle cx="160" cy="450" r="8" fill="#6366f1"/>
+    <circle cx="200" cy="200" r="8" fill="#a78bfa"/>
+    <circle cx="240" cy="350" r="8" fill="#8b5cf6"/>
+    <circle cx="280" cy="150" r="8" fill="#c4b5fd"/>
+    <circle cx="320" cy="280" r="8" fill="#a78bfa"/>
+  </g>
+
+  <!-- Reverse tree visualization (right) -->
+  <g opacity="0.4">
+    <!-- Tree branching from 1 -->
+    <circle cx="1100" cy="315" r="20" fill="#6366f1"/>
+    <text x="1100" y="322" font-family="system-ui" font-size="16" fill="white" text-anchor="middle">1</text>
+
+    <line x1="1080" y1="315" x2="1020" y2="250" stroke="#8b5cf6" stroke-width="2"/>
+    <circle cx="1020" cy="250" r="15" fill="#8b5cf6"/>
+    <text x="1020" y="255" font-family="system-ui" font-size="12" fill="white" text-anchor="middle">2</text>
+
+    <line x1="1080" y1="315" x2="1020" y2="380" stroke="#8b5cf6" stroke-width="2"/>
+    <circle cx="1020" cy="380" r="15" fill="#8b5cf6"/>
+    <text x="1020" y="385" font-family="system-ui" font-size="12" fill="white" text-anchor="middle">4</text>
+
+    <line x1="1005" y1="250" x2="950" y2="200" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="950" cy="200" r="12" fill="#a78bfa"/>
+
+    <line x1="1005" y1="250" x2="950" y2="280" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="950" cy="280" r="12" fill="#a78bfa"/>
+
+    <line x1="1005" y1="380" x2="950" y2="350" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="950" cy="350" r="12" fill="#a78bfa"/>
+
+    <line x1="1005" y1="380" x2="950" y2="430" stroke="#a78bfa" stroke-width="2"/>
+    <circle cx="950" cy="430" r="12" fill="#a78bfa"/>
+  </g>
+
+  <!-- Main title -->
+  <text x="600" y="240" font-family="system-ui, -apple-system, sans-serif" font-size="100" font-weight="900" fill="white" text-anchor="middle" letter-spacing="6">COLLATZ</text>
+
+  <!-- Formula -->
+  <text x="600" y="310" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="300" fill="#a78bfa" text-anchor="middle">3n + 1</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="380" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="400" fill="#94a3b8" text-anchor="middle">Interactive Conjecture Visualizer</text>
+
+  <!-- Tagline -->
+  <text x="600" y="430" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="300" fill="#64748b" text-anchor="middle">Explore Sequences, Stopping Times &amp; Reverse Trees</text>
+
+  <!-- Accent line -->
+  <rect x="450" y="465" width="300" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Domain -->
+  <text x="600" y="550" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#6366f1" text-anchor="middle">collatz.sequentyol.com</text>
+</svg>

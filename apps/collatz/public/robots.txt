@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://collatz.sequentyol.com/sitemap.xml

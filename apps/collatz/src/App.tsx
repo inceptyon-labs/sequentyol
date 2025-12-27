@@ -74,11 +74,12 @@ function App() {
 
       {/* Footer */}
       <Footer
-        brand="Collatz Visualizer"
-        links={[
-          { label: 'Sequentyol', href: 'https://sequentyol.com', external: true },
-          { label: 'GitHub', href: 'https://github.com', external: true },
-        ]}
+        appName="Collatz"
+        infoLink={{
+          label: 'About Collatz Conjecture',
+          href: 'https://en.wikipedia.org/wiki/Collatz_conjecture',
+        }}
+        infoText="Local & Offline"
       />
     </div>
   );

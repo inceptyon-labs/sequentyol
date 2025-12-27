@@ -11,8 +11,7 @@ export function SupportButton() {
 
   const handleEthClick = () => {
     // Try to open MetaMask/wallet first
-    if (typeof window.ethereum !== 'undefined') {
-      // MetaMask or similar wallet is installed
+    if (typeof window !== 'undefined' && typeof window.ethereum !== 'undefined') {
       window.location.href = `ethereum:${ETH_ADDRESS}`;
     } else {
       // No wallet - copy to clipboard

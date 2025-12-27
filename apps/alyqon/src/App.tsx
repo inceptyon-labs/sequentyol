@@ -4,13 +4,13 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
+import { Footer } from '@sequentyol/ui';
 import { GraphView } from './components/GraphView';
 import { SequencePanel } from './components/SequencePanel';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { NodeModal } from './components/NodeModal';
 import { ComputePanel } from './components/ComputePanel';
-import { SupportButton } from './components/SupportButton';
 import logo from '../assets/logo.png';
 
 const MIN_SIDEBAR_WIDTH = 320;
@@ -180,36 +180,14 @@ function App() {
       </main>
 
       {/* Footer */}
-      <footer className="theme-panel border-t mt-auto">
-        <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col gap-4">
-            {/* Support Section */}
-            <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
-              <span className="text-sm theme-muted">Support development:</span>
-              <SupportButton />
-            </div>
-
-            {/* Info Row */}
-            <div className="flex flex-col sm:flex-row gap-2 items-center justify-between text-sm theme-muted border-t border-current/10 pt-4">
-              <div>
-                Brought to you by Inceptyon Labs
-              </div>
-              <div className="flex items-center gap-4">
-                <a
-                  href="https://en.wikipedia.org/wiki/Aliquot_sequence"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline theme-primary"
-                >
-                  About Aliquot Sequences
-                </a>
-                <span>•</span>
-                <span>Local & Offline</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer
+        appName="Alyqon"
+        infoLink={{
+          label: 'About Aliquot Sequences',
+          href: 'https://en.wikipedia.org/wiki/Aliquot_sequence',
+        }}
+        infoText="Local & Offline"
+      />
     </div>
   );
 }
