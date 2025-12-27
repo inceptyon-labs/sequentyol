@@ -7,9 +7,11 @@ import { useCollatzStore, type HighlightMode } from '../state/store';
 
 export function SettingsPanel() {
   const viewMode = useCollatzStore((s) => s.viewMode);
+  const chartMode = useCollatzStore((s) => s.chartMode);
   const highlightMode = useCollatzStore((s) => s.highlightMode);
   const showRecordHolders = useCollatzStore((s) => s.showRecordHolders);
   const setViewMode = useCollatzStore((s) => s.setViewMode);
+  const setChartMode = useCollatzStore((s) => s.setChartMode);
   const setHighlightMode = useCollatzStore((s) => s.setHighlightMode);
   const setShowRecordHolders = useCollatzStore((s) => s.setShowRecordHolders);
 
@@ -41,8 +43,31 @@ export function SettingsPanel() {
         </p>
       </div>
 
-      {/* Highlight mode (only for forward view) */}
+      {/* Chart mode toggle (only for forward view) */}
       {viewMode === 'forward' && (
+        <div className="space-y-2">
+          <label className="text-sm text-[var(--muted)]">Chart Type</label>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setChartMode('graph')}
+              variant={chartMode === 'graph' ? 'primary' : 'secondary'}
+              className="flex-1"
+            >
+              Graph
+            </Button>
+            <Button
+              onClick={() => setChartMode('hailstone')}
+              variant={chartMode === 'hailstone' ? 'primary' : 'secondary'}
+              className="flex-1"
+            >
+              Hailstone
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Highlight mode (only for forward view with graph) */}
+      {viewMode === 'forward' && chartMode === 'graph' && (
         <div className="space-y-2">
           <label className="text-sm text-[var(--muted)]">Highlight By</label>
           <div className="flex flex-col gap-1">
@@ -68,7 +93,7 @@ export function SettingsPanel() {
       )}
 
       {/* Show record holders toggle */}
-      {viewMode === 'forward' && (
+      {viewMode === 'forward' && chartMode === 'graph' && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-[var(--text)]">Show Record Holders</span>
           <button
@@ -87,55 +112,57 @@ export function SettingsPanel() {
       )}
 
       {/* Legend */}
-      <div className="space-y-2">
-        <label className="text-sm text-[var(--muted)]">Legend</label>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[var(--cycle)]" />
-            <span className="text-[var(--text)]">Cycle (1,2,4)</span>
+      {(chartMode === 'graph' || viewMode === 'tree') && (
+        <div className="space-y-2">
+          <label className="text-sm text-[var(--muted)]">Legend</label>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-[var(--cycle)]" />
+              <span className="text-[var(--text)]">Cycle (1,2,4)</span>
+            </div>
+            {viewMode === 'forward' && chartMode === 'graph' && (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
+                  <span className="text-[var(--text)]">Quick (&lt;10)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
+                  <span className="text-[var(--text)]">Normal</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
+                  <span className="text-[var(--text)]">Long</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--aspiring)]" />
+                  <span className="text-[var(--text)]">Very Long</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--perfect)]" />
+                  <span className="text-[var(--text)]">Record</span>
+                </div>
+              </>
+            )}
+            {viewMode === 'tree' && (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
+                  <span className="text-[var(--text)]">Root</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
+                  <span className="text-[var(--text)]">Shallow</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
+                  <span className="text-[var(--text)]">Deep</span>
+                </div>
+              </>
+            )}
           </div>
-          {viewMode === 'forward' && (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
-                <span className="text-[var(--text)]">Quick (&lt;10)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
-                <span className="text-[var(--text)]">Normal</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
-                <span className="text-[var(--text)]">Long</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--aspiring)]" />
-                <span className="text-[var(--text)]">Very Long</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--perfect)]" />
-                <span className="text-[var(--text)]">Record</span>
-              </div>
-            </>
-          )}
-          {viewMode === 'tree' && (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
-                <span className="text-[var(--text)]">Root</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
-                <span className="text-[var(--text)]">Shallow</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
-                <span className="text-[var(--text)]">Deep</span>
-              </div>
-            </>
-          )}
         </div>
-      </div>
+      )}
     </Panel>
   );
 }

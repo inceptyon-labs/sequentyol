@@ -18,6 +18,7 @@ import {
 } from '../core';
 
 export type ViewMode = 'forward' | 'tree';
+export type ChartMode = 'graph' | 'hailstone';
 export type HighlightMode = 'stoppingTime' | 'peak' | 'none';
 
 export interface CollatzState {
@@ -33,6 +34,7 @@ export interface CollatzState {
 
   // UI state
   viewMode: ViewMode;
+  chartMode: ChartMode;
   highlightMode: HighlightMode;
   showRecordHolders: boolean;
   selectedNode: number | null;
@@ -47,6 +49,7 @@ export interface CollatzState {
   computeRange: (start: number, end: number) => void;
   buildTree: (root: number, depth?: number) => void;
   setViewMode: (mode: ViewMode) => void;
+  setChartMode: (mode: ChartMode) => void;
   setHighlightMode: (mode: HighlightMode) => void;
   setShowRecordHolders: (show: boolean) => void;
   selectNode: (n: number | null) => void;
@@ -67,6 +70,7 @@ export const useCollatzStore = create<CollatzState>()(
       tree: null,
       flatTree: null,
       viewMode: 'forward',
+      chartMode: 'graph',
       highlightMode: 'stoppingTime',
       showRecordHolders: true,
       selectedNode: null,
@@ -153,6 +157,8 @@ export const useCollatzStore = create<CollatzState>()(
 
       setViewMode: (mode: ViewMode) => set({ viewMode: mode }),
 
+      setChartMode: (mode: ChartMode) => set({ chartMode: mode }),
+
       setHighlightMode: (mode: HighlightMode) => set({ highlightMode: mode }),
 
       setShowRecordHolders: (show: boolean) => set({ showRecordHolders: show }),
@@ -205,6 +211,7 @@ export const useCollatzStore = create<CollatzState>()(
       name: 'collatz:v1',
       partialize: (state) => ({
         viewMode: state.viewMode,
+        chartMode: state.chartMode,
         highlightMode: state.highlightMode,
         showRecordHolders: state.showRecordHolders,
         treeDepth: state.treeDepth,

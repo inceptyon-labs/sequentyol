@@ -178,10 +178,11 @@ export function CollatzGraphView() {
         graphData={graphData}
         nodeId="id"
         nodeCanvasObject={drawNode}
+        nodeCanvasObjectMode={() => 'replace'}
         nodePointerAreaPaint={(node, color, ctx) => {
           const size = getNodeSize(node);
           ctx.beginPath();
-          ctx.arc(node.x ?? 0, node.y ?? 0, size + 2, 0, 2 * Math.PI);
+          ctx.arc(node.x ?? 0, node.y ?? 0, size + 5, 0, 2 * Math.PI);
           ctx.fillStyle = color;
           ctx.fill();
         }}
@@ -190,8 +191,11 @@ export function CollatzGraphView() {
         linkDirectionalArrowLength={4}
         linkDirectionalArrowRelPos={1}
         onNodeClick={handleNodeClick}
+        onNodeDrag={(node) => {
+          node.fx = node.x;
+          node.fy = node.y;
+        }}
         onNodeDragEnd={(node) => {
-          // Fix node position after drag
           node.fx = node.x;
           node.fy = node.y;
         }}

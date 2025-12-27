@@ -7,6 +7,7 @@ import { Header, Footer, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import {
   CollatzGraphView,
   TreeView,
+  HailstoneChart,
   ComputePanel,
   SequencePanel,
   SettingsPanel,
@@ -18,6 +19,7 @@ import { useCollatzStore } from './state/store';
 function App() {
   const { theme, setTheme } = useTheme();
   const viewMode = useCollatzStore((s) => s.viewMode);
+  const chartMode = useCollatzStore((s) => s.chartMode);
 
   // Apply theme class to document
   useEffect(() => {
@@ -54,7 +56,11 @@ function App() {
 
         {/* Graph area */}
         <div className="flex-1 relative">
-          {viewMode === 'forward' ? <CollatzGraphView /> : <TreeView />}
+          {viewMode === 'forward' ? (
+            chartMode === 'hailstone' ? <HailstoneChart /> : <CollatzGraphView />
+          ) : (
+            <TreeView />
+          )}
         </div>
 
         {/* Right sidebar */}
