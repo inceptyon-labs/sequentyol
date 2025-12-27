@@ -24,7 +24,7 @@ const projects: Project[] = [
     description:
       'Visualize aliquot sums and discover perfect, amicable, and sociable numbers. Explore the fascinating world of divisor sequences through interactive graph exploration.',
     url: 'https://alyqon.sequentyol.com',
-    icon: '\u221E', // infinity symbol
+    icon: '/alyqon.png',
     features: ['Perfect Numbers', 'Amicable Pairs', 'Cycle Detection', 'Special Cases'],
     status: 'live',
     gradient: 'bg-gradient-to-br from-indigo-500 to-purple-600',
@@ -36,7 +36,7 @@ const projects: Project[] = [
     description:
       'Explore the infamous 3n+1 problem with stopping times, record holders, and reverse tree views. See how every number eventually reaches the 4-2-1 cycle.',
     url: 'https://collatz.sequentyol.com',
-    icon: '\uD83C\uDF00', // cyclone
+    icon: '/collatz.png',
     features: ['Stopping Time', 'Record Holders', 'Tree View', 'Peak Analysis'],
     status: 'live',
     gradient: 'bg-gradient-to-br from-cyan-500 to-blue-600',
@@ -65,7 +65,7 @@ export function ProjectGrid() {
               tagline={project.tagline}
               description={project.description}
               url={project.url}
-              icon={<span>{project.icon}</span>}
+              icon={<img src={project.icon} alt={project.name} className="w-14 h-14 object-contain" />}
               features={project.features}
               status={project.status}
               gradient={project.gradient}

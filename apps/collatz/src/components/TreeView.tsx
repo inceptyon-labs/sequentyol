@@ -155,6 +155,13 @@ export function TreeView() {
         linkDirectionalArrowLength={4}
         linkDirectionalArrowRelPos={1}
         onNodeClick={handleNodeClick}
+        onNodeDragEnd={(node) => {
+          node.fx = node.x;
+          node.fy = node.y;
+        }}
+        enableNodeDrag={true}
+        enablePanInteraction={true}
+        enableZoomInteraction={true}
         backgroundColor={themeColors.bg}
         d3AlphaDecay={0.02}
         d3VelocityDecay={0.3}

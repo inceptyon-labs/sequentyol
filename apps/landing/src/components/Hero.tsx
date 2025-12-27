@@ -19,9 +19,10 @@ export function Hero() {
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 text-center">
-        <h1 className="text-5xl md:text-7xl font-display font-black mb-6 theme-heading">
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-            Sequentyol
+        <h1 className="text-5xl md:text-7xl font-display font-black mb-6 theme-heading flex items-center justify-center gap-0">
+          <img src="/s.png" alt="" className="h-16 md:h-24 w-auto" />
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500 -ml-7 md:-ml-10">
+            equentyol
           </span>
         </h1>
 

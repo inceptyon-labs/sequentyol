@@ -50,10 +50,10 @@ export function SettingsPanel() {
               <button
                 key={mode}
                 onClick={() => setHighlightMode(mode)}
-                className={`text-left px-3 py-2 rounded text-sm transition-colors ${
+                className={`text-left px-3 py-2 rounded text-sm transition-colors border ${
                   highlightMode === mode
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'bg-[var(--panel-bg)] text-[var(--text)] hover:bg-[var(--hover)]'
+                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                    : 'bg-[var(--hover)] text-[var(--text)] border-[var(--border)] hover:border-[var(--accent)]'
                 }`}
               >
                 {mode === 'stoppingTime'

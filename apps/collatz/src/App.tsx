@@ -11,6 +11,7 @@ import {
   SequencePanel,
   SettingsPanel,
   RecordHolders,
+  ResizableSidebar,
 } from './components';
 import { useCollatzStore } from './state/store';
 
@@ -31,9 +32,12 @@ function App() {
         title="Collatz"
         subtitle="3n+1 Problem Visualizer"
         logo={
-          <a href="https://sequentyol.com" className="text-[var(--accent)] hover:underline text-sm">
-            Sequentyol
-          </a>
+          <div className="flex items-center gap-3">
+            <img src="/collatz.png" alt="Collatz" className="h-10 w-auto" />
+            <a href="https://sequentyol.com" className="text-[var(--muted)] hover:text-[var(--accent)] text-xs">
+              ← Sequentyol
+            </a>
+          </div>
         }
         actions={<ThemeSwitcher theme={theme} setTheme={setTheme} />}
       />
@@ -41,10 +45,12 @@ function App() {
       {/* Main content */}
       <main className="flex-1 flex overflow-hidden">
         {/* Left sidebar */}
-        <aside className="w-72 flex-shrink-0 border-r border-[var(--border)] overflow-y-auto p-4 space-y-4">
-          <ComputePanel />
-          <SettingsPanel />
-        </aside>
+        <ResizableSidebar side="left" defaultWidth={288} minWidth={240} maxWidth={400}>
+          <aside className="h-full border-r border-[var(--border)] overflow-y-auto p-4 space-y-4">
+            <ComputePanel />
+            <SettingsPanel />
+          </aside>
+        </ResizableSidebar>
 
         {/* Graph area */}
         <div className="flex-1 relative">
@@ -52,10 +58,12 @@ function App() {
         </div>
 
         {/* Right sidebar */}
-        <aside className="w-72 flex-shrink-0 border-l border-[var(--border)] overflow-y-auto p-4 space-y-4">
-          <SequencePanel />
-          <RecordHolders />
-        </aside>
+        <ResizableSidebar side="right" defaultWidth={288} minWidth={240} maxWidth={400}>
+          <aside className="h-full border-l border-[var(--border)] overflow-y-auto p-4 space-y-4">
+            <SequencePanel />
+            <RecordHolders />
+          </aside>
+        </ResizableSidebar>
       </main>
 
       {/* Footer */}

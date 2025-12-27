@@ -4,18 +4,24 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Collatz-specific overrides */
-:root {
-  /* Semantic colors for Collatz */
-  --cycle: #22c55e; /* 4-2-1 cycle (green) */
-}
-
-.theme-natural {
-  --cycle: #059669;
-}
-
-.theme-dark {
-  --cycle: #4ade80;
+/* Alias color variables for convenience */
+:root,
+:root[data-theme='light'],
+:root[data-theme='natural'],
+:root[data-theme='dark'] {
+  --bg: var(--color-bg);
+  --text: var(--color-text);
+  --primary: var(--color-primary);
+  --accent: var(--color-accent);
+  --edge: var(--color-edge);
+  --border: var(--color-border);
+  --panel-bg: var(--color-panel-bg);
+  --muted: var(--color-muted);
+  --hover: var(--color-hover);
+  --perfect: var(--color-perfect);
+  --aspiring: var(--color-aspiring);
+  --cycle: var(--color-cycle);
+  --terminal: var(--color-terminal);
 }
 
 /* Smooth transitions */
@@ -26,9 +32,16 @@
 /* Range input styling */
 input[type='range'] {
   -webkit-appearance: none;
+  appearance: none;
   height: 6px;
   border-radius: 3px;
-  background: var(--panel-bg);
+  background: var(--border);
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
 }
 
 input[type='range']::-webkit-slider-thumb {
@@ -38,6 +51,13 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 50%;
   background: var(--accent);
   cursor: pointer;
+  margin-top: -5px;
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
 }
 
 input[type='range']::-moz-range-thumb {

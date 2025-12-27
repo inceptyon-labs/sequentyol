@@ -47,7 +47,7 @@ export function ProjectCard({
         </div>
 
         {/* Icon */}
-        <div className={`w-16 h-16 rounded-xl flex items-center justify-center text-3xl mb-4 ${gradient}`}>
+        <div className="w-16 h-16 rounded-xl flex items-center justify-center mb-4 theme-panel border theme-border">
           {icon}
         </div>
 

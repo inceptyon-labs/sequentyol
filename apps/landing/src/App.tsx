@@ -14,8 +14,9 @@ function App() {
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-opacity-80 theme-panel border-b theme-border">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-display font-bold theme-primary">Sequentyol</span>
+          <a href="/" className="flex items-center gap-0">
+            <img src="/s.png" alt="" className="h-8 w-auto" />
+            <span className="text-2xl font-display font-bold theme-primary -ml-3">equentyol</span>
           </a>
           <ThemeSwitcher theme={theme} setTheme={setTheme} />
         </div>
@@ -32,7 +33,10 @@ function App() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <span className="font-display font-bold theme-primary">Sequentyol</span>
+              <div className="flex items-center gap-0">
+                <img src="/s.png" alt="" className="h-6 w-auto" />
+                <span className="font-display font-bold theme-primary -ml-2">equentyol</span>
+              </div>
               <span className="theme-muted">by Inceptyon Labs</span>
             </div>
             <div className="flex items-center gap-6">

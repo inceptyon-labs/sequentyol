@@ -59,20 +59,18 @@ export function ComputePanel() {
           {/* Single number input */}
           <div className="space-y-2">
             <label className="text-sm text-[var(--muted)]">Single Number</label>
-            <div className="flex gap-2">
-              <Input
-                type="number"
-                value={singleValue}
-                onChange={(e) => setSingleValue(e.target.value)}
-                onKeyDown={(e) => handleKeyDown(e, handleSingleCompute)}
-                placeholder="27"
-                min={1}
-                className="flex-1"
-              />
-              <Button onClick={handleSingleCompute} variant="primary">
-                Compute
-              </Button>
-            </div>
+            <Input
+              type="number"
+              value={singleValue}
+              onChange={(e) => setSingleValue(e.target.value)}
+              onKeyDown={(e) => handleKeyDown(e, handleSingleCompute)}
+              placeholder="27"
+              min={1}
+              className="w-full"
+            />
+            <Button onClick={handleSingleCompute} variant="primary" className="w-full">
+              Compute
+            </Button>
           </div>
 
           {/* Range input */}
@@ -112,51 +110,52 @@ export function ComputePanel() {
         <>
           {/* Tree root input */}
           <div className="space-y-2">
-            <label className="text-sm text-[var(--muted)]">Tree Root</label>
-            <div className="flex gap-2">
-              <Input
-                type="number"
-                value={treeValue}
-                onChange={(e) => setTreeValue(e.target.value)}
-                onKeyDown={(e) => handleKeyDown(e, handleBuildTree)}
-                placeholder="1"
-                min={1}
-                className="flex-1"
-              />
-              <Button onClick={handleBuildTree} variant="primary">
-                Build
-              </Button>
-            </div>
+            <label className="text-sm text-[var(--muted)]">Target</label>
+            <Input
+              type="number"
+              value={treeValue}
+              onChange={(e) => setTreeValue(e.target.value)}
+              onKeyDown={(e) => handleKeyDown(e, handleBuildTree)}
+              placeholder="1"
+              min={1}
+              className="w-full"
+            />
           </div>
 
           {/* Tree depth */}
           <div className="space-y-2">
-            <label className="text-sm text-[var(--muted)]">
-              Tree Depth: {treeDepth}
-            </label>
+            <div className="flex justify-between items-center">
+              <label className="text-sm text-[var(--muted)]">Depth</label>
+              <span className="text-sm font-medium text-[var(--text)]">{treeDepth}</span>
+            </div>
             <input
               type="range"
               min={1}
               max={8}
               value={treeDepth}
               onChange={(e) => setTreeDepth(parseInt(e.target.value, 10))}
-              className="w-full accent-[var(--accent)]"
+              className="w-full"
             />
           </div>
 
+          {/* Build button */}
+          <Button onClick={handleBuildTree} variant="primary" className="w-full">
+            Build Tree
+          </Button>
+
           {/* Clear button */}
           <Button onClick={clearTree} variant="secondary" className="w-full">
-            Clear Tree
+            Clear
           </Button>
         </>
       )}
 
       {/* Quick presets */}
-      <div className="space-y-2">
-        <label className="text-sm text-[var(--muted)]">Famous Numbers</label>
-        <div className="flex flex-wrap gap-2">
+      <div className="pt-2 border-t border-[var(--border)]">
+        <label className="text-xs text-[var(--muted)] mb-2 block">Quick start</label>
+        <div className="flex flex-wrap gap-1">
           {[27, 97, 871, 6171, 77031, 837799].map((n) => (
-            <Button
+            <button
               key={n}
               onClick={() => {
                 if (viewMode === 'forward') {
@@ -167,11 +166,10 @@ export function ComputePanel() {
                   buildTree(n);
                 }
               }}
-              variant="ghost"
-              size="sm"
+              className="px-2 py-1 text-xs rounded bg-[var(--hover)] text-[var(--text)] hover:bg-[var(--accent)] hover:text-white transition-colors border border-[var(--border)]"
             >
-              {n}
-            </Button>
+              {n.toLocaleString()}
+            </button>
           ))}
         </div>
       </div>
