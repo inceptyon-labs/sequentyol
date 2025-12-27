@@ -33,14 +33,7 @@ function App() {
       <Header
         title="Collatz"
         subtitle="3n+1 Problem Visualizer"
-        logo={
-          <div className="flex items-center gap-3">
-            <img src="/collatz.png" alt="Collatz" className="h-10 w-auto" />
-            <a href="https://sequentyol.com" className="text-[var(--muted)] hover:text-[var(--accent)] text-xs">
-              ← Sequentyol
-            </a>
-          </div>
-        }
+        logo={<img src="/collatz.png" alt="Collatz" className="h-10 w-auto" />}
         actions={<ThemeSwitcher theme={theme} setTheme={setTheme} />}
       />
 
