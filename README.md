@@ -1,14 +1,43 @@
-# Sequentyol
+<div align="center">
+  <img src="apps/landing/public/s.png" alt="Sequentyol" width="120" />
+  <h1>Sequentyol</h1>
+  <p><em>Where numbers come alive</em></p>
+</div>
 
-Interactive visualizations of mathematical sequences. Explore the beauty of numbers through engaging graph explorations.
+---
 
-## Projects
+## The Story
 
-| Project | Description | URL |
-|---------|-------------|-----|
-| **Landing** | Main landing page | [sequentyol.com](https://sequentyol.com) |
-| **Alyqon** | Aliquot sequence explorer - perfect numbers, amicable pairs, sociable cycles | [alyqon.sequentyol.com](https://alyqon.sequentyol.com) |
-| **Collatz** | Collatz conjecture visualizer - 3n+1 problem, hailstone sequences | [collatz.sequentyol.com](https://collatz.sequentyol.com) |
+It started with a whiteboard covered in arrows and numbers.
+
+My son had discovered the Collatz conjecture—pick any number, if it's even divide by 2, if it's odd multiply by 3 and add 1. He was convinced there was a pattern hiding in the chaos, drawing sequence after sequence, connecting numbers with lines until the whiteboard ran out of space.
+
+"Dad, I can see it in my head but I can't draw it fast enough."
+
+So we built Sequentyol together. What began as a simple visualizer for his 3n+1 explorations grew into something more—a playground for mathematical curiosity. We added aliquot sequences when he discovered that 220 and 284 were "best friends" (amicable numbers, as mathematicians call them). Each app is a window into the hidden structures that connect numbers in ways that still surprise us.
+
+These tools are for anyone who's ever stared at a sequence and wondered *where does it go?*
+
+---
+
+## Apps
+
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="apps/landing/public/collatz.png" alt="Collatz" width="80" /><br/>
+<h3><a href="https://collatz.sequentyol.com">Collatz</a></h3>
+<p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Every number eventually reaches 1—but the journey is where the magic lives.</p>
+</td>
+<td align="center" width="50%">
+<img src="apps/landing/public/alyqon.png" alt="Alyqon" width="80" /><br/>
+<h3><a href="https://alyqon.sequentyol.com">Alyqon</a></h3>
+<p>Dive into aliquot sequences—chains of numbers linked by their divisor sums. Discover perfect numbers that equal their divisor sums, amicable pairs that point to each other, and sociable cycles that loop through mathematical friendship. Some sequences terminate, others spiral into mystery.</p>
+</td>
+</tr>
+</table>
+
+---
 
 ## Monorepo Structure
 
