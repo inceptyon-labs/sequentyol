@@ -1,0 +1,139 @@
+# Sequentyol Development Guide
+
+> Tool-agnostic project guidance. Read by any AGENTS.md-compatible agent.
+
+## Purpose
+
+Development guidelines for the **Sequentyol** monorepo - a collection of interactive mathematical sequence visualizers.
+
+---
+
+## Development Principles
+
+- **SRP & DRY:** Single Responsibility & Don't Repeat Yourself across all modules.
+- **Strict TypeScript:** No `any`. Use discriminated unions and readonly properties.
+- **Small Files:** Prefer modules under 200 LOC.
+- **Functional Components:** Hooks-based React only.
+- **Accessibility First:** All controls navigable by keyboard and screen readers.
+- **Theme-Aware:** All visual components must reactively adjust to current theme context.
+
+---
+
+## Architecture
+
+### Monorepo Structure
+
+```
+sequentyol/
+├── apps/
+│   ├── landing/        # sequentyol.com
+│   ├── alyqon/         # alyqon.sequentyol.com
+│   └── collatz/        # collatz.sequentyol.com
+├── packages/
+│   ├── ui/             # @sequentyol/ui - shared components
+│   └── math/           # @sequentyol/math - shared utilities
+```
+
+### Tech Stack
+
+- **Vite + React + TypeScript + Tailwind + Zustand**
+- **Turborepo** for build orchestration
+- **pnpm** for package management
+- **react-force-graph-2d** for graph visualizations
+
+### Shared Packages
+
+- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Header, Footer)
+- `@sequentyol/math` - Prime calculations, caching utilities
+
+---
+
+## App-Specific Notes
+
+### Alyqon (Aliquot Sequences)
+
+- Core math in `src/core/aliquot.ts`
+- Detects: perfect, abundant, deficient, amicable, sociable numbers
+- LocalStorage key: `alyqon:v1`
+
+### Collatz (3n+1 Problem)
+
+- Core math in `src/core/collatz.ts` and `src/core/reverse.ts`
+- Views: Forward graph, Reverse tree, Hailstone chart
+- LocalStorage key: `collatz:v1`
+
+---
+
+## Theming
+
+Three themes available: `light`, `natural`, `dark`
+
+CSS variables defined in `packages/ui/src/styles/base.css`:
+- `--color-bg`, `--color-text`, `--color-primary`, `--color-accent`
+- `--color-border`, `--color-panel-bg`, `--color-muted`, `--color-hover`
+- Semantic: `--color-perfect`, `--color-aspiring`, `--color-cycle`, `--color-terminal`
+
+---
+
+## Build & Run
+
+```bash
+# Install
+pnpm install
+
+# Dev (all apps)
+pnpm dev
+
+# Dev (specific app)
+pnpm --filter @sequentyol/collatz dev
+
+# Build all
+pnpm build
+
+# Build specific
+pnpm --filter @sequentyol/alyqon build
+```
+
+---
+
+## Commit Standards
+
+Use clear prefixes:
+- `feat:` - New feature
+- `fix:` - Bug fix
+- `refactor:` - Code restructuring
+- `style:` - Formatting, CSS
+- `test:` - Adding tests
+- `docs:` - Documentation
+
+Keep commits atomic and descriptive.
+
+---
+
+## Performance Guidelines
+
+- Memoize expensive calculations (divisor sums, sequence generation)
+- Batch state updates for large ranges
+- Use `useMemo` and `useCallback` appropriately
+- Limit graph nodes for performance (configurable max)
+
+---
+
+## Graph Visualization
+
+When working with `react-force-graph-2d`:
+- Use `nodeCanvasObject` for custom node rendering
+- Set `nodeCanvasObjectMode={() => 'replace'}` when using custom rendering
+- Define `nodePointerAreaPaint` for proper click/drag detection
+- Enable drag with `enableNodeDrag={true}` and both `onNodeDrag`/`onNodeDragEnd`
+
+---
+
+## Deployment
+
+Cloudflare Pages with three separate projects:
+- `sequentyol` → `apps/landing/dist`
+- `alyqon-sequentyol` → `apps/alyqon/dist`
+- `collatz-sequentyol` → `apps/collatz/dist`
+
+See `DEPLOYMENT.md` for detailed instructions.
