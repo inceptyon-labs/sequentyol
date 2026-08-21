@@ -57,11 +57,68 @@
 
 .theme-input:focus {
   border-color: var(--color-primary);
-  ring-color: var(--color-primary);
+  --tw-ring-color: var(--color-primary);
 }
 
 .theme-input::placeholder {
   color: var(--color-muted);
+}
+
+/* Segmented control (ThemeSwitcher, view toggles) */
+.theme-segmented {
+  background-color: var(--color-hover);
+  border: 1px solid var(--color-border);
+}
+
+.theme-segmented-option {
+  color: var(--color-muted);
+}
+
+.theme-segmented-option:hover {
+  color: var(--color-text);
+}
+
+.theme-segmented-selected {
+  background-color: var(--color-panel-bg);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Toggle chip (pressed / unpressed) */
+.theme-chip-toggle {
+  background-color: var(--color-hover);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.theme-chip-toggle:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.theme-chip-toggle[aria-pressed='true'],
+.theme-chip-toggle[aria-checked='true'] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+/* Inline notices */
+.theme-notice {
+  background-color: var(--color-hover);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.theme-notice-warning {
+  background-color: color-mix(in srgb, #f59e0b 15%, var(--color-panel-bg));
+  border: 1px solid #f59e0b;
+  color: var(--color-text);
+}
+
+.theme-notice-error {
+  background-color: color-mix(in srgb, #ef4444 15%, var(--color-panel-bg));
+  border: 1px solid #ef4444;
+  color: var(--color-text);
 }
 
 /* Panel styles */

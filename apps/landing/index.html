@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        var themes = ['light', 'natural', 'dark'];
+        var theme = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )sequentyol_theme=([^;]*)/);
+          if (m && themes.indexOf(m[1]) !== -1) theme = m[1];
+          if (!theme) {
+            var raw = localStorage.getItem('sequentyol:theme');
+            if (raw) {
+              var t = JSON.parse(raw).state.theme;
+              if (themes.indexOf(t) !== -1) theme = t;
+            }
+          }
+        } catch (e) {}
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+        document.documentElement.setAttribute('data-theme', theme || 'light');
+      })();
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>Sequentyol - Interactive Mathematical Sequence Visualizations</title>

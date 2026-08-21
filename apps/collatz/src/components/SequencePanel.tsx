@@ -5,121 +5,87 @@
 import { useMemo } from 'react';
 import { Panel, Badge } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
-import { getStoppingTimeClass, getRecordInfo } from '../core';
+import { getRecordInfo, type CollatzResult } from '../core';
+import { JumpToNumber } from './sequence/JumpToNumber';
+import { SequenceStats } from './sequence/SequenceStats';
+import { SequenceChain } from './sequence/SequenceChain';
+import { CompareChips } from './sequence/CompareChips';
+
+function truncationMessage(result: CollatzResult): string {
+  return result.truncationReason === 'overflow'
+    ? 'Sequence truncated: a value left the safe-integer range (above 2^53). Stats cover only the computed prefix.'
+    : 'Sequence truncated at the 10,000-step limit. Stats cover only the computed prefix.';
+}
+
+function argMax(values: readonly number[]): number {
+  let best = 0;
+  values.forEach((v, i) => {
+    if ((values[best] ?? -Infinity) < v) best = i;
+  });
+  return best;
+}
 
 export function SequencePanel() {
   const currentSequence = useCollatzStore((s) => s.currentSequence);
-  const selectedNode = useCollatzStore((s) => s.selectedNode);
+  const viewMode = useCollatzStore((s) => s.viewMode);
+  const treePath = useCollatzStore((s) => s.treePath);
+  const treeRoot = useCollatzStore((s) => s.treeRoot);
 
-  const recordInfo = useMemo(() => {
-    if (!selectedNode) return null;
-    return getRecordInfo(selectedNode);
-  }, [selectedNode]);
+  const recordInfo = useMemo(
+    () => (currentSequence ? getRecordInfo(currentSequence.startValue) : null),
+    [currentSequence]
+  );
 
-  if (!currentSequence) {
-    return (
-      <Panel title="Sequence" className="space-y-2">
-        <p className="text-[var(--muted)] text-sm">
-          Click a node or compute a number to see its sequence
-        </p>
-      </Panel>
-    );
-  }
-
-  const {
-    startValue,
-    chain,
-    stoppingTime,
-    totalStoppingTime,
-    peak,
-    peakIndex,
-    terminated,
-  } = currentSequence;
-
-  const stoppingClass = getStoppingTimeClass(totalStoppingTime);
+  const announcement = currentSequence
+    ? `Selected ${currentSequence.startValue.toLocaleString()}: ${currentSequence.totalStoppingTime} steps to 1, peak ${currentSequence.peak.toLocaleString()}`
+    : '';
 
   return (
-    <Panel title="Sequence" className="space-y-3">
-      {/* Header with value and badges */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xl font-bold text-[var(--text)]">{startValue}</span>
-        {recordInfo?.isStoppingTimeRecord && (
-          <Badge variant="accent">Time Record #{recordInfo.stoppingTimeRank}</Badge>
-        )}
-        {recordInfo?.isPeakRecord && (
-          <Badge variant="primary">Peak Record #{recordInfo.peakRank}</Badge>
-        )}
-        {!terminated && <Badge variant="warning">Truncated</Badge>}
-      </div>
+    <Panel title="Sequence" contentClassName="space-y-3">
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+      <JumpToNumber />
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-2 text-sm">
-        <div className="bg-[var(--panel-bg)] p-2 rounded">
-          <div className="text-[var(--muted)]">Stopping Time</div>
-          <div className="text-[var(--text)] font-medium">{stoppingTime}</div>
-        </div>
-        <div className="bg-[var(--panel-bg)] p-2 rounded">
-          <div className="text-[var(--muted)]">Total Steps</div>
-          <div className="text-[var(--text)] font-medium flex items-center gap-1">
-            {totalStoppingTime}
-            <span
-              className={`w-2 h-2 rounded-full ${
-                stoppingClass === 'quick'
-                  ? 'bg-[var(--muted)]'
-                  : stoppingClass === 'normal'
-                  ? 'bg-[var(--primary)]'
-                  : stoppingClass === 'long'
-                  ? 'bg-[var(--accent)]'
-                  : stoppingClass === 'very-long'
-                  ? 'bg-[var(--aspiring)]'
-                  : 'bg-[var(--perfect)]'
-              }`}
-            />
+      {!currentSequence ? (
+        <p className="text-theme-muted text-sm">
+          Nothing selected yet. Click a node in the graph, pick a record holder, or jump to a number above.
+        </p>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xl font-bold text-theme-text">{currentSequence.startValue.toLocaleString()}</span>
+            {recordInfo?.isStoppingTimeRecord && (
+              <Badge variant="record-holder">Steps record #{recordInfo.stoppingTimeRank}</Badge>
+            )}
+            {recordInfo?.isPeakRecord && <Badge variant="high-peak">Peak record #{recordInfo.peakRank}</Badge>}
           </div>
-        </div>
-        <div className="bg-[var(--panel-bg)] p-2 rounded">
-          <div className="text-[var(--muted)]">Peak Value</div>
-          <div className="text-[var(--text)] font-medium">
-            {peak.toLocaleString()}
-          </div>
-        </div>
-        <div className="bg-[var(--panel-bg)] p-2 rounded">
-          <div className="text-[var(--muted)]">Peak at Step</div>
-          <div className="text-[var(--text)] font-medium">{peakIndex}</div>
-        </div>
-      </div>
 
-      {/* Sequence preview */}
-      <div className="space-y-1">
-        <div className="text-sm text-[var(--muted)]">
-          Sequence ({chain.length} numbers)
-        </div>
-        <div className="text-xs font-mono text-[var(--text)] max-h-32 overflow-y-auto p-2 bg-[var(--panel-bg)] rounded">
-          {chain.slice(0, 50).map((n, i) => (
-            <span key={i}>
-              <span
-                className={
-                  i === 0
-                    ? 'text-[var(--accent)] font-bold'
-                    : i === peakIndex
-                    ? 'text-[var(--perfect)]'
-                    : n === 1
-                    ? 'text-[var(--cycle)]'
-                    : ''
-                }
-              >
-                {n}
-              </span>
-              {i < chain.length - 1 && (
-                <span className="text-[var(--muted)]"> → </span>
-              )}
-            </span>
-          ))}
-          {chain.length > 50 && (
-            <span className="text-[var(--muted)]">... ({chain.length - 50} more)</span>
+          {currentSequence.truncated && (
+            <div role="status" className="theme-notice-warning rounded-md px-3 py-2 text-sm">
+              {truncationMessage(currentSequence)}
+            </div>
           )}
-        </div>
-      </div>
+
+          <SequenceStats result={currentSequence} />
+
+          {viewMode === 'tree' && treePath && treePath.length > 1 && (
+            <SequenceChain
+              heading={`Path to root ${treeRoot.toLocaleString()} (${treePath.length - 1} steps)`}
+              values={treePath}
+              peakIndex={argMax(treePath)}
+            />
+          )}
+
+          <SequenceChain
+            heading={`Full sequence (${currentSequence.chain.length.toLocaleString()} numbers)`}
+            values={currentSequence.chain}
+            peakIndex={currentSequence.peakIndex}
+          />
+
+          {viewMode === 'forward' && <CompareChips current={currentSequence.startValue} />}
+        </>
+      )}
     </Panel>
   );
 }

@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        var themes = ['light', 'natural', 'dark'];
+        var theme = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )sequentyol_theme=([^;]*)/);
+          if (m && themes.indexOf(m[1]) !== -1) theme = m[1];
+          if (!theme) {
+            var raw = localStorage.getItem('sequentyol:theme');
+            if (raw) {
+              var t = JSON.parse(raw).state.theme;
+              if (themes.indexOf(t) !== -1) theme = t;
+            }
+          }
+        } catch (e) {}
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+        document.documentElement.setAttribute('data-theme', theme || 'light');
+      })();
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>Collatz Visualizer | Sequentyol - Interactive 3n+1 Problem Explorer</title>
@@ -76,11 +95,6 @@
       "screenshot": "https://collatz.sequentyol.com/og-image.png"
     }
     </script>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>

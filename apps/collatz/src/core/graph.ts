@@ -5,18 +5,24 @@
 import type { CollatzResult } from './collatz';
 import { isStoppingTimeRecord, isPeakRecord } from './records';
 
+export interface CollatzNodeFlags {
+  /** Part of the 4-2-1 cycle */
+  readonly inCycle: boolean;
+  /** The termination point */
+  readonly isOne: boolean;
+  readonly isStoppingTimeRecord: boolean;
+  readonly isPeakRecord: boolean;
+}
+
 export interface CollatzNode {
   readonly id: number;
   readonly value: number;
-  stoppingTime?: number;
-  totalStoppingTime?: number;
-  peak?: number;
-  flags?: {
-    inCycle?: boolean; // Part of the 4-2-1 cycle
-    isOne?: boolean; // The termination point
-    isStoppingTimeRecord?: boolean;
-    isPeakRecord?: boolean;
-  };
+  /** Steps until the first value below n. Present once n was computed directly. */
+  readonly stoppingTime?: number;
+  /** Steps to 1. Present once n was computed directly. */
+  readonly totalStoppingTime?: number;
+  readonly peak?: number;
+  readonly flags: CollatzNodeFlags;
 }
 
 export interface CollatzEdge {
@@ -30,19 +36,51 @@ export interface CollatzGraph {
   __edgeLookups?: Set<string>;
 }
 
-/**
- * Create an empty graph
- */
 export function createGraph(): CollatzGraph {
+  return { nodes: new Map(), edges: [], __edgeLookups: new Set() };
+}
+
+export function createNode(value: number): CollatzNode {
   return {
-    nodes: new Map(),
-    edges: [],
-    __edgeLookups: new Set(),
+    id: value,
+    value,
+    flags: {
+      inCycle: value === 1 || value === 2 || value === 4,
+      isOne: value === 1,
+      isStoppingTimeRecord: isStoppingTimeRecord(value),
+      isPeakRecord: isPeakRecord(value),
+    },
   };
 }
 
+/** True once the node has been computed directly (not just seen as an intermediate). */
+export function hasStats(node: CollatzNode): boolean {
+  return node.totalStoppingTime !== undefined;
+}
+
+function withStats(node: CollatzNode, result: CollatzResult): CollatzNode {
+  return {
+    ...node,
+    stoppingTime: result.stoppingTime,
+    totalStoppingTime: result.totalStoppingTime,
+    peak: result.peak,
+  };
+}
+
+/** Running maximum of chain[i..] for every i, in one backward pass. */
+function suffixStats(chain: readonly number[]): { peak: number[] } {
+  const peak = new Array<number>(chain.length);
+  let running = -Infinity;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    running = Math.max(running, chain[i] ?? -Infinity);
+    peak[i] = running;
+  }
+  return { peak };
+}
+
 /**
- * Merge a Collatz sequence result into the graph
+ * Merge a Collatz sequence result into the graph.
+ * The start value always receives its stats, even if it was first seen as an intermediate.
  */
 export function mergeSequence(
   graph: CollatzGraph,
@@ -54,32 +92,31 @@ export function mergeSequence(
   const edges = mutable ? graph.edges : [...graph.edges];
   const edgeLookup = options?.edgeLookup ?? graph.__edgeLookups ?? new Set<string>();
 
-  const { chain, stoppingTime, totalStoppingTime, peak } = result;
+  const { chain } = result;
+  const derived = result.terminated ? suffixStats(chain) : null;
 
-  // Add all nodes in the chain
   for (let i = 0; i < chain.length; i++) {
     const value = chain[i];
     if (value === undefined) continue;
 
-    if (!nodes.has(value)) {
-      const node: CollatzNode = {
-        id: value,
-        value,
-        stoppingTime: i === 0 ? stoppingTime : undefined,
-        totalStoppingTime: i === 0 ? totalStoppingTime : undefined,
-        peak: i === 0 ? peak : undefined,
-        flags: {
-          inCycle: value === 1 || value === 2 || value === 4,
-          isOne: value === 1,
-          isStoppingTimeRecord: isStoppingTimeRecord(value),
-          isPeakRecord: isPeakRecord(value),
-        },
-      };
-      nodes.set(value, node);
+    const existing = nodes.get(value);
+    if (existing && hasStats(existing)) continue;
+    const base = existing ?? createNode(value);
+    if (i === 0) {
+      nodes.set(value, withStats(base, result));
+    } else if (derived) {
+      // Every node on a terminating chain knows its own steps-to-1 and peak:
+      // they are just the suffix of this chain.
+      nodes.set(value, {
+        ...base,
+        totalStoppingTime: chain.length - 1 - i,
+        peak: derived.peak[i],
+      });
+    } else {
+      nodes.set(value, base);
     }
   }
 
-  // Add edges (n -> collatz(n))
   for (let i = 0; i < chain.length - 1; i++) {
     const source = chain[i];
     const target = chain[i + 1];
@@ -92,46 +129,15 @@ export function mergeSequence(
     }
   }
 
-  return {
-    nodes,
-    edges,
-    __edgeLookups: edgeLookup,
-  };
+  return { nodes, edges, __edgeLookups: edgeLookup };
 }
 
-/**
- * Export graph to JSON
- */
-export function exportGraph(graph: CollatzGraph): string {
-  const nodes = Array.from(graph.nodes.values());
-  const edges = graph.edges;
-  return JSON.stringify({ nodes, edges }, null, 2);
+/** The node n steps to, if that edge is in the graph. */
+export function successorInGraph(graph: CollatzGraph, n: number): number | undefined {
+  return graph.edges.find((e) => e.source === n)?.target;
 }
 
-/**
- * Import graph from JSON
- */
-export function importGraph(json: string): CollatzGraph | null {
-  try {
-    const data = JSON.parse(json);
-    if (!data.nodes || !data.edges) return null;
-
-    const nodes = new Map<number, CollatzNode>();
-    for (const node of data.nodes) {
-      nodes.set(node.id, node);
-    }
-
-    const edgeLookup = new Set<string>();
-    for (const edge of data.edges) {
-      edgeLookup.add(`${edge.source}->${edge.target}`);
-    }
-
-    return {
-      nodes,
-      edges: data.edges,
-      __edgeLookups: edgeLookup,
-    };
-  } catch {
-    return null;
-  }
+/** The first node in the graph that steps to n, if any. */
+export function predecessorInGraph(graph: CollatzGraph, n: number): number | undefined {
+  return graph.edges.find((e) => e.target === n)?.source;
 }

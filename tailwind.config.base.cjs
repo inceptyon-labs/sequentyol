@@ -1,75 +1,30 @@
 /** @type {import('tailwindcss').Config} */
+// Colors resolve to the CSS custom properties in packages/ui/src/styles/base.css,
+// so Tailwind utilities follow the active data-theme automatically.
 module.exports = {
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
-        sequentyol: {
-          light: {
-            bg: '#F9FAFB',
-            text: '#334155',
-            primary: '#4F46E5',
-            accent: '#0EA5E9',
-            edge: '#CBD5E1',
-            border: '#E2E8F0',
-            panelBg: '#FFFFFF',
-            muted: '#94A3B8',
-            hover: '#EEF2FF',
-            // Semantic colors
-            perfect: '#F59E0B',
-            aspiring: '#FBBF24',
-            cycle: '#D946EF',
-            terminal: '#64748B',
-            amicable: '#EC4899',
-            sociable: '#8B5CF6',
-            colossallyAbundant: '#10B981',
-            // Collatz-specific
-            recordHolder: '#EF4444',
-            highPeak: '#F97316',
-          },
-          natural: {
-            bg: '#FAFAF5',
-            text: '#374151',
-            primary: '#65A30D',
-            accent: '#F97316',
-            edge: '#A8A29E',
-            border: '#D6D3D1',
-            panelBg: '#FEFDFB',
-            muted: '#78716C',
-            hover: '#F5F5DC',
-            // Semantic colors
-            perfect: '#EAB308',
-            aspiring: '#FACC15',
-            cycle: '#EA580C',
-            terminal: '#57534E',
-            amicable: '#DB2777',
-            sociable: '#7C3AED',
-            colossallyAbundant: '#059669',
-            // Collatz-specific
-            recordHolder: '#DC2626',
-            highPeak: '#EA580C',
-          },
-          dark: {
-            bg: '#0F172A',
-            text: '#E2E8F0',
-            primary: '#38BDF8',
-            accent: '#F472B6',
-            edge: '#475569',
-            border: '#334155',
-            panelBg: '#1E293B',
-            muted: '#64748B',
-            hover: '#1E3A5F',
-            // Semantic colors
-            perfect: '#FBBF24',
-            aspiring: '#FCD34D',
-            cycle: '#F472B6',
-            terminal: '#94A3B8',
-            amicable: '#F472B6',
-            sociable: '#A78BFA',
-            colossallyAbundant: '#34D399',
-            // Collatz-specific
-            recordHolder: '#F87171',
-            highPeak: '#FB923C',
-          },
+        theme: {
+          bg: 'var(--color-bg)',
+          text: 'var(--color-text)',
+          primary: 'var(--color-primary)',
+          accent: 'var(--color-accent)',
+          edge: 'var(--color-edge)',
+          border: 'var(--color-border)',
+          panel: 'var(--color-panel-bg)',
+          muted: 'var(--color-muted)',
+          hover: 'var(--color-hover)',
+          perfect: 'var(--color-perfect)',
+          aspiring: 'var(--color-aspiring)',
+          cycle: 'var(--color-cycle)',
+          terminal: 'var(--color-terminal)',
+          amicable: 'var(--color-amicable)',
+          sociable: 'var(--color-sociable)',
+          'colossally-abundant': 'var(--color-colossally-abundant)',
+          'record-holder': 'var(--color-record-holder)',
+          'high-peak': 'var(--color-high-peak)',
         },
       },
       animation: {

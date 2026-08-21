@@ -2,93 +2,105 @@
  * Reverse Collatz - find predecessors (which numbers lead to N)
  */
 
+import { collatzStep, wouldOverflow } from './collatz';
+
 export interface CollatzTreeNode {
-  value: number;
-  children: CollatzTreeNode[];
-  depth: number;
+  readonly value: number;
+  readonly children: CollatzTreeNode[];
+  readonly depth: number;
 }
 
+export const MAX_TREE_DEPTH = 20;
+export const MAX_TREE_NODES = 2000;
+export const MIN_TREE_NODES = 50;
+
 /**
- * Find all numbers that lead to n in one step
- *
- * For any n, the predecessors are:
- * - 2n (always valid - if predecessor was even, n/2 = n means predecessor = 2n)
- * - (n-1)/3 if (n-1) is divisible by 3 AND (n-1)/3 is odd AND > 0
- *   (because 3k+1 = n means k = (n-1)/3, and k must be odd for 3k+1 rule)
+ * Find all numbers that lead to n in one step:
+ * - 2n (always)
+ * - (n-1)/3 when it is an odd integer greater than 1
  */
 export function collatzPredecessors(n: number): number[] {
   const preds: number[] = [];
 
-  // 2n is always a predecessor (even number that divides to n)
-  preds.push(2 * n);
+  const even = 2 * n;
+  if (Number.isSafeInteger(even)) preds.push(even);
 
-  // Check if there's an odd predecessor
-  // If 3k + 1 = n, then k = (n-1)/3
-  // k must be a positive odd integer
   if ((n - 1) % 3 === 0) {
     const oddPred = (n - 1) / 3;
-    // Must be positive and odd (and not 1, since 1 has no odd predecessors in the forward direction)
-    if (oddPred > 1 && oddPred % 2 === 1) {
-      preds.push(oddPred);
-    }
+    if (oddPred > 1 && oddPred % 2 === 1) preds.push(oddPred);
   }
 
   return preds;
 }
 
 /**
- * Build a reverse Collatz tree starting from a root value
- * Shows all numbers that eventually lead to the root
+ * Build a reverse Collatz tree rooted at `root`, breadth-first so the node cap
+ * fills every level evenly instead of starving the odd branch.
  */
 export function buildReverseTree(
   root: number,
   maxDepth: number = 5,
   maxNodes: number = 500
 ): CollatzTreeNode {
-  let nodeCount = 1;
+  const rootNode: CollatzTreeNode = { value: root, children: [], depth: 0 };
+  const queue: CollatzTreeNode[] = [rootNode];
+  const seen = new Set<number>([root]);
+  let count = 1;
+  let head = 0;
 
-  function buildNode(value: number, depth: number): CollatzTreeNode {
-    const node: CollatzTreeNode = {
-      value,
-      children: [],
-      depth,
-    };
+  while (head < queue.length) {
+    const node = queue[head];
+    head++;
+    if (!node || node.depth >= maxDepth) continue;
 
-    if (depth >= maxDepth || nodeCount >= maxNodes) {
-      return node;
+    for (const pred of collatzPredecessors(node.value)) {
+      if (count >= maxNodes) return rootNode;
+      if (seen.has(pred)) continue;
+      seen.add(pred);
+      count++;
+      const child: CollatzTreeNode = { value: pred, children: [], depth: node.depth + 1 };
+      node.children.push(child);
+      queue.push(child);
     }
-
-    const preds = collatzPredecessors(value);
-    for (const pred of preds) {
-      if (nodeCount >= maxNodes) break;
-      nodeCount++;
-      node.children.push(buildNode(pred, depth + 1));
-    }
-
-    return node;
   }
 
-  return buildNode(root, 0);
+  return rootNode;
 }
 
 /**
- * Flatten a tree into a list of nodes and edges for visualization
+ * Forward path from `start` to `root` (inclusive) following the Collatz map.
+ * Stops early at 1 or after `maxSteps` if the root is never reached.
  */
+export function forwardPathToRoot(start: number, root: number, maxSteps: number = 10000): number[] {
+  const path: number[] = [start];
+  let current = start;
+  let steps = 0;
+  while (current !== root && current !== 1 && steps < maxSteps && !wouldOverflow(current)) {
+    current = collatzStep(current);
+    path.push(current);
+    steps++;
+  }
+  return path;
+}
+
 export interface FlatTreeNode {
-  id: number;
-  value: number;
-  depth: number;
+  readonly id: number;
+  readonly value: number;
+  readonly depth: number;
 }
 
 export interface FlatTreeEdge {
-  source: number;
-  target: number;
+  readonly source: number;
+  readonly target: number;
 }
 
-export function flattenTree(tree: CollatzTreeNode): {
-  nodes: FlatTreeNode[];
-  edges: FlatTreeEdge[];
-} {
+export interface FlatTree {
+  readonly nodes: FlatTreeNode[];
+  readonly edges: FlatTreeEdge[];
+}
+
+/** Flatten a tree into nodes and edges (edges point predecessor -> successor). */
+export function flattenTree(tree: CollatzTreeNode): FlatTree {
   const nodes: FlatTreeNode[] = [];
   const edges: FlatTreeEdge[] = [];
   const seen = new Set<number>();
@@ -96,24 +108,12 @@ export function flattenTree(tree: CollatzTreeNode): {
   function traverse(node: CollatzTreeNode, parentValue?: number): void {
     if (!seen.has(node.value)) {
       seen.add(node.value);
-      nodes.push({
-        id: node.value,
-        value: node.value,
-        depth: node.depth,
-      });
+      nodes.push({ id: node.value, value: node.value, depth: node.depth });
     }
-
     if (parentValue !== undefined) {
-      // Edge goes from predecessor to successor (reverse direction for visualization)
-      edges.push({
-        source: node.value,
-        target: parentValue,
-      });
+      edges.push({ source: node.value, target: parentValue });
     }
-
-    for (const child of node.children) {
-      traverse(child, node.value);
-    }
+    for (const child of node.children) traverse(child, node.value);
   }
 
   traverse(tree);

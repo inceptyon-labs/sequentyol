@@ -39,12 +39,14 @@ sequentyol/
 - **Vite + React + TypeScript + Tailwind + Zustand**
 - **Turborepo** for build orchestration
 - **pnpm** for package management
-- **react-force-graph-2d** for graph visualizations
+- **force-graph** (Alyqon, used directly) and **react-force-graph-2d** (Collatz) for graph visualizations
 
 ### Shared Packages
 
-- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Header, Footer)
+- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, Header, Footer, ThemeSwitcher), `useContainerSize` for sizing canvases/force-graphs to their container
 - `@sequentyol/math` - Prime calculations, caching utilities
+
+The palette has one source of truth: the CSS custom properties in `packages/ui/src/styles/base.css`. Canvas code reads them through `useTheme().themeColors` (`readThemeColors()`); Tailwind tokens `theme-*` (e.g. `bg-theme-hover`) alias the same variables and `dark:` variants key off `data-theme="dark"`. Do not add a second palette in JS. Each app's `index.html` applies the stored theme before first paint; the choice is shared across subdomains via the `sequentyol_theme` cookie.
 
 ---
 

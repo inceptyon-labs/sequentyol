@@ -6,207 +6,198 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
   computeCollatzSequence,
+  isValidCollatzInput,
   createGraph,
   mergeSequence,
-  buildReverseTree,
-  flattenTree,
+  hasStats,
   type CollatzResult,
-  type CollatzGraph,
-  type CollatzTreeNode,
-  type FlatTreeNode,
-  type FlatTreeEdge,
 } from '../core';
+import { runRangeComputation, type CancelSignal } from './rangeRunner';
+import { createTreeActions } from './treeActions';
+import {
+  MAX_COMPARED,
+  MAX_RANGE_SPAN,
+  type CollatzState,
+  type FocusRequest,
+} from './types';
 
-export type ViewMode = 'forward' | 'tree';
-export type ChartMode = 'graph' | 'hailstone';
-export type HighlightMode = 'stoppingTime' | 'peak' | 'none';
+export * from './types';
 
-export interface CollatzState {
-  // Graph state
-  graph: CollatzGraph;
-  sequences: Map<number, CollatzResult>;
+let activeRange: CancelSignal | null = null;
+let focusSeq = 0;
 
-  // Tree state (reverse Collatz)
-  treeRoot: number;
-  treeDepth: number;
-  tree: CollatzTreeNode | null;
-  flatTree: { nodes: FlatTreeNode[]; edges: FlatTreeEdge[] } | null;
-
-  // UI state
-  viewMode: ViewMode;
-  chartMode: ChartMode;
-  highlightMode: HighlightMode;
-  showRecordHolders: boolean;
-  selectedNode: number | null;
-  currentSequence: CollatzResult | null;
-
-  // Settings
-  maxTreeDepth: number;
-  maxTreeNodes: number;
-
-  // Actions
-  computeSequence: (n: number) => CollatzResult;
-  computeRange: (start: number, end: number) => void;
-  buildTree: (root: number, depth?: number) => void;
-  setViewMode: (mode: ViewMode) => void;
-  setChartMode: (mode: ChartMode) => void;
-  setHighlightMode: (mode: HighlightMode) => void;
-  setShowRecordHolders: (show: boolean) => void;
-  selectNode: (n: number | null) => void;
-  setTreeDepth: (depth: number) => void;
-  clearGraph: () => void;
-  clearTree: () => void;
-  clearAll: () => void;
+function nextFocus(id: number): FocusRequest {
+  focusSeq += 1;
+  return { id, seq: focusSeq };
 }
 
 export const useCollatzStore = create<CollatzState>()(
   persist(
-    (set, get) => ({
-      // Initial state
-      graph: createGraph(),
-      sequences: new Map(),
-      treeRoot: 1,
-      treeDepth: 5,
-      tree: null,
-      flatTree: null,
-      viewMode: 'forward',
-      chartMode: 'graph',
-      highlightMode: 'stoppingTime',
-      showRecordHolders: true,
-      selectedNode: null,
-      currentSequence: null,
-      maxTreeDepth: 8,
-      maxTreeNodes: 1000,
-
-      // Actions
-      computeSequence: (n: number) => {
+    (set, get) => {
+      /** Return the cached sequence for n, computing and caching it if needed. */
+      const ensureSequence = (n: number): CollatzResult => {
         const state = get();
+        const cached = state.sequences.get(n);
+        if (cached) return cached;
+        const result = computeCollatzSequence(n);
+        const sequences = new Map(state.sequences);
+        sequences.set(n, result);
+        set({ sequences });
+        return result;
+      };
 
-        // Check cache
-        let result = state.sequences.get(n);
-        if (!result) {
-          result = computeCollatzSequence(n);
-        }
+      return {
+        graph: createGraph(),
+        sequences: new Map(),
+        treeRoot: 1,
+        treeDepth: 5,
+        tree: null,
+        flatTree: null,
+        treePath: null,
+        treeParams: null,
+        viewMode: 'forward',
+        chartMode: 'graph',
+        highlightMode: 'stoppingTime',
+        showRecordHolders: true,
+        hailstoneScale: 'log',
+        selectedNode: null,
+        currentSequence: null,
+        comparedNumbers: [],
+        focusRequest: null,
+        sidebarWidths: { left: 288, right: 288 },
+        isComputing: false,
+        rangeProgress: null,
+        maxTreeDepth: 8,
+        maxTreeNodes: 1000,
 
-        // Update state
-        set((s) => {
-          const newSequences = new Map(s.sequences);
-          newSequences.set(n, result!);
+        ...createTreeActions(set, get, ensureSequence),
 
-          const newGraph = mergeSequence(s.graph, result!, { mutable: false });
+        computeSequence: (n) => {
+          if (!isValidCollatzInput(n)) return null;
+          const state = get();
+          const cached = state.sequences.get(n);
+          const node = state.graph.nodes.get(n);
 
-          return {
-            sequences: newSequences,
-            graph: newGraph,
+          // Already in the graph with stats: just select it, keep node positions.
+          if (cached && node && hasStats(node)) {
+            set({ selectedNode: n, currentSequence: cached, treePath: null });
+            return cached;
+          }
+
+          const result = cached ?? computeCollatzSequence(n);
+          const sequences = new Map(state.sequences);
+          sequences.set(n, result);
+          set({
+            sequences,
+            graph: mergeSequence(state.graph, result),
             currentSequence: result,
             selectedNode: n,
-          };
-        });
+            treePath: null,
+          });
+          return result;
+        },
 
-        return result;
-      },
+        computeRange: async (start, end) => {
+          const state = get();
+          if (state.isComputing) return;
+          const lo = Math.max(1, Math.min(start, end));
+          const hi = Math.min(Math.max(start, end), lo + MAX_RANGE_SPAN - 1);
+          if (!isValidCollatzInput(lo) || !isValidCollatzInput(hi)) return;
 
-      computeRange: (start: number, end: number) => {
-        const state = get();
-        let graph = state.graph;
-        const sequences = new Map(state.sequences);
-        const edgeLookup = graph.__edgeLookups ?? new Set<string>();
+          const signal: CancelSignal = { cancelled: false };
+          activeRange = signal;
+          set({ isComputing: true, rangeProgress: { done: 0, total: hi - lo + 1 } });
 
-        // Process range
-        const actualStart = Math.max(1, Math.min(start, end));
-        const actualEnd = Math.max(start, end);
-        const limit = Math.min(actualEnd - actualStart + 1, 10000);
+          const output = await runRangeComputation({
+            start: lo,
+            end: hi,
+            graph: state.graph,
+            sequences: state.sequences,
+            signal,
+            onProgress: (graph, done, total) => set({ graph, rangeProgress: { done, total } }),
+          });
 
-        for (let i = 0; i < limit; i++) {
-          const n = actualStart + i;
-          let result = sequences.get(n);
-          if (!result) {
-            result = computeCollatzSequence(n);
-            sequences.set(n, result);
+          if (activeRange === signal) activeRange = null;
+          const last = output.lastComputed;
+          set({
+            graph: output.graph,
+            sequences: output.sequences,
+            isComputing: false,
+            rangeProgress: null,
+            ...(last !== null
+              ? { selectedNode: last, currentSequence: output.sequences.get(last) ?? null, treePath: null }
+              : {}),
+          });
+        },
+
+        cancelRange: () => {
+          if (activeRange) activeRange.cancelled = true;
+        },
+
+        selectNode: (n) => {
+          if (n === null) {
+            set({ selectedNode: null, currentSequence: null, treePath: null });
+            return;
           }
-          graph = mergeSequence(graph, result, { mutable: true, edgeLookup });
-        }
+          if (!isValidCollatzInput(n)) return;
+          const result = ensureSequence(n);
+          set({ selectedNode: n, currentSequence: result, treePath: null });
+        },
 
-        // Create fresh graph object for React to detect change
-        set({
-          sequences,
-          graph: {
-            nodes: graph.nodes,
-            edges: graph.edges,
-            __edgeLookups: graph.__edgeLookups,
-          },
-          currentSequence: sequences.get(actualEnd) ?? null,
-          selectedNode: actualEnd,
-        });
-      },
+        jumpToNumber: (n) => {
+          if (!isValidCollatzInput(n)) return;
+          const state = get();
+          if (state.viewMode === 'forward') {
+            state.computeSequence(n);
+          } else if (state.flatTree?.nodes.some((node) => node.id === n)) {
+            state.selectTreeNode(n);
+          } else {
+            state.buildTree(n);
+            state.selectTreeNode(n);
+          }
+          set({ focusRequest: nextFocus(n) });
+        },
 
-      buildTree: (root: number, depth?: number) => {
-        const state = get();
-        const actualDepth = depth ?? state.treeDepth;
+        focusNode: (n) => set({ focusRequest: nextFocus(n) }),
 
-        const tree = buildReverseTree(root, actualDepth, state.maxTreeNodes);
-        const flatTree = flattenTree(tree);
+        setViewMode: (mode) => set({ viewMode: mode, treePath: null }),
+        setChartMode: (mode) => set({ chartMode: mode }),
+        setHighlightMode: (mode) => set({ highlightMode: mode }),
+        setShowRecordHolders: (show) => set({ showRecordHolders: show }),
+        setHailstoneScale: (scale) => set({ hailstoneScale: scale }),
 
-        set({
-          treeRoot: root,
-          treeDepth: actualDepth,
-          tree,
-          flatTree,
-        });
-      },
+        addCompare: (n) => {
+          if (!isValidCollatzInput(n)) return;
+          const { comparedNumbers } = get();
+          if (comparedNumbers.includes(n) || comparedNumbers.length >= MAX_COMPARED) return;
+          ensureSequence(n);
+          set({ comparedNumbers: [...comparedNumbers, n] });
+        },
 
-      setViewMode: (mode: ViewMode) => set({ viewMode: mode }),
+        removeCompare: (n) => set({ comparedNumbers: get().comparedNumbers.filter((x) => x !== n) }),
+        clearCompare: () => set({ comparedNumbers: [] }),
 
-      setChartMode: (mode: ChartMode) => set({ chartMode: mode }),
+        setSidebarWidth: (side, width) =>
+          set({ sidebarWidths: { ...get().sidebarWidths, [side]: Math.round(width) } }),
 
-      setHighlightMode: (mode: HighlightMode) => set({ highlightMode: mode }),
+        clearGraph: () => {
+          get().cancelRange();
+          set({
+            graph: createGraph(),
+            sequences: new Map(),
+            currentSequence: null,
+            selectedNode: null,
+            comparedNumbers: [],
+            treePath: null,
+          });
+        },
 
-      setShowRecordHolders: (show: boolean) => set({ showRecordHolders: show }),
-
-      selectNode: (n: number | null) => {
-        if (n === null) {
-          set({ selectedNode: null, currentSequence: null });
-          return;
-        }
-
-        const state = get();
-        let result = state.sequences.get(n);
-
-        if (!result) {
-          result = computeCollatzSequence(n);
-          const newSequences = new Map(state.sequences);
-          newSequences.set(n, result);
-          set({ sequences: newSequences });
-        }
-
-        set({ selectedNode: n, currentSequence: result });
-      },
-
-      setTreeDepth: (depth: number) => {
-        set({ treeDepth: Math.min(depth, get().maxTreeDepth) });
-      },
-
-      clearGraph: () => set({
-        graph: createGraph(),
-        sequences: new Map(),
-        currentSequence: null,
-        selectedNode: null,
-      }),
-
-      clearTree: () => set({
-        tree: null,
-        flatTree: null,
-      }),
-
-      clearAll: () => set({
-        graph: createGraph(),
-        sequences: new Map(),
-        tree: null,
-        flatTree: null,
-        currentSequence: null,
-        selectedNode: null,
-      }),
-    }),
+        clearAll: () => {
+          get().clearGraph();
+          get().clearTree();
+        },
+      };
+    },
     {
       name: 'collatz:v1',
       partialize: (state) => ({
@@ -214,7 +205,11 @@ export const useCollatzStore = create<CollatzState>()(
         chartMode: state.chartMode,
         highlightMode: state.highlightMode,
         showRecordHolders: state.showRecordHolders,
+        hailstoneScale: state.hailstoneScale,
         treeDepth: state.treeDepth,
+        maxTreeDepth: state.maxTreeDepth,
+        maxTreeNodes: state.maxTreeNodes,
+        sidebarWidths: state.sidebarWidths,
       }),
     }
   )

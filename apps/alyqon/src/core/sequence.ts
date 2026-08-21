@@ -3,40 +3,49 @@
  */
 
 import type { AliquotCache } from './cache';
-import { classify } from './aliquot';
 
 export interface SequenceResult {
   chain: number[];
   cycle: number[] | null;
   terminated: boolean;
   perfect: boolean;
-  truncated?: boolean;
+  /** Stopped because a value exceeded `maxValue` */
+  truncated: boolean;
   overflowValue?: number;
+  /** Stopped because `maxIterations` was reached */
+  capped: boolean;
+}
+
+export type SequenceOutcome = 'perfect' | 'amicable' | 'sociable' | 'terminates' | 'incomplete';
+
+export interface IterateOptions {
+  maxValue?: number;
+}
+
+function finished(chain: number[], partial: Partial<SequenceResult>): SequenceResult {
+  return {
+    chain,
+    cycle: null,
+    terminated: false,
+    perfect: false,
+    truncated: false,
+    capped: false,
+    ...partial,
+  };
 }
 
 /**
- * Iterates the aliquot sequence starting from n
- * Detects termination (reaching 1→0) or cycles
- * @param n - starting number
- * @param cache - aliquot sum cache
- * @param maxIterations - safety limit (default 256)
- * @returns sequence result with chain and cycle info
+ * Iterates the aliquot sequence starting from n.
+ * Detects termination (1 -> 0), cycles, value overflow, and the step cap.
  */
 export function iterateAliquot(
   n: number,
   cache: AliquotCache,
   maxIterations = 256,
-  options?: {
-    maxValue?: number;
-  }
+  options?: IterateOptions
 ): SequenceResult {
   if (n <= 0) {
-    return {
-      chain: [n],
-      cycle: null,
-      terminated: true,
-      perfect: false,
-    };
+    return finished([n], { terminated: true });
   }
 
   const chain: number[] = [n];
@@ -44,127 +53,56 @@ export function iterateAliquot(
   seen.set(n, 0);
 
   let current = n;
-
   const maxValue = options?.maxValue;
 
   for (let i = 0; i < maxIterations; i++) {
     const s = cache.get(current);
 
-    // Check for termination: 1 → 0
     if (current === 1 && s === 0) {
       chain.push(0);
-      return {
-        chain,
-        cycle: null,
-        terminated: true,
-        perfect: false,
-      };
+      return finished(chain, { terminated: true });
     }
 
-    // Check for perfect number (s(n) = n, self-loop)
     if (s === current) {
-      return {
-        chain,
-        cycle: [current],
-        terminated: false,
-        perfect: true,
-      };
+      return finished(chain, { cycle: [current], perfect: true });
     }
 
     if (typeof maxValue === 'number' && Math.abs(s) > maxValue) {
       chain.push(s);
-      return {
-        chain,
-        cycle: null,
-        terminated: false,
-        perfect: false,
-        truncated: true,
-        overflowValue: s,
-      };
+      return finished(chain, { truncated: true, overflowValue: s });
     }
 
-    // Check if we've seen this value before (cycle detected)
     const seenIndex = seen.get(s);
     if (seenIndex !== undefined) {
-      const cycle = chain.slice(seenIndex);
-      return {
-        chain,
-        cycle,
-        terminated: false,
-        perfect: false,
-      };
+      return finished(chain, { cycle: chain.slice(seenIndex) });
     }
 
-    // Continue iteration
     chain.push(s);
     seen.set(s, chain.length - 1);
     current = s;
 
-    // Safety check for termination at 0
     if (s === 0) {
-      return {
-        chain,
-        cycle: null,
-        terminated: true,
-        perfect: false,
-      };
+      return finished(chain, { terminated: true });
     }
   }
 
-  // Max iterations reached without cycle or termination
-  return {
-    chain,
-    cycle: null,
-    terminated: false,
-    perfect: false,
-  };
+  return finished(chain, { capped: true });
 }
 
 /**
- * Analyzes a sequence result to extract metadata
- * @param result - sequence result
- * @param cache - aliquot sum cache
- * @returns metadata including classifications
+ * Classifies how a sequence ended.
  */
-export function analyzeSequence(
-  result: SequenceResult,
-  cache: AliquotCache
-): {
-  cycleType: 'none' | 'perfect' | 'amicable' | 'sociable';
+export function analyzeSequence(result: SequenceResult): {
+  outcome: SequenceOutcome;
   cycleLength: number;
-  classifications: Map<number, ReturnType<typeof classify>>;
 } {
-  const classifications = new Map<number, ReturnType<typeof classify>>();
-
-  // Classify each number in the chain
-  result.chain.forEach((n) => {
-    if (n > 0) {
-      const s = cache.get(n);
-      classifications.set(n, classify(n, s));
-    }
-  });
-
-  // Determine cycle type
-  let cycleType: 'none' | 'perfect' | 'amicable' | 'sociable' = 'none';
-  let cycleLength = 0;
-
-  if (result.perfect) {
-    cycleType = 'perfect';
-    cycleLength = 1;
-  } else if (result.cycle && result.cycle.length > 0) {
-    cycleLength = result.cycle.length;
-    if (cycleLength === 1) {
-      cycleType = 'perfect';
-    } else if (cycleLength === 2) {
-      cycleType = 'amicable';
-    } else {
-      cycleType = 'sociable';
-    }
+  if (result.perfect) return { outcome: 'perfect', cycleLength: 1 };
+  if (result.cycle && result.cycle.length > 0) {
+    const cycleLength = result.cycle.length;
+    if (cycleLength === 1) return { outcome: 'perfect', cycleLength };
+    if (cycleLength === 2) return { outcome: 'amicable', cycleLength };
+    return { outcome: 'sociable', cycleLength };
   }
-
-  return {
-    cycleType,
-    cycleLength,
-    classifications,
-  };
+  if (result.terminated) return { outcome: 'terminates', cycleLength: 0 };
+  return { outcome: 'incomplete', cycleLength: 0 };
 }

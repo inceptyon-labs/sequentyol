@@ -3,24 +3,28 @@
  */
 
 import type { Classification } from './aliquot';
-import { isColossallyAbundant } from './aliquot';
+import { classify, isColossallyAbundant } from './aliquot';
 import type { SequenceResult } from './sequence';
 import type { AliquotCache } from './cache';
+
+export interface NodeFlags {
+  terminal?: boolean;
+  inCycle?: boolean;
+  perfect?: boolean;
+  aspiring?: boolean;
+  amicable?: boolean;
+  sociable?: boolean;
+  colossallyAbundant?: boolean;
+  /** Leaf of a sequence that hit the step limit */
+  capped?: boolean;
+}
 
 export interface ANode {
   readonly id: number;
   readonly value: number;
   s?: number;
   class?: Classification;
-  flags?: {
-    terminal?: boolean;
-    inCycle?: boolean;
-    perfect?: boolean;
-    aspiring?: boolean;
-    amicable?: boolean;
-    sociable?: boolean;
-    colossallyAbundant?: boolean;
-  };
+  flags?: NodeFlags;
 }
 
 export interface AEdge {
@@ -31,255 +35,116 @@ export interface AEdge {
 export interface AliquotGraph {
   nodes: Map<number, ANode>;
   edges: AEdge[];
-  __edgeLookups?: Set<string>;
+  /** `${source}->${target}` for every edge, for O(1) duplicate checks */
+  edgeKeys: Set<string>;
 }
 
-/**
- * Creates an empty graph
- */
+export function edgeKey(source: number, target: number): string {
+  return `${source}->${target}`;
+}
+
 export function createGraph(): AliquotGraph {
+  return { nodes: new Map(), edges: [], edgeKeys: new Set() };
+}
+
+/** Shallow-copies the containers so the result can be mutated safely. */
+export function cloneGraph(graph: AliquotGraph): AliquotGraph {
   return {
-    nodes: new Map(),
-    edges: [],
-    __edgeLookups: new Set(),
+    nodes: new Map(graph.nodes),
+    edges: [...graph.edges],
+    edgeKeys: new Set(graph.edgeKeys),
   };
 }
 
-/**
- * Merges a sequence result into the graph
- * @param graph - existing graph
- * @param result - sequence result to merge
- * @param cache - aliquot sum cache for node metadata
- * @returns updated graph
- */
-interface MergeOptions {
-  mutable?: boolean;
-  edgeLookup?: Set<string>;
+export function addEdge(graph: AliquotGraph, source: number, target: number): void {
+  const key = edgeKey(source, target);
+  if (graph.edgeKeys.has(key)) return;
+  graph.edges.push({ source, target });
+  graph.edgeKeys.add(key);
 }
 
+function flagsForValue(value: number, s: number, result: SequenceResult, existing?: NodeFlags): NodeFlags {
+  const { chain, cycle, terminated, perfect, capped } = result;
+  const flags: NodeFlags = { ...existing };
+  const isAmicablePair = !!cycle && cycle.length === 2 && !perfect;
+  const isSociable = !!cycle && cycle.length > 2 && !perfect;
+
+  if (value === 0 || (value === 1 && terminated)) flags.terminal = true;
+
+  if (perfect) {
+    if (s === value) {
+      flags.perfect = true;
+      flags.inCycle = true;
+    } else {
+      flags.aspiring = true;
+    }
+  } else if (cycle && cycle.includes(value)) {
+    flags.inCycle = true;
+    if (isAmicablePair) flags.amicable = true;
+    else if (isSociable) flags.sociable = true;
+  }
+
+  if (isColossallyAbundant(value)) flags.colossallyAbundant = true;
+  if (capped && value === chain[chain.length - 1]) flags.capped = true;
+
+  return flags;
+}
+
+/**
+ * Merges a sequence result into the graph. Mutates `graph` in place when
+ * `mutable` is set; otherwise works on a shallow copy.
+ */
 export function mergeSequence(
   graph: AliquotGraph,
   result: SequenceResult,
   cache: AliquotCache,
-  options?: MergeOptions
+  options?: { mutable?: boolean }
 ): AliquotGraph {
-  const { chain, cycle, terminated, perfect } = result;
+  const target = options?.mutable ? graph : cloneGraph(graph);
+  const { chain, cycle, perfect } = result;
+  const isAmicablePair = !!cycle && cycle.length === 2 && !perfect;
+  const isSociable = !!cycle && cycle.length > 2 && !perfect;
 
-  const targetGraph: AliquotGraph = options?.mutable
-    ? graph
-    : {
-        nodes: new Map(graph.nodes),
-        edges: [...graph.edges],
-        __edgeLookups: new Set(graph.__edgeLookups),
-      };
-
-  // Detect amicable pairs (2-cycles) and sociable numbers (cycles > 2)
-  const isAmicablePair = cycle && cycle.length === 2 && !perfect;
-  const isSociable = cycle && cycle.length > 2 && !perfect;
-
-  // Create nodes for all values in chain
   chain.forEach((value) => {
-    if (!targetGraph.nodes.has(value)) {
-      const s = value > 0 ? cache.get(value) : 0;
-      const nodeClass = value > 0 ? classifyNode(value, s) : undefined;
-
-      // Determine flags
-      const flags: ANode['flags'] = {};
-      if (value === 0 || (value === 1 && terminated)) {
-        flags.terminal = true;
-      }
-
-      // Check if this value is actually a perfect number (s(n) = n)
-      const isPerfectNumber = s === value;
-
-      if (perfect) {
-        // For perfect sequences, check if this specific value is the perfect number
-        if (isPerfectNumber) {
-          flags.perfect = true;
-          flags.inCycle = true;
-        } else {
-          // This is an aspiring number - it leads to a perfect number but isn't one itself
-          flags.aspiring = true;
-        }
-      } else if (cycle && cycle.includes(value)) {
-        // For non-perfect cycles (amicable, sociable)
-        flags.inCycle = true;
-        if (isAmicablePair) {
-          flags.amicable = true;
-        } else if (isSociable) {
-          flags.sociable = true;
-        }
-      }
-      if (isColossallyAbundant(value)) {
-        flags.colossallyAbundant = true;
-      }
-
-      const node: ANode = {
-        id: value,
-        value,
-        s,
-        class: nodeClass,
-        flags: Object.keys(flags).length > 0 ? flags : undefined,
-      };
-
-      targetGraph.nodes.set(value, node);
-    } else {
-      // Update existing node flags if needed
-      const existingNode = targetGraph.nodes.get(value);
-      if (existingNode) {
-        const updatedFlags = { ...existingNode.flags };
-        const s = value > 0 ? cache.get(value) : 0;
-        const isPerfectNumber = s === value;
-
-        if (perfect) {
-          // For perfect sequences, check if this specific value is the perfect number
-          if (isPerfectNumber) {
-            updatedFlags.perfect = true;
-            updatedFlags.inCycle = true;
-          } else {
-            // This is an aspiring number - it leads to a perfect number but isn't one itself
-            updatedFlags.aspiring = true;
-          }
-        } else if (cycle && cycle.includes(value)) {
-          // For non-perfect cycles (amicable, sociable)
-          updatedFlags.inCycle = true;
-          if (isAmicablePair) {
-            updatedFlags.amicable = true;
-          } else if (isSociable) {
-            updatedFlags.sociable = true;
-          }
-        }
-
-        if (isColossallyAbundant(value)) {
-          updatedFlags.colossallyAbundant = true;
-        }
-        if (Object.keys(updatedFlags).length > 0) {
-          const updatedNode = { ...existingNode, flags: updatedFlags };
-          targetGraph.nodes.set(value, updatedNode);
-        }
-      }
-    }
+    const s = value > 0 ? cache.get(value) : 0;
+    const existing = target.nodes.get(value);
+    const flags = flagsForValue(value, s, result, existing?.flags);
+    const node: ANode = existing
+      ? { ...existing, flags: Object.keys(flags).length > 0 ? flags : undefined }
+      : {
+          id: value,
+          value,
+          s,
+          class: value > 0 ? classify(value, s) : undefined,
+          flags: Object.keys(flags).length > 0 ? flags : undefined,
+        };
+    target.nodes.set(value, node);
   });
 
-  // Create edges between consecutive values
   for (let i = 0; i < chain.length - 1; i++) {
     const source = chain[i];
-    const target = chain[i + 1];
-
-    if (source !== undefined && target !== undefined) {
-      const edgeSet = options?.edgeLookup ?? targetGraph.__edgeLookups;
-      const edgeKey = `${source}->${target}`;
-      if (!edgeSet?.has(edgeKey)) {
-        targetGraph.edges.push({ source, target });
-        edgeSet?.add(edgeKey);
-      }
-
-      // For amicable pairs, also add the reverse edge to show bidirectional relationship
-      if (isAmicablePair && cycle && cycle.includes(source) && cycle.includes(target)) {
-        const reverseKey = `${target}->${source}`;
-        if (!edgeSet?.has(reverseKey)) {
-          targetGraph.edges.push({ source: target, target: source });
-          edgeSet?.add(reverseKey);
-        }
-      }
+    const next = chain[i + 1];
+    if (source === undefined || next === undefined) continue;
+    addEdge(target, source, next);
+    if (isAmicablePair && cycle.includes(source) && cycle.includes(next)) {
+      addEdge(target, next, source);
     }
   }
 
-  // For perfect numbers, create a self-loop edge
-  if (perfect && cycle && cycle.length > 0) {
-    const perfectValue = cycle[0]; // The actual perfect number is in the cycle array
-    if (perfectValue !== undefined) {
-      const edgeSet = options?.edgeLookup ?? targetGraph.__edgeLookups;
-      const edgeKey = `${perfectValue}->${perfectValue}`;
-      if (!edgeSet?.has(edgeKey)) {
-        targetGraph.edges.push({ source: perfectValue, target: perfectValue });
-        edgeSet?.add(edgeKey);
-      }
-    }
+  if (perfect && cycle && cycle[0] !== undefined) {
+    addEdge(target, cycle[0], cycle[0]);
   }
 
-  // For sociable numbers (cycles > 2), close the loop by connecting last to first
-  if (isSociable && cycle && cycle.length > 2) {
-    const lastValue = cycle[cycle.length - 1];
-    const firstValue = cycle[0];
-    if (lastValue !== undefined && firstValue !== undefined) {
-      const edgeSet = options?.edgeLookup ?? targetGraph.__edgeLookups;
-      const edgeKey = `${lastValue}->${firstValue}`;
-      if (!edgeSet?.has(edgeKey)) {
-        targetGraph.edges.push({ source: lastValue, target: firstValue });
-        edgeSet?.add(edgeKey);
-      }
-    }
+  if (isSociable) {
+    const first = cycle[0];
+    const last = cycle[cycle.length - 1];
+    if (first !== undefined && last !== undefined) addEdge(target, last, first);
   }
 
-  return targetGraph;
+  return target;
 }
 
-/**
- * Helper to classify a node
- */
-function classifyNode(n: number, s: number): Classification {
-  if (s < n) return 'deficient';
-  if (s === n) return 'perfect';
-  return 'abundant';
-}
-
-/**
- * Exports graph to JSON-serializable format
- */
-export function exportGraph(graph: AliquotGraph): string {
-  const data = {
-    version: 1,
-    nodes: Array.from(graph.nodes.values()),
-    edges: graph.edges,
-    timestamp: Date.now(),
-  };
-  return JSON.stringify(data, null, 2);
-}
-
-/**
- * Imports graph from JSON string
- */
-export function importGraph(json: string): AliquotGraph | null {
-  try {
-    const data = JSON.parse(json) as {
-      version: number;
-      nodes: ANode[];
-      edges: AEdge[];
-    };
-
-    if (data.version !== 1) {
-      console.error('Unsupported graph version');
-      return null;
-    }
-
-    const graph = createGraph();
-    data.nodes.forEach((node) => {
-      graph.nodes.set(node.id, node);
-    });
-    graph.edges = data.edges;
-    graph.__edgeLookups = new Set(
-      data.edges.map((edge) => `${edge.source}->${edge.target}`)
-    );
-
-    return graph;
-  } catch (error) {
-    console.error('Failed to import graph:', error);
-    return null;
-  }
-}
-
-/**
- * Clears the graph
- */
-export function clearGraph(): AliquotGraph {
-  return createGraph();
-}
-
-/**
- * Gets graph statistics
- */
-export function getGraphStats(graph: AliquotGraph): {
+export interface GraphStats {
   nodeCount: number;
   edgeCount: number;
   perfectCount: number;
@@ -287,30 +152,26 @@ export function getGraphStats(graph: AliquotGraph): {
   deficientCount: number;
   abundantCount: number;
   colossallyAbundantCount: number;
-} {
-  let perfectCount = 0;
-  let cycleCount = 0;
-  let deficientCount = 0;
-  let abundantCount = 0;
-  let colossallyAbundantCount = 0;
+}
 
-  graph.nodes.forEach((node) => {
-    if (node.flags?.perfect) perfectCount++;
-    if (node.flags?.inCycle) cycleCount++;
-    if (node.flags?.colossallyAbundant) colossallyAbundantCount++;
-
-    // Count by classification
-    if (node.class === 'deficient') deficientCount++;
-    if (node.class === 'abundant') abundantCount++;
-  });
-
-  return {
+export function getGraphStats(graph: AliquotGraph): GraphStats {
+  const stats: GraphStats = {
     nodeCount: graph.nodes.size,
     edgeCount: graph.edges.length,
-    perfectCount,
-    cycleCount,
-    deficientCount,
-    abundantCount,
-    colossallyAbundantCount,
+    perfectCount: 0,
+    cycleCount: 0,
+    deficientCount: 0,
+    abundantCount: 0,
+    colossallyAbundantCount: 0,
   };
+
+  graph.nodes.forEach((node) => {
+    if (node.flags?.perfect) stats.perfectCount++;
+    if (node.flags?.inCycle) stats.cycleCount++;
+    if (node.flags?.colossallyAbundant) stats.colossallyAbundantCount++;
+    if (node.class === 'deficient') stats.deficientCount++;
+    if (node.class === 'abundant') stats.abundantCount++;
+  });
+
+  return stats;
 }

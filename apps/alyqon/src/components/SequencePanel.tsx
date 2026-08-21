@@ -1,303 +1,127 @@
 /**
- * SequencePanel - Displays the last computed aliquot sequence
+ * SequencePanel - longest / incomplete / highlighted / last sequence readouts
  */
 
-import { useState, useEffect } from 'react';
+import { useMemo, type ComponentProps } from 'react';
+import { Badge, Panel } from '@sequentyol/ui';
 import { useStore } from '../state/store';
+import { analyzeSequence, type SequenceOutcome } from '../core/sequence';
+import { SequenceChain } from './SequenceChain';
 
-interface CollapsedState {
-  longest: boolean;
-  truncated: boolean;
-  highlighted: boolean;
-  lastSequence: boolean;
+type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
+
+const OUTCOME_LABEL: Record<SequenceOutcome, { label: string; variant: BadgeVariant }> = {
+  perfect: { label: '✨ Perfect (1-cycle)', variant: 'perfect' },
+  amicable: { label: '💕 Amicable (2-cycle)', variant: 'amicable' },
+  sociable: { label: '🔗 Sociable cycle', variant: 'sociable' },
+  terminates: { label: '⚡ Terminates at 0', variant: 'terminal' },
+  incomplete: { label: '⏸ Incomplete', variant: 'warning' },
+};
+
+const REASON_LABEL = {
+  overflow: 'exceeded 10¹²',
+  capped: 'hit step limit',
+} as const;
+
+function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
+  return (
+    <div className="flex justify-between items-center">
+      <span className="text-sm theme-muted">{label}</span>
+      <span className={`font-mono font-semibold text-2xl ${className}`}>{value}</span>
+    </div>
+  );
 }
 
 export function SequencePanel() {
-  const { lastSequence, longestSequence, truncatedSequences, reachabilityFilter, highlightedSequence } = useStore();
+  const lastSequence = useStore((s) => s.lastSequence);
+  const longestSequence = useStore((s) => s.longestSequence);
+  const truncatedSequences = useStore((s) => s.truncatedSequences);
+  const reachabilityFilter = useStore((s) => s.reachabilityFilter);
+  const highlightedSequence = useStore((s) => s.highlightedSequence);
 
-  // Load collapsed state from localStorage
-  const [collapsed, setCollapsed] = useState<CollapsedState>(() => {
-    try {
-      const stored = localStorage.getItem('alyqon:panelCollapsed');
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch (error) {
-      console.error('Failed to load collapsed state:', error);
-    }
-    return { longest: false, truncated: false, highlighted: false, lastSequence: false };
-  });
-
-  // Save collapsed state to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('alyqon:panelCollapsed', JSON.stringify(collapsed));
-    } catch (error) {
-      console.error('Failed to save collapsed state:', error);
-    }
-  }, [collapsed]);
-
-  const togglePanel = (panel: keyof CollapsedState) => {
-    setCollapsed(prev => ({ ...prev, [panel]: !prev[panel] }));
-  };
-
-  const showHighlighted = !!highlightedSequence;
-
-  // For status badges, use lastSequence data if available (only meaningful for computed sequences)
-  const { cycle } = lastSequence || { cycle: null };
+  const analysis = useMemo(() => (lastSequence ? analyzeSequence(lastSequence) : null), [lastSequence]);
 
   return (
     <div className="space-y-4 lg:space-y-6">
-      {/* Longest Sequence Panel - Always show if available */}
       {longestSequence && (
-        <div className="theme-panel rounded-lg overflow-hidden">
-          <button
-            onClick={() => togglePanel('longest')}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          >
-            <h2 className="text-xl font-bold theme-heading">
-              Longest Sequence Found
-            </h2>
-            <svg
-              className={`w-5 h-5 transition-transform ${collapsed.longest ? '' : 'rotate-180'}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {!collapsed.longest && (
-            <div className="px-6 pb-6 space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm theme-muted">Start Value:</span>
-                <span className="font-mono font-semibold text-2xl theme-primary">
-                  {longestSequence.startValue.toLocaleString()}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm theme-muted">Length:</span>
-                <span className="font-mono font-semibold text-2xl">
-                  {longestSequence.length.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+        <Panel title="Longest Sequence Found" storageKey="alyqon:longestPanelOpen" contentClassName="space-y-2">
+          <Stat label="Start Value:" value={longestSequence.startValue.toLocaleString()} className="theme-primary" />
+          <Stat label="Length:" value={longestSequence.length.toLocaleString()} />
+        </Panel>
       )}
 
-      {/* Truncated Sequences Panel */}
-      {truncatedSequences && truncatedSequences.length > 0 && (
-        <div className="theme-panel rounded-lg overflow-hidden">
-          <button
-            onClick={() => togglePanel('truncated')}
-            className="w-full px-6 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          >
-            <h2 className="text-xl font-bold theme-heading">
-              ⚠️ Truncated Sequences
-            </h2>
-            <svg
-              className={`w-5 h-5 transition-transform ${collapsed.truncated ? '' : 'rotate-180'}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {!collapsed.truncated && (
-            <div className="px-6 pb-6">
-              <p className="text-xs theme-muted mb-3">
-                These sequences exceeded the maximum value limit of 1 trillion
-              </p>
-              <div className="space-y-2 max-h-64 overflow-y-auto theme-scrollbar">
-                {truncatedSequences.map((trunc, idx) => (
-                  <div key={idx} className="px-3 py-2 rounded-lg theme-chip text-sm">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="font-mono font-semibold theme-primary">
-                        {trunc.startValue.toLocaleString()}
-                      </span>
-                      <span className="text-xs theme-muted">→</span>
-                      <span className="font-mono text-xs theme-error">
-                        {trunc.overflowValue.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+      {truncatedSequences.length > 0 && (
+        <Panel
+          title="⚠️ Incomplete sequences"
+          description="Stopped before reaching a terminal or cycle"
+          storageKey="alyqon:incompletePanelOpen"
+        >
+          <div className="space-y-2 max-h-64 overflow-y-auto theme-scrollbar">
+            {truncatedSequences.map((entry) => (
+              <div key={entry.startValue} className="px-3 py-2 rounded-lg theme-chip text-sm">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="font-mono font-semibold theme-primary">{entry.startValue.toLocaleString()}</span>
+                  <span className="text-xs theme-muted">{REASON_LABEL[entry.reason]} →</span>
+                  <span className="font-mono text-xs theme-error">{entry.lastValue.toLocaleString()}</span>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        </Panel>
       )}
 
-      {/* Sequence Display Panel */}
-      {(!lastSequence && !highlightedSequence) ? (
-        <div className="theme-panel rounded-lg p-6">
-          <h2 className="text-xl font-bold mb-4 theme-heading">
-            Sequence
-          </h2>
+      {!lastSequence && !highlightedSequence && (
+        <Panel title="Sequence" defaultOpen>
           <p className="theme-muted text-sm">
             Enter a number and compute to see the aliquot sequence, or click a link to highlight a sequence path
           </p>
-        </div>
-      ) : (
-        <div className="theme-panel rounded-lg overflow-hidden">
-          {/* Highlighted Sequence Section */}
-          {showHighlighted && (
-            <>
-              <button
-                onClick={() => togglePanel('highlighted')}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              >
-                <h2 className="text-xl font-bold theme-heading">
-                  Highlighted Sequence
-                </h2>
-                <svg
-                  className={`w-5 h-5 transition-transform ${collapsed.highlighted ? '' : 'rotate-180'}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {!collapsed.highlighted && (
-                <div className="px-6 pb-6 space-y-4">
-                  {/* Sequence Length */}
-                  <div>
-                    <div className="text-sm font-medium theme-muted mb-1">
-                      Sequence Length
-                    </div>
-                    <div className="text-2xl font-mono font-semibold">
-                      {highlightedSequence.length.toLocaleString()}
-                    </div>
-                  </div>
+        </Panel>
+      )}
 
-                  {/* Sequence Chain */}
-                  <div>
-                    <div className="text-sm font-medium theme-muted mb-2">
-                      Sequence Chain
-                    </div>
-                    <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto theme-scrollbar">
-                      {highlightedSequence.chain.map((n, idx) => (
-                        <span key={`${n}-${idx}`} className="flex items-center gap-1">
-                          <span
-                            className={`px-2 py-1 rounded font-mono text-xs ${
-                              reachabilityFilter !== null && n === reachabilityFilter
-                                ? 'theme-chip-reachable'
-                                : n === 0
-                                ? 'theme-chip-terminal'
-                                : 'theme-chip'
-                            }`}
-                          >
-                            {n.toLocaleString()}
-                          </span>
-                          {idx < highlightedSequence.chain.length - 1 && (
-                            <span className="theme-muted text-xs">→</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
+      {highlightedSequence && (
+        <Panel title="Highlighted Sequence" storageKey="alyqon:highlightedPanelOpen" contentClassName="space-y-4">
+          <div>
+            <div className="text-sm font-medium theme-muted mb-1">Sequence Length</div>
+            <div className="text-2xl font-mono font-semibold">{highlightedSequence.length.toLocaleString()}</div>
+          </div>
+          <div>
+            <div className="text-sm font-medium theme-muted mb-2">Sequence Chain</div>
+            <SequenceChain chain={highlightedSequence.chain} reachabilityFilter={reachabilityFilter} />
+          </div>
+        </Panel>
+      )}
+
+      {lastSequence && analysis && (
+        <Panel title="Last Sequence Found" storageKey="alyqon:lastSequencePanelOpen" contentClassName="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-sm font-medium theme-muted mb-1">Sequence Length</div>
+              <div className="text-2xl font-mono font-semibold">{lastSequence.chain.length.toLocaleString()}</div>
+            </div>
+            <Badge variant={OUTCOME_LABEL[analysis.outcome].variant}>{OUTCOME_LABEL[analysis.outcome].label}</Badge>
+          </div>
+
+          {lastSequence.cycle && lastSequence.cycle.length > 0 && (
+            <div>
+              <div className="text-sm font-medium theme-muted mb-2">Cycle Detected</div>
+              <SequenceChain
+                chain={lastSequence.cycle.length > 1 ? [...lastSequence.cycle, lastSequence.cycle[0] ?? 0] : lastSequence.cycle}
+                cycle={lastSequence.cycle}
+              />
+            </div>
           )}
 
-          {/* Last Sequence Found Section */}
-          {lastSequence && lastSequence.chain && (
-            <>
-              {showHighlighted && <div className="border-t theme-border" />}
-              <button
-                onClick={() => togglePanel('lastSequence')}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-              >
-                <h2 className="text-xl font-bold theme-heading">
-                  Last Sequence Found
-                </h2>
-                <svg
-                  className={`w-5 h-5 transition-transform ${collapsed.lastSequence ? '' : 'rotate-180'}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {!collapsed.lastSequence && (
-                <div className="px-6 pb-6 space-y-4">
-                  {/* Sequence Length */}
-                  <div>
-                    <div className="text-sm font-medium theme-muted mb-1">
-                      Sequence Length
-                    </div>
-                    <div className="text-2xl font-mono font-semibold">
-                      {lastSequence.chain.length.toLocaleString()}
-                    </div>
-                  </div>
-
-                  {/* Cycle Info */}
-                  {cycle && cycle.length > 0 && (
-                    <div>
-                      <div className="text-sm font-medium theme-muted mb-2">
-                        Cycle Detected
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {cycle.map((n, idx) => (
-                          <span key={`${n}-${idx}`}>
-                            <span className="px-2 py-1 rounded font-mono text-sm theme-chip-cycle">
-                              {n.toLocaleString()}
-                            </span>
-                            {idx < cycle.length - 1 && (
-                              <span className="mx-1 theme-muted">→</span>
-                            )}
-                          </span>
-                        ))}
-                        {cycle.length > 1 && (
-                          <>
-                            <span className="mx-1 theme-muted">→</span>
-                            <span className="px-2 py-1 rounded font-mono text-sm theme-chip-cycle">
-                              {cycle[0]?.toLocaleString()}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Sequence Chain */}
-                  <div>
-                    <div className="text-sm font-medium theme-muted mb-2">
-                      Sequence Chain
-                    </div>
-                    <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto theme-scrollbar">
-                      {lastSequence.chain.map((n, idx) => (
-                        <span key={`${n}-${idx}`} className="flex items-center gap-1">
-                          <span
-                            className={`px-2 py-1 rounded font-mono text-xs ${
-                              reachabilityFilter !== null && n === reachabilityFilter
-                                ? 'theme-chip-reachable'
-                                : cycle && cycle.includes(n)
-                                ? 'theme-chip-cycle'
-                                : n === 0
-                                ? 'theme-chip-terminal'
-                                : 'theme-chip'
-                            }`}
-                          >
-                            {n.toLocaleString()}
-                          </span>
-                          {idx < lastSequence.chain.length - 1 && (
-                            <span className="theme-muted text-xs">→</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
+          {(lastSequence.truncated || lastSequence.capped) && (
+            <p className="text-xs theme-warning">
+              Stopped early: {lastSequence.truncated ? REASON_LABEL.overflow : REASON_LABEL.capped}.
+            </p>
           )}
-        </div>
+
+          <div>
+            <div className="text-sm font-medium theme-muted mb-2">Sequence Chain</div>
+            <SequenceChain chain={lastSequence.chain} cycle={lastSequence.cycle} reachabilityFilter={reachabilityFilter} />
+          </div>
+        </Panel>
       )}
     </div>
   );

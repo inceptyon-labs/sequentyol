@@ -15,10 +15,15 @@ export function SupportButton() {
       window.location.href = `ethereum:${ETH_ADDRESS}`;
     } else {
       // No wallet - copy to clipboard
-      navigator.clipboard.writeText(ETH_ADDRESS).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      });
+      navigator.clipboard
+        .writeText(ETH_ADDRESS)
+        .then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        })
+        .catch(() => {
+          window.prompt('Copy the ETH address:', ETH_ADDRESS);
+        });
     }
   };
 
@@ -43,6 +48,7 @@ export function SupportButton() {
         onClick={handleEthClick}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105 theme-button-secondary"
         title={copied ? 'Copied!' : 'Send ETH or click to copy address'}
+        aria-live="polite"
       >
         <svg viewBox="0 0 320 512" className="w-4 h-4 fill-current">
           <path d="M311.9 260.8L160 353.6 8 260.8 160 0l151.9 260.8zM160 383.4L8 290.6 160 512l152-221.4-152 92.8z"/>

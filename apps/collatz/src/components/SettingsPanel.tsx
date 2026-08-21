@@ -1,168 +1,166 @@
 /**
- * Settings panel for view mode and highlight options
+ * Settings panel for view mode, chart type, highlighting and the legend
  */
 
-import { Panel, Button } from '@sequentyol/ui';
+import { useMemo } from 'react';
+import { Panel } from '@sequentyol/ui';
 import { useCollatzStore, type HighlightMode } from '../state/store';
+import {
+  HIGHLIGHT_MODE_LABELS,
+  MAX_TREE_DEPTH,
+  MAX_TREE_NODES,
+  MIN_TREE_NODES,
+  forwardLegend,
+  treeDepthBands,
+  treeLegend,
+} from '../core';
+import { SegmentedControl } from './settings/SegmentedControl';
+import { Switch } from './settings/Switch';
+import { Legend } from './settings/Legend';
+
+const HIGHLIGHT_MODES: readonly HighlightMode[] = ['stoppingTime', 'peak', 'none'];
 
 export function SettingsPanel() {
   const viewMode = useCollatzStore((s) => s.viewMode);
   const chartMode = useCollatzStore((s) => s.chartMode);
   const highlightMode = useCollatzStore((s) => s.highlightMode);
   const showRecordHolders = useCollatzStore((s) => s.showRecordHolders);
+  const hailstoneScale = useCollatzStore((s) => s.hailstoneScale);
+  const treeDepth = useCollatzStore((s) => s.treeDepth);
+  const treeParams = useCollatzStore((s) => s.treeParams);
+  const maxTreeDepth = useCollatzStore((s) => s.maxTreeDepth);
+  const maxTreeNodes = useCollatzStore((s) => s.maxTreeNodes);
   const setViewMode = useCollatzStore((s) => s.setViewMode);
   const setChartMode = useCollatzStore((s) => s.setChartMode);
   const setHighlightMode = useCollatzStore((s) => s.setHighlightMode);
   const setShowRecordHolders = useCollatzStore((s) => s.setShowRecordHolders);
+  const setHailstoneScale = useCollatzStore((s) => s.setHailstoneScale);
+  const setMaxTreeDepth = useCollatzStore((s) => s.setMaxTreeDepth);
+  const setMaxTreeNodes = useCollatzStore((s) => s.setMaxTreeNodes);
+
+  const isForwardGraph = viewMode === 'forward' && chartMode === 'graph';
+  const legendItems = useMemo(
+    () =>
+      viewMode === 'tree'
+        ? treeLegend(treeDepthBands(treeParams?.depth ?? treeDepth))
+        : forwardLegend(highlightMode, showRecordHolders),
+    [viewMode, treeParams, treeDepth, highlightMode, showRecordHolders]
+  );
 
   return (
-    <Panel title="Settings" className="space-y-4">
-      {/* View mode toggle */}
+    <Panel title="Settings" contentClassName="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm text-[var(--muted)]">View Mode</label>
-        <div className="flex gap-2">
-          <Button
-            onClick={() => setViewMode('forward')}
-            variant={viewMode === 'forward' ? 'primary' : 'secondary'}
-            className="flex-1"
-          >
-            Forward
-          </Button>
-          <Button
-            onClick={() => setViewMode('tree')}
-            variant={viewMode === 'tree' ? 'primary' : 'secondary'}
-            className="flex-1"
-          >
-            Tree
-          </Button>
-        </div>
-        <p className="text-xs text-[var(--muted)]">
-          {viewMode === 'forward'
-            ? 'Shows sequences from N → 1'
-            : 'Shows which numbers lead to N'}
+        <span className="block text-sm font-medium theme-muted">View mode</span>
+        <SegmentedControl
+          label="View mode"
+          value={viewMode}
+          onChange={setViewMode}
+          options={[
+            { value: 'forward', label: 'Forward' },
+            { value: 'tree', label: 'Tree' },
+          ]}
+        />
+        <p className="text-xs text-theme-muted">
+          {viewMode === 'forward' ? 'Shows sequences from n down to 1' : 'Shows which numbers lead to n'}
         </p>
       </div>
 
-      {/* Chart mode toggle (only for forward view) */}
       {viewMode === 'forward' && (
         <div className="space-y-2">
-          <label className="text-sm text-[var(--muted)]">Chart Type</label>
-          <div className="flex gap-2">
-            <Button
-              onClick={() => setChartMode('graph')}
-              variant={chartMode === 'graph' ? 'primary' : 'secondary'}
-              className="flex-1"
-            >
-              Graph
-            </Button>
-            <Button
-              onClick={() => setChartMode('hailstone')}
-              variant={chartMode === 'hailstone' ? 'primary' : 'secondary'}
-              className="flex-1"
-            >
-              Hailstone
-            </Button>
-          </div>
+          <span className="block text-sm font-medium theme-muted">Chart type</span>
+          <SegmentedControl
+            label="Chart type"
+            value={chartMode}
+            onChange={setChartMode}
+            options={[
+              { value: 'graph', label: 'Graph' },
+              { value: 'hailstone', label: 'Hailstone' },
+            ]}
+          />
         </div>
       )}
 
-      {/* Highlight mode (only for forward view with graph) */}
-      {viewMode === 'forward' && chartMode === 'graph' && (
+      {viewMode === 'forward' && chartMode === 'hailstone' && (
         <div className="space-y-2">
-          <label className="text-sm text-[var(--muted)]">Highlight By</label>
-          <div className="flex flex-col gap-1">
-            {(['stoppingTime', 'peak', 'none'] as HighlightMode[]).map((mode) => (
+          <span className="block text-sm font-medium theme-muted">Value axis</span>
+          <SegmentedControl
+            label="Value axis scale"
+            value={hailstoneScale}
+            onChange={setHailstoneScale}
+            options={[
+              { value: 'log', label: 'Log' },
+              { value: 'linear', label: 'Linear' },
+            ]}
+          />
+        </div>
+      )}
+
+      {isForwardGraph && (
+        <div className="space-y-2">
+          <span className="block text-sm font-medium theme-muted">Highlight by</span>
+          <div className="flex flex-col gap-1" role="group" aria-label="Highlight by">
+            {HIGHLIGHT_MODES.map((mode) => (
               <button
                 key={mode}
+                type="button"
+                aria-pressed={highlightMode === mode}
                 onClick={() => setHighlightMode(mode)}
-                className={`text-left px-3 py-2 rounded text-sm transition-colors border ${
-                  highlightMode === mode
-                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                    : 'bg-[var(--hover)] text-[var(--text)] border-[var(--border)] hover:border-[var(--accent)]'
-                }`}
+                className="theme-chip-toggle text-left px-3 py-2 rounded text-sm transition-colors"
               >
-                {mode === 'stoppingTime'
-                  ? 'Stopping Time'
-                  : mode === 'peak'
-                  ? 'Peak Value'
-                  : 'None'}
+                {HIGHLIGHT_MODE_LABELS[mode]}
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Show record holders toggle */}
-      {viewMode === 'forward' && chartMode === 'graph' && (
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-[var(--text)]">Show Record Holders</span>
-          <button
-            onClick={() => setShowRecordHolders(!showRecordHolders)}
-            className={`w-12 h-6 rounded-full transition-colors relative ${
-              showRecordHolders ? 'bg-[var(--accent)]' : 'bg-[var(--muted)]'
-            }`}
-          >
-            <span
-              className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                showRecordHolders ? 'translate-x-7' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
+      {isForwardGraph && (
+        <Switch label="Show record holders" checked={showRecordHolders} onChange={setShowRecordHolders} />
       )}
 
-      {/* Legend */}
-      {(chartMode === 'graph' || viewMode === 'tree') && (
-        <div className="space-y-2">
-          <label className="text-sm text-[var(--muted)]">Legend</label>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[var(--cycle)]" />
-              <span className="text-[var(--text)]">Cycle (1,2,4)</span>
+      {viewMode === 'tree' && (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <label htmlFor="max-tree-depth" className="font-medium theme-muted">
+                Max depth
+              </label>
+              <span className="text-theme-text">{maxTreeDepth}</span>
             </div>
-            {viewMode === 'forward' && chartMode === 'graph' && (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
-                  <span className="text-[var(--text)]">Quick (&lt;10)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
-                  <span className="text-[var(--text)]">Normal</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
-                  <span className="text-[var(--text)]">Long</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--aspiring)]" />
-                  <span className="text-[var(--text)]">Very Long</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--perfect)]" />
-                  <span className="text-[var(--text)]">Record</span>
-                </div>
-              </>
-            )}
-            {viewMode === 'tree' && (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--accent)]" />
-                  <span className="text-[var(--text)]">Root</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--primary)]" />
-                  <span className="text-[var(--text)]">Shallow</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--muted)]" />
-                  <span className="text-[var(--text)]">Deep</span>
-                </div>
-              </>
-            )}
+            <input
+              id="max-tree-depth"
+              type="range"
+              min={1}
+              max={MAX_TREE_DEPTH}
+              value={maxTreeDepth}
+              onChange={(e) => setMaxTreeDepth(Number(e.target.value))}
+              aria-valuetext={`${maxTreeDepth} levels`}
+              className="w-full"
+            />
+          </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <label htmlFor="max-tree-nodes" className="font-medium theme-muted">
+                Node cap
+              </label>
+              <span className="text-theme-text">{maxTreeNodes.toLocaleString()}</span>
+            </div>
+            <input
+              id="max-tree-nodes"
+              type="range"
+              min={MIN_TREE_NODES}
+              max={MAX_TREE_NODES}
+              step={50}
+              value={maxTreeNodes}
+              onChange={(e) => setMaxTreeNodes(Number(e.target.value))}
+              aria-valuetext={`${maxTreeNodes.toLocaleString()} nodes`}
+              className="w-full"
+            />
           </div>
         </div>
       )}
+
+      {(isForwardGraph || viewMode === 'tree') && <Legend items={legendItems} />}
     </Panel>
   );
 }

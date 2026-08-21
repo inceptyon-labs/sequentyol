@@ -1,0 +1,90 @@
+/**
+ * Shared store types
+ */
+
+import type { AliquotGraph, ANode } from '../core/graph';
+import type { SequenceResult } from '../core/sequence';
+
+export interface Notice {
+  kind: 'info' | 'warning' | 'error';
+  text: string;
+}
+
+export interface IncompleteSequence {
+  startValue: number;
+  reason: 'overflow' | 'capped';
+  lastValue: number;
+}
+
+export interface LongestSequence {
+  startValue: number;
+  length: number;
+}
+
+export interface RangeProgress {
+  processed: number;
+  total: number;
+  included: number;
+}
+
+export interface HighlightedSequence {
+  chain: number[];
+  length: number;
+}
+
+export interface FocusRequest {
+  id: number;
+  nonce: number;
+}
+
+/** Everything written to localStorage in one blob */
+export interface PersistedSnapshot {
+  graph: AliquotGraph;
+  heads: number[];
+  truncatedSequences: IncompleteSequence[];
+  selectedSpecialCases: number[];
+  reachabilityFilter: number | null;
+  longestSequence: LongestSequence | null;
+}
+
+export interface GraphSlice extends PersistedSnapshot {
+  lastSequence: SequenceResult | null;
+  highlightedSequence: HighlightedSequence | null;
+  isComputing: boolean;
+  rangeProgress: RangeProgress | null;
+  notice: Notice | null;
+  computeSequence: (n: number) => Promise<void>;
+  computeRange: (start: number, end: number, options?: { magicNumber?: number | null }) => Promise<void>;
+  cancelCompute: () => void;
+  removeSequence: (n: number) => void;
+  clearGraph: () => void;
+  importGraphData: (json: string) => boolean;
+  exportGraphData: () => string;
+  setHighlightedSequence: (sequence: HighlightedSequence | null) => void;
+  addSelectedSpecialCase: (value: number) => void;
+  removeSelectedSpecialCase: (value: number) => void;
+  setNotice: (notice: Notice | null) => void;
+}
+
+export interface SelectionSlice {
+  selectedNode: ANode | null;
+  modalOpen: boolean;
+  focusRequest: FocusRequest | null;
+  selectNode: (node: ANode | null) => void;
+  openModal: () => void;
+  closeModal: () => void;
+  /** Select a node by value and ask the graph to center on it */
+  focusNode: (id: number) => void;
+}
+
+export interface UiSlice {
+  sidebarWidth: number;
+  sidebarOpen: boolean;
+  setSidebarWidth: (width: number) => void;
+  toggleSidebar: () => void;
+}
+
+export type AlyqonStore = GraphSlice & SelectionSlice & UiSlice;
+
+export type StoreSet = (partial: Partial<AlyqonStore>) => void;
+export type StoreGet = () => AlyqonStore;

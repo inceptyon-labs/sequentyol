@@ -3,7 +3,8 @@
  * Theme-aware CSS custom properties
  */
 
-/* Light theme */
+/* Light theme (also the fallback before data-theme is applied) */
+:root,
 :root[data-theme='light'] {
   --color-bg: #f9fafb;
   --color-text: #334155;
@@ -58,7 +59,7 @@
   --color-primary: #38bdf8;
   --color-accent: #f472b6;
   --color-edge: #475569;
-  --color-border: #1e293b;
+  --color-border: #334155;
   --color-panel-bg: #1e293b;
   --color-muted: #94a3b8;
   --color-hover: #334155;
@@ -76,8 +77,15 @@
 }
 
 /* Base styles */
-* {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+*:not(canvas):not(svg):not(svg *) {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 body {

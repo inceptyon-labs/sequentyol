@@ -1,84 +1,134 @@
 /**
- * Resizable sidebar component
+ * Resizable sidebar: a drag/keyboard separator on wide viewports,
+ * a toggleable overlay drawer on narrow ones.
  */
 
-import { useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { NARROW_VIEWPORT_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ResizableSidebarProps {
-  children: ReactNode;
-  defaultWidth?: number;
-  minWidth?: number;
-  maxWidth?: number;
-  side: 'left' | 'right';
-  className?: string;
+  readonly side: 'left' | 'right';
+  readonly label: string;
+  readonly width: number;
+  readonly onWidthChange: (width: number) => void;
+  readonly minWidth?: number;
+  readonly maxWidth?: number;
+  readonly drawerOpen: boolean;
+  readonly onDrawerClose: () => void;
+  readonly children: ReactNode;
 }
 
+const KEY_STEP = 16;
+
 export function ResizableSidebar({
-  children,
-  defaultWidth = 288,
+  side,
+  label,
+  width,
+  onWidthChange,
   minWidth = 200,
   maxWidth = 500,
-  side,
-  className = '',
+  drawerOpen,
+  onDrawerClose,
+  children,
 }: ResizableSidebarProps) {
-  const [width, setWidth] = useState(defaultWidth);
+  const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  const startResizing = useCallback(() => {
-    setIsResizing(true);
-  }, []);
-
-  const stopResizing = useCallback(() => {
-    setIsResizing(false);
-  }, []);
-
-  const resize = useCallback(
-    (e: MouseEvent) => {
-      if (!isResizing || !sidebarRef.current) return;
-
-      const rect = sidebarRef.current.getBoundingClientRect();
-      let newWidth: number;
-
-      if (side === 'left') {
-        newWidth = e.clientX - rect.left;
-      } else {
-        newWidth = rect.right - e.clientX;
-      }
-
-      if (newWidth >= minWidth && newWidth <= maxWidth) {
-        setWidth(newWidth);
-      }
-    },
-    [isResizing, minWidth, maxWidth, side]
-  );
+  const clamp = (w: number) => Math.min(maxWidth, Math.max(minWidth, Math.round(w)));
 
   useEffect(() => {
-    if (isResizing) {
-      window.addEventListener('mousemove', resize);
-      window.addEventListener('mouseup', stopResizing);
-    }
-
+    document.body.style.userSelect = isResizing ? 'none' : '';
     return () => {
-      window.removeEventListener('mousemove', resize);
-      window.removeEventListener('mouseup', stopResizing);
+      document.body.style.userSelect = '';
     };
-  }, [isResizing, resize, stopResizing]);
+  }, [isResizing]);
+
+  useEffect(() => {
+    if (isNarrow && drawerOpen) closeRef.current?.focus();
+  }, [isNarrow, drawerOpen]);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsResizing(true);
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isResizing || !sidebarRef.current) return;
+    const rect = sidebarRef.current.getBoundingClientRect();
+    onWidthChange(clamp(side === 'left' ? e.clientX - rect.left : rect.right - e.clientX));
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    setIsResizing(false);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const grow = side === 'left' ? 'ArrowRight' : 'ArrowLeft';
+    const shrink = side === 'left' ? 'ArrowLeft' : 'ArrowRight';
+    let next: number | undefined;
+    if (e.key === grow) next = width + KEY_STEP;
+    else if (e.key === shrink) next = width - KEY_STEP;
+    else if (e.key === 'Home') next = minWidth;
+    else if (e.key === 'End') next = maxWidth;
+    if (next === undefined) return;
+    e.preventDefault();
+    onWidthChange(clamp(next));
+  };
+
+  if (isNarrow) {
+    if (!drawerOpen) return null;
+    return (
+      <>
+        <div className="fixed inset-0 z-30 bg-black/40" onClick={onDrawerClose} aria-hidden="true" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={label}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onDrawerClose();
+          }}
+          className={`fixed inset-y-0 ${side === 'left' ? 'left-0' : 'right-0'} z-40 w-[min(20rem,85vw)] overflow-y-auto shadow-xl bg-theme-panel`}
+        >
+          <div className="flex justify-end p-2 border-b border-theme-border">
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onDrawerClose}
+              aria-label={`Close ${label}`}
+              className="theme-button-ghost rounded-lg px-2 py-1 text-sm font-medium"
+            >
+              Close
+            </button>
+          </div>
+          {children}
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div
-      ref={sidebarRef}
-      className={`relative flex-shrink-0 ${className}`}
-      style={{ width }}
-    >
+    <div ref={sidebarRef} className="relative flex-shrink-0" style={{ width }}>
       {children}
-
-      {/* Resize handle */}
       <div
-        className={`absolute top-0 bottom-0 w-1 cursor-col-resize hover:bg-[var(--accent)] transition-colors z-10 ${
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={`Resize ${label}`}
+        aria-valuenow={width}
+        aria-valuemin={minWidth}
+        aria-valuemax={maxWidth}
+        tabIndex={0}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onKeyDown={onKeyDown}
+        className={`absolute top-0 bottom-0 w-1.5 cursor-col-resize z-10 touch-none transition-colors hover:bg-theme-accent focus-visible:bg-theme-accent ${
           side === 'left' ? 'right-0' : 'left-0'
-        } ${isResizing ? 'bg-[var(--accent)]' : 'bg-transparent hover:bg-[var(--border)]'}`}
-        onMouseDown={startResizing}
+        } ${isResizing ? 'bg-theme-accent' : 'bg-transparent'}`}
       />
     </div>
   );

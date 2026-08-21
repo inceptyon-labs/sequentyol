@@ -1,5 +1,5 @@
-export { Button } from './Button';
+export { Button, type ButtonVariant, type ButtonSize } from './Button';
 export { Input } from './Input';
 export { Panel } from './Panel';
-export { Badge } from './Badge';
+export { Badge, type BadgeVariant, type BadgeSize } from './Badge';
 export { SupportButton } from './SupportButton';
