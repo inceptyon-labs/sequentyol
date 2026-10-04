@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Sequentyol System Overview",
+    "output": ".archify/architecture-sequentyol-overview-20261003-201332/sequentyol-overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:inceptyon-labs/sequentyol.git",
+      "revision": "09aea822583378b2abab8f806cdc0ff296b0a91f",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    { "id": "visitor", "type": "external", "label": "Visitor", "sublabel": "browser", "pos": [40, 360], "size": [120, 60] },
+    { "id": "cf", "type": "cloud", "label": "Cloudflare Pages", "sublabel": "3 static projects", "pos": [230, 360], "size": [140, 60], "tag": "static hosting",
+      "sources": [{ "path": "DEPLOYMENT.md", "line": 3, "end_line": 3 }, { "path": "DEPLOYMENT.md", "line": 76, "end_line": 85 }, { "path": "apps/alyqon/public/_headers", "line": 1, "end_line": 9 }] },
+    { "id": "github", "type": "external", "label": "GitHub", "sublabel": "source repo link", "pos": [230, 190], "size": [140, 60],
+      "sources": [{ "path": "apps/landing/src/components/Hero.tsx", "line": 41, "end_line": 46 }] },
+    { "id": "fonts", "type": "external", "label": "Google Fonts", "sublabel": "Orbitron CSS", "pos": [230, 40], "size": [140, 60],
+      "sources": [{ "path": "apps/landing/index.html", "line": 90, "end_line": 92 }, { "path": "apps/alyqon/index.html", "line": 100, "end_line": 102 }] },
+    { "id": "landing", "type": "frontend", "label": "Landing", "sublabel": "sequentyol.com", "pos": [470, 110], "size": [130, 100],
+      "sources": [{ "path": "apps/landing/src/components/ProjectGrid.tsx", "line": 19, "end_line": 44 }, { "path": "apps/landing/src/components/ProjectCard.tsx", "line": 73, "end_line": 78 }] },
+    { "id": "alyqon", "type": "frontend", "label": "Alyqon", "sublabel": "React UI + store", "pos": [470, 300], "size": [130, 60], "tag": "primary path",
+      "sources": [{ "path": "apps/alyqon/src/App.tsx", "line": 8, "end_line": 17 }, { "path": "apps/alyqon/src/state/computeActions.ts", "line": 54, "end_line": 71 }] },
+    { "id": "worker", "type": "backend", "label": "Aliquot Worker", "sublabel": "Web Worker", "pos": [710, 300], "size": [130, 60],
+      "sources": [{ "path": "apps/alyqon/src/core/aliquot.worker.ts", "line": 16, "end_line": 24 }, { "path": "apps/alyqon/src/core/worker.ts", "line": 22, "end_line": 28 }] },
+    { "id": "math", "type": "backend", "label": "@sequentyol/math", "sublabel": "divisors, primes", "pos": [950, 300], "size": [130, 60],
+      "sources": [{ "path": "packages/math/src/primes.ts", "line": 8 }, { "path": "packages/math/src/primes.ts", "line": 27 }, { "path": "apps/alyqon/src/core/aliquot.ts", "line": 7 }] },
+    { "id": "storage", "type": "database", "label": "Browser Storage", "sublabel": "localStorage + cookie", "pos": [470, 475], "size": [130, 60],
+      "sources": [{ "path": "apps/alyqon/src/state/persistence.ts", "line": 131, "end_line": 141 }, { "path": "apps/collatz/src/state/store.ts", "line": 201, "end_line": 214 }] },
+    { "id": "ui", "type": "security", "label": "@sequentyol/ui", "sublabel": "theme store", "pos": [710, 475], "size": [130, 60],
+      "sources": [{ "path": "packages/ui/src/theme/useTheme.ts", "line": 15, "end_line": 41 }, { "path": "packages/ui/src/theme/useTheme.ts", "line": 59, "end_line": 80 }] },
+    { "id": "collatz", "type": "frontend", "label": "Collatz", "sublabel": "React UI + store", "pos": [470, 650], "size": [130, 60],
+      "sources": [{ "path": "apps/collatz/src/state/store.ts", "line": 35, "end_line": 40 }, { "path": "apps/collatz/src/state/store.ts", "line": 100, "end_line": 125 }] },
+    { "id": "runner", "type": "backend", "label": "Range Runner", "sublabel": "main-thread chunks", "pos": [710, 650], "size": [130, 60],
+      "sources": [{ "path": "apps/collatz/src/state/rangeRunner.ts", "line": 43, "end_line": 80 }, { "path": "apps/collatz/src/core/collatz.ts", "line": 58, "end_line": 62 }] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Visitor browser sandbox (no backend)", "wraps": ["landing", "alyqon", "worker", "math", "storage", "ui", "collatz", "runner"], "pad": 22 }
+  ],
+  "connections": [
+    { "id": "visitor-to-cf", "from": "visitor", "to": "cf", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "cf-to-alyqon", "from": "cf", "to": "alyqon", "label": "static bundle", "variant": "emphasis" },
+    { "id": "cf-to-landing", "from": "cf", "to": "landing", "variant": "dashed" },
+    { "id": "cf-to-collatz", "from": "cf", "to": "collatz", "variant": "dashed" },
+    { "id": "alyqon-to-worker", "from": "alyqon", "to": "worker", "label": "postMessage", "variant": "emphasis" },
+    { "id": "worker-to-math", "from": "worker", "to": "math", "label": "divisors" },
+    { "id": "alyqon-to-storage", "from": "alyqon", "to": "storage", "label": "persist graph", "fromSide": "bottom", "toSide": "top" },
+    { "id": "collatz-to-storage", "from": "collatz", "to": "storage", "label": "persist prefs", "fromSide": "top", "toSide": "bottom" },
+    { "id": "ui-to-storage", "from": "ui", "to": "storage", "label": "theme" },
+    { "id": "collatz-to-runner", "from": "collatz", "to": "runner", "label": "range", "variant": "emphasis" },
+    { "id": "landing-to-github", "from": "landing", "to": "github", "label": "link-out", "variant": "dashed" },
+    { "id": "landing-to-fonts", "from": "landing", "to": "fonts", "label": "CSS", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Primary path", "items": ["Visitor loads the Alyqon bundle from Cloudflare Pages", "Alyqon posts a compute request to its Web Worker", "Result merges into the store and persists to localStorage"] },
+    { "dot": "rose", "title": "Trust boundary", "items": ["All logic runs in the visitor browser, no server code", "No fetch calls in app source; state lives in localStorage", "Theme cookie is shared across *.sequentyol.com"] },
+    { "dot": "emerald", "title": "Supporting detail", "items": ["Landing links out to Alyqon and Collatz subdomains", "Alyqon also loads Orbitron from Google Fonts", "Apps import @sequentyol/ui; Alyqon imports @sequentyol/math", "Graphs: force-graph (Alyqon), react-force-graph-2d (Collatz)"] }
+  ]
+}

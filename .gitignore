@@ -34,3 +34,6 @@ coverage/
 
 # Misc
 *.local
+
+# Archify diagram output (local, regenerated on demand)
+.archify/
