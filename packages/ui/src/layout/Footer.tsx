@@ -37,7 +37,12 @@ export function Footer({ appName, infoText, infoLink, className = '' }: FooterPr
                   <span>•</span>
                 </>
               )}
-              <span>Brought to you by Inceptyon Labs</span>
+              <span>
+                Brought to you by{' '}
+                <a href="https://inceptyon.io/" className="hover:underline theme-primary">
+                  Inceptyon Labs
+                </a>
+              </span>
             </div>
             <div className="flex items-center gap-4">
               {infoLink && (
