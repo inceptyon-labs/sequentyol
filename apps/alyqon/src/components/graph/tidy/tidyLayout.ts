@@ -3,7 +3,6 @@
  * cross, sized for the screen it is shown on.
  */
 
-import { LABEL_HIDE_BELOW_SCALE } from '../renderNode';
 import { getNodeRadius } from '../types';
 import { buildGroups, type Group } from './forest';
 import { fitScale, pack, type Box, type Screen } from './pack';
@@ -20,6 +19,8 @@ const SHAPES = [60, 80].flatMap((step) => [1, 2.5, Infinity].map((spread) => ({ 
 /** One shape is enough for a crowded graph, and it is quick */
 const SINGLE_SHAPE_ABOVE = 1500;
 /** Labels keep their size on screen, so they need more room the further the view is zoomed out */
+/** Room for every label would make the dots too small below this zoom */
+const MIN_LABEL_ZOOM = 0.55;
 const LABEL_SCALES = [0.9, 0.8, 0.72, 0.65, 0.6];
 
 export function tidyLayout(
@@ -36,7 +37,7 @@ export function tidyLayout(
     if (bestRoom >= 1) break;
     const layout = layoutAt(groups, labelScale, shapes, screen);
     const scale = fitScale(layout.box, screen);
-    if (scale < LABEL_HIDE_BELOW_SCALE) break;
+    if (scale < MIN_LABEL_ZOOM) break;
     if (scale / labelScale > bestRoom) {
       best = layout;
       bestRoom = scale / labelScale;

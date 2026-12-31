@@ -10,6 +10,7 @@ import { forceCollide, forceLink, forceManyBody } from 'd3-force';
 import { useContainerSize } from '@sequentyol/ui';
 import { buildOverview, drawOverview, OVERVIEW_BELOW_SCALE, type Overview } from './overview';
 import { applyRadialLayout, RADIAL_LAYOUT_ABOVE } from './radialLayout';
+import { drawLabels } from './renderLabels';
 import { drawNode, paintNodePointerArea } from './renderNode';
 import {
   drawArrow,
@@ -77,6 +78,7 @@ function configure(
     const bottomRight = fg.screen2GraphCoords(fg.width(), fg.height());
     rc().view = { left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y };
   })
+    .onRenderFramePost((ctx, scale) => drawLabels(ctx, scale, rc()))
     .nodeVisibility(nodeVisible)
     .linkVisibility((link) => !overviewRef.current || endVisible(link.source) || endVisible(link.target))
     .nodeId('id')

@@ -37,10 +37,10 @@ export function GraphToolbar({ onTidy, canTidy, onFit, onZoomIn, onZoomOut, show
         type="button"
         onClick={onToggleLabels}
         aria-pressed={showLabels}
-        title={showLabels ? 'Hide labels' : 'Show labels'}
+        title={showLabels ? 'Hide the number on each dot' : 'Show the number on each dot'}
         className="theme-chip-toggle rounded-lg px-2 py-1 text-sm font-medium"
       >
-        Labels
+        Numbers
       </button>
     </div>
   );

@@ -60,6 +60,8 @@ export function isInView(view: ViewBounds | null, x: number, y: number, margin: 
 export const NODE_BASE_RADIUS = 8;
 export const NODE_MIN_RADIUS = 6;
 export const NODE_MAX_RADIUS = 26;
+/** Below this on-screen radius a node is a plain disc, without rings or a number inside */
+export const FLAT_BELOW_PX = 5;
 const NODE_RADIUS_GROWTH = 3;
 
 export function endpointId(endpoint: number | string | GraphNode | undefined): number {
