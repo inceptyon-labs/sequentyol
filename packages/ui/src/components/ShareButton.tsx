@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
 
 interface ShareButtonProps {
-  /** Defaults to the current page URL */
-  url?: string;
+  /** Defaults to the current page URL. A function is called when the button is pressed. */
+  url?: string | (() => string);
   title?: string;
   text?: string;
   label?: string;
@@ -33,7 +33,7 @@ export function ShareButton({
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const share = async () => {
-    const link = url ?? window.location.href;
+    const link = typeof url === 'function' ? url() : (url ?? window.location.href);
     if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ url: link, title, text });

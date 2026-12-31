@@ -51,10 +51,10 @@ export function Footer({ appName, infoText, infoLink, compact = false, className
   if (compact) {
     return (
       <footer
-        className={`border-t theme-border px-4 py-1.5 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 text-xs theme-muted ${className}`}
+        className={`border-t theme-border px-4 py-1.5 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-2 text-xs theme-muted ${className}`}
       >
         {credit}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           {links}
           <SupportButton compact />
         </div>
