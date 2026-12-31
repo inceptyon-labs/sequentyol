@@ -12,12 +12,16 @@ import type { RacePlayer } from './useRacePlayer';
 export const STEPS_PER_SECOND = { slow: 4, normal: 12, fast: 40 } as const;
 export type RaceSpeed = keyof typeof STEPS_PER_SECOND;
 
-/** Lines the slider up with the chart's step axis, allowing for half the width of its handle. */
+/** Lines the slider up with the race's part of the chart's step axis, allowing for half the width of its handle. */
 const PANEL_PADDING = 16;
 const HALF_HANDLE = 8;
 const SLIDER_LEFT = PADDING.left - PANEL_PADDING - HALF_HANDLE;
-const SLIDER_RIGHT = PADDING.right - PANEL_PADDING - HALF_HANDLE;
-const SLIDER_STYLE = { marginLeft: SLIDER_LEFT, width: `calc(100% - ${SLIDER_LEFT + SLIDER_RIGHT}px)` };
+const OUTSIDE_AXIS = PADDING.left + PADDING.right - 2 * PANEL_PADDING;
+
+function sliderStyle(length: number, axisLength: number) {
+  const share = axisLength > 0 ? length / axisLength : 1;
+  return { marginLeft: SLIDER_LEFT, width: `calc((100% - ${OUTSIDE_AXIS}px) * ${share} + ${2 * HALF_HANDLE}px)` };
+}
 
 interface RaceControlsProps {
   readonly player: RacePlayer;
@@ -40,7 +44,7 @@ export function RaceControls({ player, length, axisLength, slider, speed, onSpee
         ref={slider}
         type="range"
         min={0}
-        max={axisLength}
+        max={length}
         step={1}
         defaultValue={length}
         onChange={(e) => {
@@ -50,7 +54,7 @@ export function RaceControls({ player, length, axisLength, slider, speed, onSpee
         aria-label="Race step"
         aria-valuetext={`Step ${step} of ${length}`}
         className="block"
-        style={SLIDER_STYLE}
+        style={sliderStyle(length, axisLength)}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button size="sm" className="w-16" disabled={length === 0} onClick={playing ? pause : play}>

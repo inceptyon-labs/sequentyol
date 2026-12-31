@@ -45,6 +45,8 @@ export function useCoralWorker(canvas: RefObject<HTMLCanvasElement>) {
     const current = new Worker(new URL('../../workers/coral.worker.ts', import.meta.url), { type: 'module' });
     worker.current = current;
     current.onerror = () => {
+      current.terminate();
+      worker.current = null;
       busy.current = false;
       setFailed(true);
       setPoster((last) => (last === 'drawing' ? 'failed' : last));
