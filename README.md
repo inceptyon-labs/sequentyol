@@ -63,6 +63,7 @@ sequentyol/
 - **Build:** Vite + Turborepo
 - **Styling:** Tailwind CSS with CSS custom properties
 - **State:** Zustand with persistence
+- **Animation:** Motion
 - **Graphs:** react-force-graph-2d (D3-based)
 - **Package Manager:** pnpm
 

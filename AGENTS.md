@@ -39,14 +39,19 @@ sequentyol/
 - **Vite + React + TypeScript + Tailwind + Zustand**
 - **Turborepo** for build orchestration
 - **pnpm** for package management
+- **Motion** for animation, through `MotionRoot`
 - **force-graph** (Alyqon, used directly) and **react-force-graph-2d** (Collatz) for graph visualizations
 
 ### Shared Packages
 
-- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, Header, Footer, ThemeSwitcher), `useContainerSize` for sizing canvases/force-graphs to their container, `useFocusTrap`, `ShareButton`, query-string helpers, `registerOffline`
+- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, SegmentedControl, LongNumber, Header, Footer, ThemeSwitcher), `MotionRoot`, `useContainerSize` for sizing canvases/force-graphs to their container, `useFocusTrap`, `ShareButton`, query-string helpers, `registerOffline`
 - `@sequentyol/math` - All number theory: Collatz sequences and records, aliquot sums and sequences, primes, caching. Pure functions, no DOM, covered by `*.test.ts`
 
-The palette has one source of truth: the CSS custom properties in `packages/ui/src/styles/base.css`. Canvas code reads them through `useTheme().themeColors` (`readThemeColors()`); Tailwind tokens `theme-*` (e.g. `bg-theme-hover`) alias the same variables and `dark:` variants key off `data-theme="dark"`. Do not add a second palette in JS. Each app's `index.html` applies the stored theme before first paint; the choice is shared across subdomains via the `sequentyol_theme` cookie.
+Motion's features load after first paint, so use `m` from `motion/react-m` and start hidden only when `useMotionReady()` is true: `initial={ready ? { opacity: 0 } : false}`. Animate state changes only, without bounce.
+
+Instrument Sans is the text font and Orbitron is for names and large numbers. Both are self-hosted in `packages/ui/src/fonts`.
+
+The palette has one source of truth: the CSS custom properties in `packages/ui/src/styles/base.css`. Canvas code reads them through `useTheme().themeColors` (`readThemeColors()`); Tailwind tokens `theme-*` (e.g. `bg-theme-hover`) alias the same variables and `dark:` variants key off `data-theme="dark"` (each app's Tailwind config must pass on `darkMode`). Do not add a second palette in JS. Each app's `index.html` applies the stored theme before first paint; the choice is shared across subdomains via the `sequentyol_theme` cookie.
 
 ---
 
@@ -74,6 +79,7 @@ The palette has one source of truth: the CSS custom properties in `packages/ui/s
 ### Landing
 
 - Hero, number pages (`/n/220`) and the daily number. One single-page app; `src/lib/router.tsx` handles the paths
+- The home page sections below the daily number are in `src/stories/`. `public/coral.webp` is a mask drawn from the paths of 1 to 8,000, coloured in CSS; `stories/climb276.ts` holds precomputed sizes of the 276 climb
 - `src/worker/` is bundled to `dist/_worker.js` by `vite-passports.ts`. It runs on Cloudflare for `/n/*` only (`public/_routes.json`) and rewrites the head of `index.html` per number
 - `/n/1` to `/n/1000` are indexable; higher numbers are `noindex` (`src/lib/siteLinks.ts`)
 - The daily number depends on the pool and seed in `src/daily/numberForDay.ts`. Changing either changes everyone's number
@@ -88,6 +94,7 @@ Three themes available: `light`, `natural`, `dark`
 CSS variables defined in `packages/ui/src/styles/base.css`:
 - `--color-bg`, `--color-text`, `--color-primary`, `--color-accent`
 - `--color-border`, `--color-panel-bg`, `--color-muted`, `--color-hover`
+- `--color-danger`; line colours `--color-collatz`, `--color-aliquot`, `--color-coral-tip`
 - Semantic: `--color-perfect`, `--color-aspiring`, `--color-cycle`, `--color-terminal`
 
 ---
