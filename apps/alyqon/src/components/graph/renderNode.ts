@@ -7,7 +7,7 @@ import type { GraphNode, RenderContext } from './types';
 import { getNodeRadius, isInView, visibilityFor } from './types';
 
 const LABEL_MIN_SCREEN_PX = 9;
-const LABEL_HIDE_BELOW_SCALE = 0.55;
+export const LABEL_HIDE_BELOW_SCALE = 0.55;
 const LABEL_FONT = '"Instrument Sans", sans-serif';
 /** Below this on-screen radius a node is a plain disc, without rings or a label */
 const FLAT_BELOW_PX = 5;

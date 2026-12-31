@@ -8,6 +8,7 @@ import { useStore } from '../state/store';
 import { buildIncoming, buildOutgoing } from '../state/reachability';
 import { GraphToolbar } from './graph/GraphToolbar';
 import { GraphTooltip } from './graph/GraphTooltip';
+import { RADIAL_LAYOUT_ABOVE } from './graph/radialLayout';
 import { computeBranchFromEdge, connectedComponent, extractLinearChain } from './graph/traversal';
 import type { BranchHighlight, GraphNode, RenderContext } from './graph/types';
 import { endpointId } from './graph/types';
@@ -167,6 +168,8 @@ export function GraphView() {
       <div ref={hostRef} className="absolute inset-0" />
 
       <GraphToolbar
+        onTidy={controls.tidy}
+        canTidy={data.nodes.length > 1 && data.nodes.length <= RADIAL_LAYOUT_ABOVE}
         onFit={controls.fit}
         onZoomIn={() => controls.zoomBy(1.4)}
         onZoomOut={() => controls.zoomBy(1 / 1.4)}

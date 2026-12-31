@@ -67,6 +67,7 @@ The palette has one source of truth: the CSS custom properties in `packages/ui/s
 - Links: `?n=276`, `?climb=276`, `?view=friends`
 - `unrestoredHeads` in the store holds saved start values that are not in the graph yet. They are still written on save; any action that replaces the whole graph must reset it
 - Above 8,000 nodes the graph uses a static radial layout instead of the simulation (`src/components/graph/radialLayout.ts`)
+- The Tidy button places every number without overlaps or crossing lines (`src/components/graph/tidy/`) and pins it there. Numbers added later are tidied too, until the page is reloaded
 
 ### Collatz (3n+1 Problem)
 

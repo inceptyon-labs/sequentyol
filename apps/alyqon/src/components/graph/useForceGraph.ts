@@ -19,12 +19,14 @@ import {
   linkWidth,
   paintLinkPointerArea,
 } from './renderLink';
+import { tidyGraph } from './tidy/tidyGraph';
 import type { GraphData, GraphLink, GraphNode, RenderContext } from './types';
 import { NODE_MAX_RADIUS, NODE_MIN_RADIUS, endpointId, getNodeRadius, isInView } from './types';
 
 type Instance = ForceGraph<GraphNode, GraphLink>;
 
 const COOLDOWN_MS = 2000;
+const FIT_PADDING = 50;
 
 export interface GraphHandlers {
   onNodeClick: (node: GraphNode | null) => void;
@@ -36,6 +38,7 @@ export interface GraphHandlers {
 
 export interface GraphControls {
   fit: () => void;
+  tidy: () => void;
   zoomBy: (factor: number) => void;
   centerOn: (id: number) => void;
   requestRedraw: () => void;
@@ -124,9 +127,12 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   const pendingFitRef = useRef(false);
   const pendingFocusRef = useRef<number | null>(null);
   const overviewRef = useRef<Overview | null>(null);
+  /** Set once the graph was tidied, so numbers added later are tidied too */
+  const tidiedRef = useRef(false);
+  const stopMoveRef = useRef<() => void>(() => undefined);
 
   const fit = useCallback(() => {
-    instanceRef.current?.zoomToFit(400, 50);
+    instanceRef.current?.zoomToFit(400, FIT_PADDING);
   }, []);
 
   const centerOn = useCallback(
@@ -141,6 +147,15 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     [renderRef]
   );
 
+  const tidy = useCallback(() => {
+    const fg = instanceRef.current;
+    if (!fg || overviewRef.current) return;
+    tidiedRef.current = true;
+    pendingFitRef.current = false;
+    stopMoveRef.current();
+    stopMoveRef.current = tidyGraph(fg);
+  }, []);
+
   // A focused node would be lost in the overview of a large graph, so stay on it there.
   const settle = useCallback(() => {
     if (!pendingFitRef.current) return;
@@ -148,7 +163,7 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     const focused = pendingFocusRef.current;
     pendingFocusRef.current = null;
     if (overviewRef.current && focused !== null) centerOn(focused);
-    else instanceRef.current?.zoomToFit(400, 50);
+    else instanceRef.current?.zoomToFit(400, FIT_PADDING);
   }, [centerOn]);
 
   // Create once; StrictMode double-invoke is handled by the destructor.
@@ -161,6 +176,7 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     fg.onEngineStop(settle);
     instanceRef.current = fg;
     return () => {
+      stopMoveRef.current();
       fg._destructor();
       host.replaceChildren();
       instanceRef.current = null;
@@ -174,23 +190,30 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     const fg = instanceRef.current;
     if (!fg) return;
     const isLarge = data.nodes.length > RADIAL_LAYOUT_ABOVE;
-    if (isLarge) applyRadialLayout(data);
+    if (isLarge) {
+      stopMoveRef.current();
+      applyRadialLayout(data);
+    }
     overviewRef.current = isLarge ? buildOverview(data, renderRef.current.nodeMap, renderRef.current.colors) : null;
     // Dragging would restart the simulation the static layout avoids.
     fg.cooldownTicks(isLarge ? 0 : Infinity).enableNodeDrag(!isLarge);
     fg.graphData(data);
     if (addedCount === 0) return;
+    if (tidiedRef.current && !isLarge) {
+      tidy();
+      return;
+    }
     pendingFitRef.current = true;
     const fallback = window.setTimeout(settle, COOLDOWN_MS + 400);
     return () => window.clearTimeout(fallback);
-  }, [data, addedCount, renderRef, settle]);
+  }, [data, addedCount, renderRef, settle, tidy]);
 
   // Size to the container and re-fit on resize.
   useEffect(() => {
     const fg = instanceRef.current;
     if (!fg || size.width === 0 || size.height === 0) return;
     fg.width(size.width).height(size.height);
-    if (renderRef.current.nodeCount > 0) fg.zoomToFit(0, 50);
+    if (renderRef.current.nodeCount > 0) fg.zoomToFit(0, FIT_PADDING);
   }, [size.width, size.height, renderRef]);
 
   const requestRedraw = useCallback(() => {
@@ -212,8 +235,8 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   }, []);
 
   const controls = useMemo<GraphControls>(
-    () => ({ fit, zoomBy, centerOn, requestRedraw }),
-    [fit, zoomBy, centerOn, requestRedraw]
+    () => ({ fit, tidy, zoomBy, centerOn, requestRedraw }),
+    [fit, tidy, zoomBy, centerOn, requestRedraw]
   );
   return { containerRef, hostRef, size, controls };
 }

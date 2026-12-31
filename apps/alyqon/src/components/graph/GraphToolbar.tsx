@@ -5,6 +5,8 @@
 import { Button } from '@sequentyol/ui';
 
 interface GraphToolbarProps {
+  onTidy: () => void;
+  canTidy: boolean;
   onFit: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -12,13 +14,16 @@ interface GraphToolbarProps {
   onToggleLabels: () => void;
 }
 
-export function GraphToolbar({ onFit, onZoomIn, onZoomOut, showLabels, onToggleLabels }: GraphToolbarProps) {
+export function GraphToolbar({ onTidy, canTidy, onFit, onZoomIn, onZoomOut, showLabels, onToggleLabels }: GraphToolbarProps) {
   return (
     <div
       role="toolbar"
       aria-label="Graph controls"
       className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg p-1 theme-panel "
     >
+      <Button variant="ghost" size="sm" onClick={onTidy} disabled={!canTidy} title="Spread the numbers out so none overlap">
+        Tidy
+      </Button>
       <Button variant="ghost" size="sm" onClick={onFit} title="Fit graph to view" aria-label="Fit graph to view">
         Fit
       </Button>
