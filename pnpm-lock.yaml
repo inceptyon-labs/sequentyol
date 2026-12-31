@@ -142,6 +142,9 @@ importers:
 
   apps/landing:
     dependencies:
+      '@sequentyol/math':
+        specifier: workspace:*
+        version: link:../../packages/math
       '@sequentyol/ui':
         specifier: workspace:*
         version: link:../../packages/ui

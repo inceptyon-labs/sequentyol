@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://sequentyol.com/sitemap.xml
+Sitemap: https://sequentyol.com/sitemap-numbers.xml

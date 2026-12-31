@@ -1,52 +1,112 @@
 /**
- * Hero section for the landing page
+ * Type a number and watch both of its sequences.
  */
 
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Button, readIntegerParam, replaceQuery } from '@sequentyol/ui';
+import { formatNumber, parseWholeNumber } from '../lib/format';
+import { getNumberFacts, MAX_PASSPORT } from '@sequentyol/math';
+import { aliquotView, collatzView } from '../lib/sequences';
+import { PassportLink } from './PassportLink';
+import { SequenceCard } from './SequenceCard';
+
+/** Both of its sequences are long and climb high. */
+const DEFAULT_NUMBER = 330;
+const TYPING_PAUSE_MS = 350;
+
+/** Numbers with an unusual sequence. The random button picks from these half of the time. */
+const NOTABLE = [
+  6, 27, 28, 54, 97, 138, 220, 276, 284, 378, 496, 562, 654, 703, 871, 1184, 1210, 2463, 2620, 6171, 8128, 12496, 14316,
+];
+const RANDOM_MAX = 9999;
+
+function randomNumber(current: number): number {
+  const pick =
+    Math.random() < 0.5
+      ? (NOTABLE[Math.floor(Math.random() * NOTABLE.length)] ?? DEFAULT_NUMBER)
+      : 2 + Math.floor(Math.random() * (RANDOM_MAX - 1));
+  return pick === current ? randomNumber(current) : pick;
+}
+
 export function Hero() {
+  const [n, setN] = useState(() => readIntegerParam('n', MAX_PASSPORT) ?? DEFAULT_NUMBER);
+  const [text, setText] = useState(() => String(n));
+  const typed = parseWholeNumber(text, 1, MAX_PASSPORT);
+
+  const show = useCallback((value: number) => {
+    setN(value);
+    replaceQuery({ n: value });
+  }, []);
+
+  useEffect(() => {
+    if (typed === null || typed === n) return;
+    const timer = window.setTimeout(() => show(typed), TYPING_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [typed, n, show]);
+
+  const collatz = useMemo(() => collatzView(getNumberFacts(n)), [n]);
+  const aliquot = useMemo(() => aliquotView(n), [n]);
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (typed !== null) show(typed);
+  };
+
+  const onRandom = () => {
+    const value = randomNumber(n);
+    setText(String(value));
+    show(value);
+  };
+
   return (
-    <section className="relative overflow-hidden py-24 md:py-32">
-      {/* Background gradient */}
+    <section className="relative">
       <div className="absolute inset-0 hero-gradient opacity-10" />
-
-      {/* Pattern overlay */}
-      <div className="absolute inset-0 hero-pattern opacity-30" />
-
-      {/* Floating shapes */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20 float-animation" />
-        <div className="absolute top-40 right-20 w-32 h-32 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 opacity-20 float-animation-delayed" />
-        <div className="absolute bottom-20 left-1/4 w-16 h-16 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 opacity-20 float-animation" />
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-4 text-center">
-        <h1 aria-label="Sequentyol" className="text-5xl md:text-7xl font-display font-black mb-6 theme-heading flex items-center justify-center gap-0">
-          <img src="/s.webp" alt="" width={240} height={192} className="h-16 md:h-24 w-auto" />
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500 -ml-7 md:-ml-10">
-            equentyol
-          </span>
+      <div className="relative max-w-6xl mx-auto px-4 pt-4 pb-6 md:pt-10 md:pb-12 text-center">
+        <h1
+          tabIndex={-1}
+          className="text-2xl sm:text-4xl lg:text-5xl font-display font-black theme-heading focus:outline-none"
+        >
+          What happens to your number?
         </h1>
-
-        <p className="text-xl md:text-2xl theme-muted max-w-3xl mx-auto mb-8">
-          Interactive visualizations of mathematical sequences. Explore the beauty of numbers
-          through engaging graph explorations.
+        <p className="mt-1 md:mt-4 text-sm sm:text-base md:text-lg theme-muted">
+          Two simple rules turn any number into a sequence. Type a number to see both.
         </p>
 
-        <div className="flex flex-wrap justify-center gap-4">
-          <a
-            href="#projects"
-            className="px-8 py-3 rounded-xl font-semibold text-lg theme-button hover:scale-105 transition-transform"
-          >
-            Explore Projects
-          </a>
-          <a
-            href="https://github.com/inceptyon-labs/sequentyol"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-8 py-3 rounded-xl font-semibold text-lg theme-button-secondary hover:scale-105 transition-transform"
-          >
-            View on GitHub
-          </a>
+        <form onSubmit={onSubmit} className="mt-3 md:mt-6 flex justify-center items-stretch gap-2">
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="Your number"
+            aria-invalid={typed === null}
+            aria-describedby="hero-message"
+            value={text}
+            maxLength={16}
+            onChange={(event) => setText(event.target.value)}
+            onFocus={(event) => event.target.select()}
+            className="theme-input w-56 sm:w-72 rounded-xl border-2 px-4 py-2 text-3xl font-bold text-center tabular-nums focus:outline-none focus:ring-2"
+          />
+          <Button onClick={onRandom} className="rounded-xl font-semibold px-5">
+            Random
+          </Button>
+        </form>
+        <p id="hero-message" className="mt-1 md:mt-2 h-6 text-sm">
+          {typed === null ? (
+            <span role="alert" className="theme-heading">
+              Type a whole number from 1 to {formatNumber(MAX_PASSPORT)}.
+            </span>
+          ) : (
+            <PassportLink n={n}>See all facts about {formatNumber(n)} →</PassportLink>
+          )}
+        </p>
+
+        <div className="mt-2 md:mt-4 grid gap-3 md:gap-6 md:grid-cols-2">
+          <SequenceCard view={collatz} />
+          <SequenceCard view={aliquot} />
         </div>
+        <p role="status" className="sr-only">
+          {`${formatNumber(n)}. Collatz: ${collatz.headline}. Aliquot: ${aliquot.headline}.`}
+        </p>
       </div>
     </section>
   );

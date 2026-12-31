@@ -8,10 +8,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@sequentyol/math": "workspace:*",
     "@sequentyol/ui": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

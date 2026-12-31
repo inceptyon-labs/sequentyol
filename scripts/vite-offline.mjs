@@ -32,7 +32,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
+      // Keys come in creation order. Later ones belong to newer versions that are still installing.
+      .then((keys) => keys.filter((k) => k.startsWith(PREFIX)))
+      .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.indexOf(CACHE))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -43,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/cdn-cgi/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('/', MATCH)));
+    event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match('/', MATCH))));
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(caches.match(request, MATCH).then((hit) => hit || fetch(request)));
   } else {

@@ -1,7 +1,13 @@
 import { useEffect, type RefObject } from 'react';
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+
+function tabStops(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (element) => element.tabIndex >= 0 && element.getClientRects().length > 0
+  );
+}
 
 /**
  * While `active`, keeps Tab focus inside `containerRef`, moves focus to
@@ -29,7 +35,7 @@ export function useFocusTrap(
         return;
       }
       if (event.key !== 'Tab') return;
-      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const focusable = tabStops(container);
       if (focusable.length === 0) {
         event.preventDefault();
         return;

@@ -15,8 +15,7 @@
     "./styles/fonts.css": "./src/styles/fonts.css"
   },
   "scripts": {
-    "type-check": "tsc --noEmit",
-    "lint": "eslint ."
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^18.3.1",

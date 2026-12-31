@@ -72,6 +72,12 @@ export function ProjectGrid() {
             />
           ))}
         </div>
+
+        <p className="mt-8 text-center">
+          <a href="https://github.com/inceptyon-labs/sequentyol" target="_blank" rel="noopener noreferrer" className="theme-link">
+            View on GitHub
+          </a>
+        </p>
       </div>
     </section>
   );

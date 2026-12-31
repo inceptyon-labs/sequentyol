@@ -18,7 +18,7 @@
     "build:landing": "pnpm --filter @sequentyol/landing build",
     "build:alyqon": "pnpm --filter @sequentyol/alyqon build",
     "build:collatz": "pnpm --filter @sequentyol/collatz build",
-    "lint": "turbo run lint",
+    "lint": "eslint .",
     "type-check": "turbo run type-check",
     "clean": "turbo run clean && rm -rf node_modules",
     "generate:images": "node scripts/generate-images.mjs",

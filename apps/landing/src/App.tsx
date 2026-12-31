@@ -2,30 +2,49 @@
  * Sequentyol Landing Page App
  */
 
+import { lazy, Suspense, useEffect } from 'react';
 import { ThemeSwitcher, useTheme, Footer } from '@sequentyol/ui';
-import { Hero } from './components/Hero';
-import { ProjectGrid } from './components/ProjectGrid';
+import { HomePage } from './HomePage';
+import { getNumberFacts } from '@sequentyol/math';
+import { applyMeta, HOME_META, MISSING_META, passportMeta } from './lib/meta';
+import { AppLink, ArrivalFocus, useRoute, type Route } from './lib/router';
+
+const PassportPage = lazy(() => import('./passport/PassportPage'));
+const MissingPage = lazy(() => import('./passport/MissingPage'));
+
+function metaFor(route: Route) {
+  if (route.view === 'home') return HOME_META;
+  return route.view === 'number' ? passportMeta(getNumberFacts(route.n)) : MISSING_META;
+}
 
 function App() {
   const { theme, setTheme } = useTheme();
+  const arrival = useRoute();
+  const { route } = arrival;
+
+  useEffect(() => applyMeta(metaFor(route)), [route]);
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-opacity-80 theme-panel border-b theme-border">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <a href="/" aria-label="Sequentyol home" className="flex items-center gap-0">
+          <AppLink href="/" aria-label="Sequentyol home" className="flex items-center gap-0">
             <img src="/s.webp" alt="" width={240} height={192} className="h-8 w-auto" />
             <span className="text-2xl font-display font-bold theme-primary -ml-3">equentyol</span>
-          </a>
+          </AppLink>
           <ThemeSwitcher theme={theme} setTheme={setTheme} />
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pt-16">
-        <Hero />
-        <ProjectGrid />
+      <main className="flex-1 pt-[3.75rem]">
+        <Suspense fallback={<div className="min-h-screen" />}>
+          {route.view === 'home' && <HomePage />}
+          {route.view === 'number' && <PassportPage n={route.n} />}
+          {route.view === 'missing' && <MissingPage />}
+          <ArrivalFocus arrival={arrival} />
+        </Suspense>
       </main>
 
       {/* Footer */}
