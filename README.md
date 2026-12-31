@@ -27,15 +27,17 @@ These tools are for anyone who's ever stared at a sequence and wondered *where d
 <td align="center" width="50%">
 <img src="apps/landing/public/collatz.webp" alt="Collatz" width="80" /><br/>
 <h3><a href="https://collatz.sequentyol.com">Collatz</a></h3>
-<p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Every number eventually reaches 1—but the journey is where the magic lives.</p>
+<p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Race up to five numbers to 1, change the rule and look for new loops, or print thousands of paths as a poster. Every number eventually reaches 1—but the journey is where the magic lives.</p>
 </td>
 <td align="center" width="50%">
 <img src="apps/landing/public/alyqon.webp" alt="Alyqon" width="80" /><br/>
 <h3><a href="https://alyqon.sequentyol.com">Alyqon</a></h3>
-<p>Dive into aliquot sequences—chains of numbers linked by their divisor sums. Discover perfect numbers that equal their divisor sums, amicable pairs that point to each other, and sociable cycles that loop through mathematical friendship. Some sequences terminate, others spiral into mystery.</p>
+<p>Dive into aliquot sequences—chains of numbers linked by their divisor sums. Discover perfect numbers that equal their divisor sums, amicable pairs that point to each other, and sociable cycles that loop through mathematical friendship. Some sequences terminate, others spiral into mystery: follow 276 past 50 digits, or collect every perfect, amicable and sociable number up to 10 million.</p>
 </td>
 </tr>
 </table>
+
+The [landing page](https://sequentyol.com) shows both sequences for any number you type, has a page for every number up to a billion (try [220](https://sequentyol.com/n/220)), and a new number to guess each day.
 
 ---
 
@@ -83,6 +85,9 @@ pnpm build
 
 # Build specific app
 pnpm --filter @sequentyol/collatz build
+
+# Check
+pnpm lint && pnpm type-check && pnpm test
 ```
 
 ## Themes

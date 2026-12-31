@@ -29,6 +29,13 @@ This monorepo deploys 3 separate Cloudflare Pages projects from the same reposit
 
 **Custom domain:** `sequentyol.com` and `www.sequentyol.com`
 
+**Server code:** the build also writes `_worker.js`, which Pages runs for `/n/*` only (see `apps/landing/public/_routes.json`). Those requests count toward the Workers request quota; everything else is served as static files. To test it locally:
+
+```bash
+pnpm --filter @sequentyol/landing build
+wrangler pages dev apps/landing/dist
+```
+
 ---
 
 ### 2. Alyqon (alyqon.sequentyol.com)
@@ -139,4 +146,7 @@ pnpm --filter @sequentyol/collatz dev # Single app
 
 **Assets not loading:**
 - Check that build output directory is correct
-- Verify `_headers` and `_redirects` are in `public/` folder
+- Verify `_headers` and `404.html` are in the `public/` folder. Don't add a catch-all `_redirects`: missing files would be served as HTML and cached for a year
+
+**Visitors still see the old version:**
+- Each site has a service worker (`sw.js`). Pages load from the network first, so a reload shows the new version when online

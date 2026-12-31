@@ -57,13 +57,27 @@ The palette has one source of truth: the CSS custom properties in `packages/ui/s
 - Core math in `packages/math/src/aliquot*.ts`
 - Detects: perfect, abundant, deficient, amicable, sociable numbers
 - LocalStorage key: `alyqon:v1`. It stores start values only; the graph is recomputed on load (`src/state/persistence.ts`)
+- Views: Graph (values up to 10^12), Climb (any size, one BigInt term at a time in `src/core/climb.worker.ts`), Friends (cycle search in `src/core/friends.worker.ts`)
+- Trophy book key: `alyqon:trophies:v1`
+- Links: `?n=276`, `?climb=276`, `?view=friends`
+- `unrestoredHeads` in the store holds saved start values that are not in the graph yet. They are still written on save; any action that replaces the whole graph must reset it
 - Above 8,000 nodes the graph uses a static radial layout instead of the simulation (`src/components/graph/radialLayout.ts`)
 
 ### Collatz (3n+1 Problem)
 
 - Core math in `packages/math/src/collatz.ts` and `src/core/reverse.ts`
-- Views: Forward graph, Reverse tree, Hailstone chart
+- Views: Graph, Tree, Hailstone (also the race for up to 5 numbers), Rules, Coral
+- The rule scan and the coral run in `src/workers/`
+- Links (`src/state/links.ts`): `?n=27`, `?race=27,97`, `?rule=5,1`, `?tree=27`, `?coral=5000,8.5,16`. Landing links to `?n=` in both apps, so keep that one working
 - LocalStorage key: `collatz:v1`
+
+### Landing
+
+- Hero, number pages (`/n/220`) and the daily number. One single-page app; `src/lib/router.tsx` handles the paths
+- `src/worker/` is bundled to `dist/_worker.js` by `vite-passports.ts`. It runs on Cloudflare for `/n/*` only (`public/_routes.json`) and rewrites the head of `index.html` per number
+- `/n/1` to `/n/1000` are indexable; higher numbers are `noindex` (`src/lib/siteLinks.ts`)
+- The daily number depends on the pool and seed in `src/daily/numberForDay.ts`. Changing either changes everyone's number
+- LocalStorage key: `sequentyol:daily:v1`
 
 ---
 
