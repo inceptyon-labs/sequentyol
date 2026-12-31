@@ -20,12 +20,27 @@ export interface NumberFacts {
   /** The amicable partner, when there is one */
   readonly friend: number | null;
   readonly collatzSteps: number;
-  readonly collatzPeak: number;
+  /** A bigint for the few numbers whose path leaves the safe-integer range */
+  readonly collatzPeak: number | bigint;
   readonly isStepsRecord: boolean;
   readonly isPeakRecord: boolean;
   /** Families it belongs to, such as "Square" or "Fibonacci" */
   readonly families: readonly string[];
   readonly binary: string;
+}
+
+/** Steps and peak of the whole path, continuing in BigInt where plain numbers run out. */
+function collatzSummary(n: number): { steps: number; peak: number | bigint } {
+  const { chain, totalStoppingTime, peak, terminated } = computeCollatzSequence(n);
+  if (terminated) return { steps: totalStoppingTime, peak };
+  let steps = totalStoppingTime;
+  let current = BigInt(chain[chain.length - 1] ?? n);
+  let highest = BigInt(peak);
+  for (; current !== 1n; steps++) {
+    current = current % 2n === 0n ? current / 2n : 3n * current + 1n;
+    if (current > highest) highest = current;
+  }
+  return { steps, peak: highest };
 }
 
 const isSquare = (n: number) => Number.isInteger(Math.sqrt(n));
@@ -59,7 +74,7 @@ export function getNumberFacts(n: number): NumberFacts {
   for (const p of primeFactorization(n)) counts.set(p, (counts.get(p) ?? 0) + 1);
   const factors = [...counts];
   const s = aliquotSum(n);
-  const collatz = computeCollatzSequence(n);
+  const collatz = collatzSummary(n);
   const record = getRecordInfo(n);
 
   return {
@@ -70,7 +85,7 @@ export function getNumberFacts(n: number): NumberFacts {
     aliquotSum: s,
     classification: n > 1 ? classify(n, s) : 'deficient',
     friend: s !== n && s > 1 && aliquotSum(s) === n ? s : null,
-    collatzSteps: collatz.totalStoppingTime,
+    collatzSteps: collatz.steps,
     collatzPeak: collatz.peak,
     isStepsRecord: record.isStoppingTimeRecord,
     isPeakRecord: record.isPeakRecord,

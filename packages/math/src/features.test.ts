@@ -7,6 +7,8 @@ import {
   followRule,
   getNumberFacts,
   isProbablePrime,
+  LARGER_PEAK_RECORDS,
+  LARGER_STOPPING_TIME_RECORDS,
   scanRule,
   aliquotSum,
 } from './index';
@@ -44,6 +46,7 @@ describe('climbStep', () => {
   it('names the driver behind a climb', () => {
     expect(findDriver([[2n, 1], [3n, 1], [101n, 1]])).toEqual({ label: '2·3', effect: 'rise' });
     expect(findDriver([[2n, 2], [7n, 1]])).toEqual({ label: '2²·7', effect: 'rise' });
+    expect(findDriver([[2n, 12], [8191n, 1]])).toEqual({ label: '2¹²·8191', effect: 'rise' });
     expect(findDriver([[2n, 1], [5n, 1]])).toEqual({ label: '2', effect: 'fall' });
     expect(findDriver([[3n, 1], [5n, 1]])).toBeNull();
   });
@@ -90,6 +93,18 @@ describe('Collatz rules', () => {
   });
 });
 
+describe('Collatz rule limits', () => {
+  it('counts a loop far above the scan range once', () => {
+    const { cycles } = scanRule({ multiplier: 3, offset: 27 }, 5);
+    expect(cycles).toEqual([{ members: [27, 108, 54], basin: 5 }]);
+  });
+
+  it('treats a rounded product as past the exact limit', () => {
+    expect(followRule(-3002399751580331, { multiplier: 3, offset: 5 }).values).toHaveLength(1);
+    expect(() => followRule(1, { multiplier: 2, offset: 2 })).toThrow(RangeError);
+  });
+});
+
 describe('getNumberFacts', () => {
   it('describes 220', () => {
     expect(getNumberFacts(220)).toMatchObject({
@@ -100,6 +115,21 @@ describe('getNumberFacts', () => {
       friend: 284,
       isPrime: false,
     });
+  });
+
+  it('stays exact when the Collatz path passes 2^53', () => {
+    expect(getNumberFacts(319804831)).toMatchObject({
+      collatzSteps: 592,
+      collatzPeak: 1414236446719942480n,
+      isPeakRecord: true,
+    });
+  });
+
+  it('knows the records up to one billion', () => {
+    const steps = [837799, ...LARGER_STOPPING_TIME_RECORDS].map((n) => getNumberFacts(n).collatzSteps);
+    const peaks = [704511, ...LARGER_PEAK_RECORDS].map((n) => BigInt(getNumberFacts(n).collatzPeak));
+    expect(steps.every((s, i) => i === 0 || s > (steps[i - 1] ?? 0))).toBe(true);
+    expect(peaks.every((p, i) => i === 0 || p > (peaks[i - 1] ?? 0n))).toBe(true);
   });
 
   it('recognises number families', () => {

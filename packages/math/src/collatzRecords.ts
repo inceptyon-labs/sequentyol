@@ -94,8 +94,23 @@ export const PEAK_RECORDS: readonly PeakRecord[] = [
 /** Largest n the tables above are complete for. */
 export const RECORDS_VERIFIED_UP_TO = 1_000_000;
 
-const STOPPING_RANK = new Map(TOTAL_STOPPING_TIME_RECORDS.map((r, i) => [r.n, i + 1]));
-const PEAK_RANK = new Map(PEAK_RECORDS.map((r, i) => [r.n, i + 1]));
+/** Record holders from there to 1,000,000,000, also found by brute force. */
+export const LARGER_STOPPING_TIME_RECORDS: readonly number[] = [
+  1117065, 1501353, 1723519, 2298025, 3064033, 3542887, 3732423, 5649499, 6649279, 8400511, 11200681, 14934241,
+  15733191, 31466382, 36791535, 63728127, 127456254, 169941673, 226588897, 268549803, 537099606, 670617279,
+];
+
+export const LARGER_PEAK_RECORDS: readonly number[] = [
+  1042431, 1212415, 1441407, 1875711, 1988859, 2643183, 2684647, 3041127, 3873535, 4637979, 5656191, 6416623,
+  6631675, 19638399, 38595583, 80049391, 120080895, 210964383, 319804831,
+];
+
+function rankByStart(records: readonly { n: number }[], larger: readonly number[]): Map<number, number> {
+  return new Map([...records.map((r) => r.n), ...larger].map((n, i) => [n, i + 1]));
+}
+
+const STOPPING_RANK = rankByStart(TOTAL_STOPPING_TIME_RECORDS, LARGER_STOPPING_TIME_RECORDS);
+const PEAK_RANK = rankByStart(PEAK_RECORDS, LARGER_PEAK_RECORDS);
 
 export function isStoppingTimeRecord(n: number): boolean {
   return STOPPING_RANK.has(n);

@@ -45,12 +45,19 @@ export function isValidRule({ multiplier, offset }: CollatzRule): boolean {
   return odd(multiplier) && multiplier >= 1 && multiplier <= 99 && odd(offset) && Math.abs(offset) <= 999;
 }
 
+/** One step, or NaN when the exact result needs more than a safe integer. */
 export function applyRule(n: number, { multiplier, offset }: CollatzRule): number {
-  return n % 2 === 0 ? n / 2 : multiplier * n + offset;
+  if (n % 2 === 0) return n / 2;
+  const product = multiplier * n;
+  const next = product + offset;
+  // An unsafe product is already rounded, even if the offset brings it back in range.
+  return Number.isSafeInteger(product) && Number.isSafeInteger(next) ? next : NaN;
 }
 
 /** Follows one starting number until it loops, leaves exact range, or hits the step limit. */
 export function followRule(start: number, rule: CollatzRule): RulePath {
+  if (!isValidRule(rule)) throw new RangeError('multiplier and offset must be odd and in range');
+  if (!Number.isSafeInteger(start)) throw new RangeError('start must be a safe integer');
   const values = [start];
   const seen = new Map([[start, 0]]);
   for (let current = start; values.length <= MAX_STEPS; ) {
@@ -76,6 +83,7 @@ export function scanRule(rule: CollatzRule, limit: number): RuleScan {
   /** Cycle index or failure code for every value already settled */
   const settled = new Map<number, number>();
   const cycles: { members: number[]; basin: number }[] = [];
+  const cycleIndex = new Map<number, number>();
   let escaped = 0;
   let unresolved = 0;
   let firstEscaped: number | null = null;
@@ -86,8 +94,14 @@ export function scanRule(rule: CollatzRule, limit: number): RuleScan {
     let result = settled.get(current);
     while (result === undefined) {
       if (path.has(current)) {
-        result = cycles.length;
-        cycles.push({ members: cycleFrom(current, rule), basin: 0 });
+        // A loop outside the remembered range is met again by later starts.
+        const members = cycleFrom(current, rule);
+        const first = members[0] as number;
+        result = cycleIndex.get(first) ?? cycles.length;
+        if (result === cycles.length) {
+          cycles.push({ members, basin: 0 });
+          cycleIndex.set(first, result);
+        }
       } else if (path.size > MAX_STEPS) {
         result = UNRESOLVED;
       } else {
