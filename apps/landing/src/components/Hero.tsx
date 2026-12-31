@@ -54,7 +54,11 @@ export function Hero() {
 
   useEffect(() => {
     if (typed === null || typed === n) return;
-    const timer = window.setTimeout(() => show(typed), TYPING_PAUSE_MS);
+    const { pathname } = window.location;
+    const timer = window.setTimeout(() => {
+      // A link may have changed the address while its page is still loading.
+      if (window.location.pathname === pathname) show(typed);
+    }, TYPING_PAUSE_MS);
     return () => window.clearTimeout(timer);
   }, [typed, n, show]);
 

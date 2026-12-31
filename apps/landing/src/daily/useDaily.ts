@@ -37,6 +37,13 @@ export function useDaily() {
   const finished = isFinished(guesses, answer);
   const inProgress = guesses.length > 0 && !finished;
 
+  const openDay = useCallback((next: number) => {
+    // Another tab may have played that day already.
+    const saved = memoryOnly.current ? null : load();
+    if (saved) setState(saved);
+    setDay(next);
+  }, []);
+
   // A tab left open overnight moves on to the new day, unless a game is under way.
   const untouched = guesses.length === 0;
   useEffect(() => {
@@ -44,13 +51,13 @@ export function useDaily() {
       if (document.visibilityState !== 'visible') return;
       const now = dayNumber(new Date());
       setToday(now);
-      if (!inProgress) setDay(now);
+      if (!inProgress && now !== day) openDay(now);
     };
     // While someone is looking, only an untouched game is replaced.
     const timer = window.setInterval(() => {
       const now = dayNumber(new Date());
       setToday(now);
-      if (untouched) setDay(now);
+      if (untouched && now !== day) openDay(now);
     }, CLOCK_CHECK_MS);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('focus', refresh);
@@ -59,18 +66,18 @@ export function useDaily() {
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
     };
-  }, [inProgress, untouched]);
+  }, [inProgress, untouched, day, openDay]);
 
-  // Shows guesses made in another tab.
+  // Shows guesses made in another tab, unless they are for a different day than the game on screen.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return;
       const saved = load();
-      if (saved) setState(saved);
+      if (saved && (untouched || saved.game?.day === day)) setState(saved);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [untouched, day]);
 
   const guess = useCallback(
     (value: number) => {
@@ -84,7 +91,7 @@ export function useDaily() {
     [state, day, answer]
   );
 
-  const playToday = useCallback(() => setDay(today), [today]);
+  const playToday = useCallback(() => openDay(today), [openDay, today]);
 
   return { today, day, n, answer, guesses, finished, state, guess, playToday };
 }

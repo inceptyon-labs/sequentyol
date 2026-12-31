@@ -10,7 +10,7 @@ import { collatzView } from '../lib/sequences';
 import { MAX_STEPS, MIN_STEPS } from './numberForDay';
 import { DailyResult } from './DailyResult';
 import { streakOn } from './dailyState';
-import { judgeGuess } from './guess';
+import { isFinished, judgeGuess } from './guess';
 import { GuessBoard } from './GuessBoard';
 import { GuessForm } from './GuessForm';
 import { Rules, StepExample } from './Rules';
@@ -31,6 +31,7 @@ function Figure({ label, value }: { label: string; value: number }) {
 export default function DailyNumber() {
   const { today, day, n, answer, guesses, finished, state, guess, playToday } = useDaily();
   const [guessedHere, setGuessedHere] = useState(false);
+  const [finishedHere, setFinishedHere] = useState(false);
   const date = DATE.format(day * DAY_MS);
   const latest = guesses[guesses.length - 1];
   const feedback = latest === undefined ? null : judgeGuess(latest, answer);
@@ -39,6 +40,7 @@ export default function DailyNumber() {
 
   const onGuess = (value: number) => {
     setGuessedHere(true);
+    setFinishedHere(isFinished([...guesses, value], answer));
     guess(value);
   };
 
@@ -64,7 +66,7 @@ export default function DailyNumber() {
             <p className="text-6xl font-bold theme-heading">{formatNumber(n)}</p>
             {finished ? (
               <>
-                <DailyResult n={n} answer={answer} guesses={guesses} date={date} takeFocus={guessedHere} onNext={today > day ? playToday : null} />
+                <DailyResult n={n} answer={answer} guesses={guesses} date={date} takeFocus={finishedHere} onNext={today > day ? playToday : null} />
                 {board}
               </>
             ) : (
