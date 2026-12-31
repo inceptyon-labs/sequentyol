@@ -17,7 +17,7 @@ export function GraphToolbar({ onFit, onZoomIn, onZoomOut, showLabels, onToggleL
     <div
       role="toolbar"
       aria-label="Graph controls"
-      className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg p-1 theme-panel shadow-md"
+      className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg p-1 theme-panel "
     >
       <Button variant="ghost" size="sm" onClick={onFit} title="Fit graph to view" aria-label="Fit graph to view">
         Fit
@@ -33,7 +33,7 @@ export function GraphToolbar({ onFit, onZoomIn, onZoomOut, showLabels, onToggleL
         onClick={onToggleLabels}
         aria-pressed={showLabels}
         title={showLabels ? 'Hide labels' : 'Show labels'}
-        className="theme-chip-toggle rounded-lg px-2 py-1 text-sm font-medium transition-colors"
+        className="theme-chip-toggle rounded-lg px-2 py-1 text-sm font-medium"
       >
         Labels
       </button>

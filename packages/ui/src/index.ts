@@ -8,6 +8,9 @@ export * from './theme';
 // Components
 export * from './components';
 
+// Animation
+export * from './motion';
+
 // Layout
 export * from './layout';
 

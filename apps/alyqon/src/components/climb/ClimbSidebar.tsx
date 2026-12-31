@@ -59,12 +59,11 @@ export function ClimbSidebar() {
   };
 
   return (
-    <div className="h-full flex flex-col gap-4 p-3 lg:p-4">
-      <section>
-        <h2 className="font-medium theme-heading">Climb</h2>
+    <div className="h-full flex flex-col">
+      <section className="p-4">
+        <h2 className="font-semibold theme-heading">No size limit</h2>
         <p className="text-sm theme-muted mt-1">
-          Each number is the sum of the proper divisors of the one before. The graph stops at 10¹². The climb has no size limit, but
-          big numbers can take too long to factor.
+          The graph stops at 10¹². The climb only stops when a number takes too long to factor.
         </p>
         <p className="text-sm theme-muted mt-2">
           <strong className="text-theme-text">Driver:</strong> a group of small prime factors that often stays from one number to the
@@ -76,13 +75,13 @@ export function ClimbSidebar() {
         <div
           ref={scrollerRef}
           onScroll={onScroll}
-          className="relative flex-1 min-h-0 max-h-[60dvh] lg:max-h-none overflow-y-auto theme-scrollbar theme-panel rounded-lg"
+          className="relative flex-1 min-h-0 max-h-[60dvh] lg:max-h-none overflow-y-auto theme-scrollbar border-t border-theme-border"
         >
-          <table className="w-full table-fixed text-xs">
+          <table className="w-full table-fixed text-[13px]">
             <caption className="sr-only">Numbers in the climb, with factors, digits and driver</caption>
             <thead className="sticky top-0 bg-theme-panel text-left theme-muted">
               <tr className="h-8">
-                <th scope="col" className="w-12 pl-3 font-medium">
+                <th scope="col" className="w-14 pl-4 font-medium">
                   Step
                 </th>
                 <th scope="col" className="px-2 font-medium">

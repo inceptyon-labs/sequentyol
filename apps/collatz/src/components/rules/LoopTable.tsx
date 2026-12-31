@@ -96,7 +96,7 @@ export function LoopTable({ scan, start, disabled, onPick }: LoopTableProps) {
       )}
 
       {firstEscaped !== null && (
-        <p className="theme-notice rounded-md px-3 py-2 text-sm">
+        <p className="text-sm text-theme-muted">
           {escaped.toLocaleString()} starting {escaped === 1 ? 'number' : 'numbers'} passed the exact-number limit,{' '}
           {Number.MAX_SAFE_INTEGER.toLocaleString()}. This page cannot follow them any further, so they may still reach a
           loop. The first is {formatNumber(firstEscaped)}.

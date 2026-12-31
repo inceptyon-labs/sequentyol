@@ -9,10 +9,10 @@ import { DriverLabel, EFFECT } from './driverText';
 
 function Tile({ label, children, note }: { label: string; children: ReactNode; note: string }) {
   return (
-    <div className="px-3 py-1.5 min-w-0">
-      <dt className="text-xs theme-muted">{label}</dt>
-      <dd className="text-lg font-semibold leading-6 truncate">{children}</dd>
-      <dd className="text-xs theme-muted truncate">{note}</dd>
+    <div className="flex min-w-0 flex-col">
+      <dt className="text-sm theme-muted">{label}</dt>
+      <dd className="truncate text-2xl font-semibold leading-tight tabular-nums">{children}</dd>
+      <dd className="truncate text-sm theme-muted">{note}</dd>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function ClimbStats() {
   const driver = last?.driver ?? null;
 
   return (
-    <dl className="order-last lg:order-none grid grid-cols-2 sm:grid-cols-4 rounded-lg theme-panel">
+    <dl className="order-last lg:order-none grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
       <Tile label="Steps" note="from the start number">
         {steps.toLocaleString()}
       </Tile>

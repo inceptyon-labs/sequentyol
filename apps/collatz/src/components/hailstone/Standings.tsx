@@ -3,6 +3,7 @@
  */
 
 import { useState, type FormEvent } from 'react';
+import * as m from 'motion/react-m';
 import { Button, Input } from '@sequentyol/ui';
 import { MAX_COMPARED } from '../../state/store';
 import { cssColor, ordinal, standingsAt, stopReason } from '../../core';
@@ -41,6 +42,7 @@ export function Standings({ lineup, step, canRemove, onAdd, onRemove, onClear }:
   const parsed = draft.trim() === '' ? null : parsePositiveInteger(draft);
   const { runners, reference, series } = lineup;
   const rows = standingsAt(runners, step);
+  const order = rows.map((row) => row.n).join();
   const stopped = runners.filter((r) => rows.some((row) => row.n === r.startValue && row.status === 'stopped'));
   const laneOf = (n: number) => series.find((s) => s.n === n)?.lane;
   const full = runners.length >= MAX_COMPARED;
@@ -71,7 +73,7 @@ export function Standings({ lineup, step, canRemove, onAdd, onRemove, onClear }:
               {rows.map((row) => {
                 const lane = laneOf(row.n);
                 return (
-                  <tr key={row.n} className="border-t border-theme-border">
+                  <m.tr key={row.n} layout="position" layoutDependency={order} className="border-t border-theme-border">
                     <td className={row.place === 1 ? 'font-bold' : row.place === null ? 'text-theme-muted' : ''}>
                       {row.place !== null ? ordinal(row.place) : row.status === 'stopped' ? 'Stopped' : 'Running'}
                     </td>
@@ -95,7 +97,7 @@ export function Standings({ lineup, step, canRemove, onAdd, onRemove, onClear }:
                         </button>
                       </td>
                     )}
-                  </tr>
+                  </m.tr>
                 );
               })}
             </tbody>

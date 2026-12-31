@@ -1,5 +1,5 @@
 /**
- * Scrollable list of every value in a chain, with start, peak and 1 highlighted
+ * Scrollable list of every value in a chain, with the start and the peak in bold
  */
 
 interface SequenceChainProps {
@@ -10,21 +10,19 @@ interface SequenceChainProps {
 
 export function SequenceChain({ heading, values, peakIndex }: SequenceChainProps) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <div className="text-sm text-theme-muted">{heading}</div>
       <ol
-        className="text-xs font-mono text-theme-text max-h-48 overflow-y-auto p-2 bg-theme-hover rounded theme-scrollbar leading-relaxed"
+        className="text-sm tabular-nums text-theme-text max-h-44 overflow-y-auto p-3 bg-theme-hover rounded-md theme-scrollbar leading-relaxed"
         aria-label={heading}
       >
         {values.map((n, i) => {
           const cls =
             i === 0
-              ? 'text-theme-accent font-bold'
+              ? 'font-bold'
               : i === peakIndex
-                ? 'text-theme-perfect font-bold'
-                : n === 1
-                  ? 'text-theme-cycle'
-                  : '';
+                ? 'font-bold underline decoration-theme-perfect decoration-2 underline-offset-2'
+                : '';
           return (
             <li key={i} className="inline">
               <span className={cls} title={i === peakIndex && i !== 0 ? 'Peak' : undefined}>

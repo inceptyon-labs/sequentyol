@@ -44,13 +44,13 @@ export function CompareChips({ current }: { readonly current: number }) {
       {comparedNumbers.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label="Numbers in the race">
           {comparedNumbers.map((n) => (
-            <li key={n} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs theme-chip">
+            <li key={n} className="inline-flex items-center gap-1 rounded-md py-0.5 pl-2 pr-1 text-sm tabular-nums theme-chip">
               {n.toLocaleString()}
               <button
                 type="button"
                 onClick={() => removeCompare(n)}
                 aria-label={`Remove ${n.toLocaleString()} from the race`}
-                className="rounded-full px-1 hover:text-theme-accent"
+                className="rounded-full px-1 hover:bg-theme-hover"
               >
                 ×
               </button>

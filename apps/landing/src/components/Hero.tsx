@@ -1,127 +1,94 @@
 /**
- * Type a number and watch both of its sequences.
+ * Type a number and watch both of its sequences start from it.
  */
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Button, readIntegerParam, replaceQuery } from '@sequentyol/ui';
-import { formatNumber, parseWholeNumber } from '../lib/format';
+import { useMemo, type CSSProperties, type FormEvent } from 'react';
+import { Button } from '@sequentyol/ui';
 import { getNumberFacts, MAX_PASSPORT } from '@sequentyol/math';
-import { onAddressChange } from '../lib/router';
-import { aliquotView, collatzView } from '../lib/sequences';
+import { formatNumber } from '../lib/format';
+import { aliquotView, collatzView, type SequenceView } from '../lib/sequences';
+import { TwinChart } from './chart/TwinChart';
 import { PassportLink } from './PassportLink';
-import { SequenceCard } from './SequenceCard';
+import { SEQUENCES } from './sequenceInfo';
+import type { YourNumber } from './useYourNumber';
 
-/** Both of its sequences are long and climb high. */
-const DEFAULT_NUMBER = 330;
-const TYPING_PAUSE_MS = 350;
+/** Shorter numbers keep the size of a four-digit one. */
+const MIN_DIGITS = 4;
 
-/** Numbers with an unusual sequence. The random button picks from these half of the time. */
-const NOTABLE = [
-  6, 27, 28, 54, 97, 138, 220, 276, 284, 378, 496, 562, 654, 703, 871, 1184, 1210, 2463, 2620, 6171, 8128, 12496, 14316,
-];
-const RANDOM_MAX = 9999;
-
-function randomNumber(current: number): number {
-  const pick =
-    Math.random() < 0.5
-      ? (NOTABLE[Math.floor(Math.random() * NOTABLE.length)] ?? DEFAULT_NUMBER)
-      : 2 + Math.floor(Math.random() * (RANDOM_MAX - 1));
-  return pick === current ? randomNumber(current) : pick;
+function Result({ view }: { view: SequenceView }) {
+  const { name, rule, app, url } = SEQUENCES[view.kind];
+  const n = formatNumber(view.n);
+  return (
+    <section aria-label={name} className={`min-w-0 series-${view.kind}`}>
+      <h2 className="flex items-center gap-2 font-semibold theme-heading">
+        <span aria-hidden="true" className="h-1 w-5 rounded-full bg-[var(--series)]" />
+        {name}
+      </h2>
+      <p className="text-sm theme-muted">{rule}</p>
+      <p className="mt-2 text-lg font-semibold leading-snug theme-heading sm:text-xl">{view.headline}</p>
+      <p className="text-sm theme-muted sm:min-h-10">
+        {view.detail} {view.note}
+      </p>
+      <a href={url + view.n} className="mt-1 inline-block text-sm font-medium theme-link">
+        Open {n} in {app}
+      </a>
+    </section>
+  );
 }
 
-const numberInAddress = () => readIntegerParam('n', MAX_PASSPORT) ?? DEFAULT_NUMBER;
-
-export function Hero() {
-  const [n, setN] = useState(numberInAddress);
-  const [text, setText] = useState(() => String(n));
-  const typed = parseWholeNumber(text, 1, MAX_PASSPORT);
-
-  const show = useCallback((value: number) => {
-    setN(value);
-    replaceQuery({ n: value });
-  }, []);
-
-  useEffect(
-    () =>
-      onAddressChange(() => {
-        if (window.location.pathname !== '/') return;
-        const value = numberInAddress();
-        setN(value);
-        setText(String(value));
-      }),
-    []
-  );
-
-  useEffect(() => {
-    if (typed === null || typed === n) return;
-    const { pathname } = window.location;
-    const timer = window.setTimeout(() => {
-      // A link may have changed the address while its page is still loading.
-      if (window.location.pathname === pathname) show(typed);
-    }, TYPING_PAUSE_MS);
-    return () => window.clearTimeout(timer);
-  }, [typed, n, show]);
-
+export function Hero({ number }: { number: YourNumber }) {
+  const { n, text, typed, setText, submit, pickRandom } = number;
   const collatz = useMemo(() => collatzView(getNumberFacts(n)), [n]);
   const aliquot = useMemo(() => aliquotView(n), [n]);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (typed !== null) show(typed);
-  };
-
-  const onRandom = () => {
-    const value = randomNumber(n);
-    setText(String(value));
-    show(value);
+    submit();
   };
 
   return (
-    <section className="relative">
-      <div className="absolute inset-0 hero-gradient opacity-10" />
-      <div className="relative max-w-6xl mx-auto px-4 pt-4 pb-6 md:pt-10 md:pb-12 text-center">
-        <h1
-          tabIndex={-1}
-          className="text-2xl sm:text-4xl lg:text-5xl font-display font-black theme-heading focus:outline-none"
-        >
-          What happens to your number?
-        </h1>
-        <p className="mt-1 md:mt-4 text-sm sm:text-base md:text-lg theme-muted">
-          Two simple rules turn any number into a sequence. Type a number to see both.
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-3 md:mt-6 flex justify-center items-stretch gap-2">
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            aria-label="Your number"
-            aria-invalid={typed === null}
-            aria-describedby="hero-message"
-            value={text}
-            maxLength={16}
-            onChange={(event) => setText(event.target.value)}
-            onFocus={(event) => event.target.select()}
-            className="theme-input w-56 sm:w-72 rounded-xl border-2 px-4 py-2 text-3xl font-bold text-center tabular-nums focus:outline-none focus:ring-2"
-          />
-          <Button onClick={onRandom} className="rounded-xl font-semibold px-5">
-            Random
-          </Button>
-        </form>
-        <p id="hero-message" className="mt-1 md:mt-2 h-6 text-sm">
-          {typed === null ? (
-            <span role="alert" className="theme-heading">
-              Type a whole number from 1 to {formatNumber(MAX_PASSPORT)}.
-            </span>
-          ) : (
-            <PassportLink n={typed}>See all facts about {formatNumber(typed)} →</PassportLink>
-          )}
-        </p>
-
-        <div className="mt-2 md:mt-4 grid gap-3 md:gap-6 md:grid-cols-2">
-          <SequenceCard view={collatz} />
-          <SequenceCard view={aliquot} />
+    <section className="bg-theme-panel">
+      <div className="page grid gap-x-12 gap-y-4 pb-8 pt-5 md:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-end">
+        <div className="min-w-0">
+          <h1 tabIndex={-1} className="title-1 focus:outline-none">
+            What happens to your number?
+          </h1>
+          <form onSubmit={onSubmit} className="mt-3 flex items-end gap-3 md:mt-5">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="Your number"
+              aria-invalid={typed === null}
+              aria-describedby="hero-message"
+              value={text}
+              maxLength={16}
+              onChange={(event) => setText(event.target.value)}
+              onFocus={(event) => event.target.select()}
+              className="hero-number"
+              style={{ '--digits': Math.max(MIN_DIGITS, text.length) } as CSSProperties}
+            />
+            <Button variant="secondary" onClick={pickRandom} className="mb-1">
+              Random
+            </Button>
+          </form>
+          <p id="hero-message" className="mt-2 min-h-6 text-sm">
+            {typed === null ? (
+              <span role="alert" className="theme-error">
+                Type a whole number from 1 to {formatNumber(MAX_PASSPORT)}.
+              </span>
+            ) : (
+              <PassportLink n={typed}>See all facts about {formatNumber(typed)}</PassportLink>
+            )}
+          </p>
         </div>
+
+        <div className="order-last grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:order-none">
+          <Result view={collatz} />
+          <Result view={aliquot} />
+        </div>
+
+        <TwinChart collatz={collatz} aliquot={aliquot} className="h-60 sm:h-72 lg:col-span-2 lg:h-[clamp(16rem,44vh,27rem)]" />
         <p role="status" className="sr-only">
           {`${formatNumber(n)}. Collatz: ${collatz.headline}. Aliquot: ${aliquot.headline}.`}
         </p>

@@ -26,7 +26,7 @@ export function CoralView() {
     () => ({
       background: themeColors.bg,
       caption: themeColors.muted,
-      stops: [themeColors.primary, themeColors.cycle, themeColors.perfect],
+      stops: [themeColors.collatz, themeColors.coralTip],
     }),
     [themeColors]
   );

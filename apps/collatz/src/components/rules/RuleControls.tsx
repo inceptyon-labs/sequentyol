@@ -3,9 +3,8 @@
  */
 
 import { useEffect, useId, useState } from 'react';
-import { Input } from '@sequentyol/ui';
+import { Input, SegmentedControl } from '@sequentyol/ui';
 import { isValidRule, type CollatzRule } from '../../core';
-import { SegmentedControl } from '../settings/SegmentedControl';
 import { formatRule } from './format';
 
 const PRESETS: readonly CollatzRule[] = [
@@ -63,7 +62,7 @@ export function RuleControls({ rule, onRuleChange, limit, onLimitChange }: RuleC
               type="button"
               aria-pressed={preset.multiplier === rule.multiplier && preset.offset === rule.offset}
               onClick={() => onRuleChange(preset)}
-              className="theme-chip-toggle rounded px-2 py-1.5 text-sm transition-colors"
+              className="theme-chip-toggle rounded px-2 py-1.5 text-sm font-medium"
             >
               {formatRule(preset)}
             </button>

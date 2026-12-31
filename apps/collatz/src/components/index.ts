@@ -3,4 +3,5 @@ export * from './SequencePanel';
 export * from './SettingsPanel';
 export * from './RecordHolders';
 export * from './ResizableSidebar';
-export * from './ViewBar';
+export * from './ViewTabs';
+export * from './viewText';

@@ -4,7 +4,9 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { useFocusTrap } from '@sequentyol/ui';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { GLIDE, useFocusTrap, useMotionReady } from '@sequentyol/ui';
 import { NARROW_VIEWPORT_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ResizableSidebarProps {
@@ -33,6 +35,7 @@ export function ResizableSidebar({
   children,
 }: ResizableSidebarProps) {
   const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
+  const ready = useMotionReady();
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -82,31 +85,49 @@ export function ResizableSidebar({
   };
 
   if (isNarrow) {
-    if (!drawerOpen) return null;
+    const outside = side === 'left' ? '-100%' : '100%';
     return (
-      <>
-        <div className="fixed inset-0 z-30 bg-black/40" onClick={onDrawerClose} aria-hidden="true" />
-        <div
-          ref={drawerRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={label}
-          className={`fixed inset-y-0 ${side === 'left' ? 'left-0' : 'right-0'} z-40 w-[min(20rem,85vw)] overflow-y-auto shadow-xl bg-theme-panel`}
-        >
-          <div className="flex justify-end p-2 border-b border-theme-border">
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onDrawerClose}
-              aria-label={`Close ${label}`}
-              className="theme-button-ghost rounded-lg px-2 py-1 text-sm font-medium"
-            >
-              Close
-            </button>
-          </div>
-          {children}
-        </div>
-      </>
+      <AnimatePresence>
+        {drawerOpen && (
+          <m.div
+            key="shade"
+            className="fixed inset-0 z-30 bg-black/40"
+            onClick={onDrawerClose}
+            aria-hidden="true"
+            initial={ready ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+        )}
+        {drawerOpen && (
+          <m.div
+            key="drawer"
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+            className={`fixed inset-y-0 ${side === 'left' ? 'left-0' : 'right-0'} z-40 flex w-[min(22rem,88vw)] flex-col bg-theme-panel shadow-xl`}
+            initial={ready ? { x: outside } : false}
+            animate={{ x: 0 }}
+            exit={{ x: outside }}
+            transition={GLIDE}
+          >
+            <div className="flex items-center justify-between border-b border-theme-border py-2 pl-4 pr-2">
+              <h2 className="font-semibold theme-heading">{label}</h2>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onDrawerClose}
+                aria-label={`Close ${label}`}
+                className="theme-button-ghost rounded-lg px-3 py-1.5 text-sm font-medium"
+              >
+                Close
+              </button>
+            </div>
+            <div className="min-h-0 flex-1">{children}</div>
+          </m.div>
+        )}
+      </AnimatePresence>
     );
   }
 
@@ -126,9 +147,9 @@ export function ResizableSidebar({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        className={`absolute top-0 bottom-0 w-1.5 cursor-col-resize z-10 touch-none transition-colors hover:bg-theme-accent focus-visible:bg-theme-accent ${
+        className={`absolute top-0 bottom-0 w-1.5 cursor-col-resize z-10 touch-none hover:bg-theme-primary focus-visible:bg-theme-primary ${
           side === 'left' ? 'right-0' : 'left-0'
-        } ${isResizing ? 'bg-theme-accent' : 'bg-transparent'}`}
+        } ${isResizing ? 'bg-theme-primary' : 'bg-transparent'}`}
       />
     </div>
   );

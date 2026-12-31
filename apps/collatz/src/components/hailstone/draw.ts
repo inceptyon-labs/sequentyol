@@ -26,7 +26,7 @@ export interface ChartOptions {
   readonly title: string;
 }
 
-const FONT = 'system-ui, sans-serif';
+const FONT = '"Instrument Sans", system-ui, sans-serif';
 const MAX_DOTS = 300;
 
 export function scalesFor(o: Pick<ChartOptions, 'width' | 'height' | 'series' | 'scale'>): ChartScales {

@@ -3,17 +3,19 @@
  */
 
 import { lazy, useEffect, useState, type ComponentType } from 'react';
-import { Button, Header, Footer, LazyView, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { Footer, Header, LazyView, MotionRoot, ShareButton, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import {
   ComputePanel,
   SequencePanel,
   SettingsPanel,
   RecordHolders,
   ResizableSidebar,
-  ViewBar,
+  ViewTabs,
+  VIEW_TEXT,
 } from './components';
+import { DrawerBar } from './components/DrawerBar';
 import { useCollatzStore, DEFAULT_NUMBER, type View } from './state/store';
-import { syncUrl } from './state/links';
+import { shareUrl, syncUrl } from './state/links';
 import { NARROW_VIEWPORT_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 
 // The graph library is most of the bundle, so each view loads when it is first shown.
@@ -39,8 +41,8 @@ function App() {
   const computeSequence = useCollatzStore((s) => s.computeSequence);
 
   const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
-  const [leftOpen, setLeftOpen] = useState(false);
-  const [rightOpen, setRightOpen] = useState(false);
+  const [drawer, setDrawer] = useState<'left' | 'right' | null>(null);
+  const closeDrawer = () => setDrawer(null);
 
   // Never show an empty canvas on first visit.
   useEffect(() => {
@@ -50,10 +52,7 @@ function App() {
   useEffect(() => syncUrl(), []);
 
   useEffect(() => {
-    if (!isNarrow) {
-      setLeftOpen(false);
-      setRightOpen(false);
-    }
+    if (!isNarrow) setDrawer(null);
   }, [isNarrow]);
 
   const ViewComponent = VIEW_COMPONENTS[view];
@@ -61,96 +60,76 @@ function App() {
   const hasSidebars = view !== 'rules' && view !== 'coral';
 
   return (
-    <div className="h-dvh flex flex-col bg-theme-bg text-theme-text">
-      <Header
-        title="Collatz"
-        subtitle="3n+1 Problem Visualizer"
-        logo={<img src="/collatz.webp" alt="" width={160} height={120} className="h-10 w-auto" />}
-        actions={
-          <>
-            {isNarrow && hasSidebars && (
-              <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  aria-expanded={leftOpen}
-                  onClick={() => setLeftOpen(true)}
-                >
-                  Controls
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  aria-expanded={rightOpen}
-                  onClick={() => setRightOpen(true)}
-                >
-                  Details
-                </Button>
-              </>
-            )}
-            <ThemeSwitcher theme={theme} setTheme={setTheme} />
-          </>
-        }
-      />
+    <MotionRoot>
+      <div className="h-dvh flex flex-col bg-theme-bg text-theme-text">
+        <Header
+          name="Collatz"
+          wordmark="Collatz"
+          logo={<img src="/collatz.webp" alt="" width={160} height={120} className="h-8 w-auto" />}
+          nav={<ViewTabs />}
+          about={VIEW_TEXT[view].about}
+          actions={
+            <>
+              <ShareButton label={isNarrow ? 'Share' : 'Copy link'} title="Collatz" url={shareUrl} />
+              <ThemeSwitcher theme={theme} setTheme={setTheme} />
+            </>
+          }
+        />
 
-      <ViewBar narrow={isNarrow} />
+        <main className="flex-1 min-h-0 flex overflow-hidden relative">
+          {hasSidebars && (
+            <ResizableSidebar
+              side="left"
+              label="Controls"
+              width={sidebarWidths.left}
+              onWidthChange={(w) => setSidebarWidth('left', w)}
+              minWidth={240}
+              maxWidth={420}
+              drawerOpen={drawer === 'left'}
+              onDrawerClose={closeDrawer}
+            >
+              <aside aria-label="Controls" className="h-full overflow-y-auto border-theme-border bg-theme-panel theme-scrollbar lg:border-r">
+                <ComputePanel />
+                <SettingsPanel />
+              </aside>
+            </ResizableSidebar>
+          )}
 
-      <main className="flex-1 min-h-0 flex overflow-hidden relative">
-        {hasSidebars && (
-          <ResizableSidebar
-            side="left"
-            label="Controls"
-            width={sidebarWidths.left}
-            onWidthChange={(w) => setSidebarWidth('left', w)}
-            minWidth={240}
-            maxWidth={420}
-            drawerOpen={leftOpen}
-            onDrawerClose={() => setLeftOpen(false)}
-          >
-            <aside className="h-full border-r border-theme-border overflow-y-auto p-4 space-y-4 theme-scrollbar">
-              <ComputePanel />
-              <SettingsPanel />
-            </aside>
-          </ResizableSidebar>
-        )}
+          <div className="flex-1 min-w-0 relative">
+            <LazyView view={view}>
+              <ViewComponent />
+            </LazyView>
+          </div>
 
-        <div className="flex-1 min-w-0 relative">
-          <LazyView view={view}>
-            <ViewComponent />
-          </LazyView>
-        </div>
+          {hasSidebars && (
+            <ResizableSidebar
+              side="right"
+              label="Details"
+              width={sidebarWidths.right}
+              onWidthChange={(w) => setSidebarWidth('right', w)}
+              minWidth={240}
+              maxWidth={420}
+              drawerOpen={drawer === 'right'}
+              onDrawerClose={closeDrawer}
+            >
+              <aside aria-label="Details" className="h-full overflow-y-auto border-theme-border bg-theme-panel theme-scrollbar lg:border-l">
+                <SequencePanel />
+                <RecordHolders />
+              </aside>
+            </ResizableSidebar>
+          )}
+        </main>
 
-        {hasSidebars && (
-          <ResizableSidebar
-            side="right"
-            label="Details"
-            width={sidebarWidths.right}
-            onWidthChange={(w) => setSidebarWidth('right', w)}
-            minWidth={240}
-            maxWidth={420}
-            drawerOpen={rightOpen}
-            onDrawerClose={() => setRightOpen(false)}
-          >
-            <aside className="h-full border-l border-theme-border overflow-y-auto p-4 space-y-4 theme-scrollbar">
-              <SequencePanel />
-              <RecordHolders />
-            </aside>
-          </ResizableSidebar>
-        )}
-      </main>
+        {isNarrow && hasSidebars && <DrawerBar open={drawer} onOpen={setDrawer} />}
 
-      <Footer
-        compact
-        appName="Collatz"
-        infoLink={{
-          label: 'About Collatz Conjecture',
-          href: 'https://en.wikipedia.org/wiki/Collatz_conjecture',
-        }}
-        infoText="Works offline"
-      />
-    </div>
+        <Footer
+          compact
+          appName="Collatz"
+          infoLink={{ label: 'About the problem', href: 'https://en.wikipedia.org/wiki/Collatz_conjecture' }}
+          infoText="Works offline"
+        />
+      </div>
+    </MotionRoot>
   );
 }
 

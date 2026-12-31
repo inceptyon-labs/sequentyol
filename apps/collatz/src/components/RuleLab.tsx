@@ -3,7 +3,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Input, Panel } from '@sequentyol/ui';
+import { Input } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { followRule, type RulePath } from '../core';
 import { SequenceChain } from './sequence/SequenceChain';
@@ -57,20 +57,17 @@ export function RuleLab() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-theme-bg theme-scrollbar lg:flex-row lg:overflow-hidden">
-      <aside aria-label="Rule" className="flex-shrink-0 p-4 lg:w-72 lg:overflow-y-auto lg:border-r lg:border-theme-border">
-        <Panel title="Rule" contentClassName="space-y-4">
-          <p className="text-sm text-theme-text">
-            Even: halve it.
-            <br />
-            Odd: work out <span className="font-semibold whitespace-nowrap">{formatRule(rule)}</span>.
-          </p>
-          <RuleControls rule={rule} onRuleChange={setRule} limit={limit} onLimitChange={setLimit} />
-        </Panel>
+      <aside aria-label="Rule" className="flex-shrink-0 space-y-4 border-b border-theme-border bg-theme-panel p-4 lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+        <div>
+          <h2 className="font-display text-3xl font-bold text-theme-text">{formatRule(rule)}</h2>
+          <p className="mt-1 text-sm text-theme-muted">What happens to odd numbers. Even ones are halved.</p>
+        </div>
+        <RuleControls rule={rule} onRuleChange={setRule} limit={limit} onLimitChange={setLimit} />
       </aside>
 
-      <div className="grid flex-1 content-start items-start gap-4 px-4 pb-4 lg:overflow-y-auto lg:p-4 xl:grid-cols-2">
-        <section aria-label="Where the numbers end up" className="theme-panel min-w-0 rounded-lg p-4 space-y-3">
-          <h2 className="font-medium text-theme-text">Where the numbers end up</h2>
+      <div className="grid flex-1 content-start items-start gap-x-12 gap-y-10 p-4 lg:overflow-y-auto lg:p-8 xl:grid-cols-2">
+        <section aria-label="Where the numbers end up" className="min-w-0 space-y-3">
+          <h2 className="text-xl font-semibold text-theme-text">Where the numbers end up</h2>
           <p role="status" className="text-sm text-theme-muted">{status}</p>
           {scan && (
             <div className={state.status === 'scanning' ? 'opacity-50' : ''}>
@@ -79,8 +76,8 @@ export function RuleLab() {
           )}
         </section>
 
-        <section aria-label="One path" className="theme-panel min-w-0 rounded-lg p-4 space-y-3">
-          <h2 className="font-medium text-theme-text">One path</h2>
+        <section aria-label="One path" className="min-w-0 space-y-3">
+          <h2 className="text-xl font-semibold text-theme-text">One path</h2>
           <div className="w-48">
             <Input
               label="Starting number"

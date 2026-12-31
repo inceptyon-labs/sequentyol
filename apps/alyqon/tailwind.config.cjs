@@ -7,12 +7,10 @@ module.exports = {
     './src/**/*.{js,ts,jsx,tsx}',
     '../../packages/ui/src/**/*.{js,ts,jsx,tsx}',
   ],
+  darkMode: baseConfig.darkMode,
   theme: {
     extend: {
       ...baseConfig.theme.extend,
-      fontFamily: {
-        display: ['Orbitron', 'sans-serif'],
-      },
     },
   },
   plugins: [...(baseConfig.plugins || [])],

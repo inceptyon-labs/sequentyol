@@ -29,7 +29,7 @@ export function Input({ label, error, hint, className = '', id, ...props }: Inpu
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`px-3 py-2 rounded-lg border-2 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 theme-input w-full min-w-0 ${
+        className={`px-3 py-2 rounded-lg border tabular-nums focus:outline-none focus:ring-2 theme-input w-full min-w-0 ${
           error ? 'border-red-500' : ''
         } ${className}`}
         {...props}

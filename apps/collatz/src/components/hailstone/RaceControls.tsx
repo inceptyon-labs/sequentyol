@@ -3,8 +3,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Button } from '@sequentyol/ui';
-import { SegmentedControl } from '../settings/SegmentedControl';
+import { Button, SegmentedControl } from '@sequentyol/ui';
 import { Switch } from '../settings/Switch';
 import { PADDING } from './scales';
 import type { RacePlayer } from './useRacePlayer';

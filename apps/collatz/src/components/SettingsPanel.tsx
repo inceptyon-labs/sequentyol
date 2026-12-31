@@ -3,7 +3,7 @@
  */
 
 import { useMemo } from 'react';
-import { Panel } from '@sequentyol/ui';
+import { SegmentedControl } from '@sequentyol/ui';
 import { useCollatzStore, type HighlightMode } from '../state/store';
 import {
   HIGHLIGHT_MODE_LABELS,
@@ -14,11 +14,11 @@ import {
   treeDepthBands,
   treeLegend,
 } from '../core';
-import { SegmentedControl } from './settings/SegmentedControl';
 import { Switch } from './settings/Switch';
 import { Legend } from './settings/Legend';
 
 const HIGHLIGHT_MODES: readonly HighlightMode[] = ['stoppingTime', 'peak', 'none'];
+const HIGHLIGHT_OPTIONS = HIGHLIGHT_MODES.map((value) => ({ value, label: HIGHLIGHT_MODE_LABELS[value] }));
 
 export function SettingsPanel() {
   const view = useCollatzStore((s) => s.view);
@@ -45,7 +45,7 @@ export function SettingsPanel() {
   );
 
   return (
-    <Panel title="Settings" contentClassName="space-y-4">
+    <section aria-label="Settings" className="space-y-4 p-4">
       {view === 'hailstone' && (
         <div className="space-y-2">
           <span className="block text-sm font-medium theme-muted">Value axis</span>
@@ -63,25 +63,15 @@ export function SettingsPanel() {
 
       {isForwardGraph && (
         <div className="space-y-2">
-          <span className="block text-sm font-medium theme-muted">Highlight by</span>
-          <div className="flex flex-col gap-1" role="group" aria-label="Highlight by">
-            {HIGHLIGHT_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={highlightMode === mode}
-                onClick={() => setHighlightMode(mode)}
-                className="theme-chip-toggle text-left px-3 py-2 rounded text-sm transition-colors"
-              >
-                {HIGHLIGHT_MODE_LABELS[mode]}
-              </button>
-            ))}
-          </div>
+          <span className="block text-sm font-medium theme-muted">Color by</span>
+          <SegmentedControl label="Color by" options={HIGHLIGHT_OPTIONS} value={highlightMode} onChange={setHighlightMode} />
         </div>
       )}
 
+      {(isForwardGraph || view === 'tree') && <Legend items={legendItems} />}
+
       {isForwardGraph && (
-        <Switch label="Show record holders" checked={showRecordHolders} onChange={setShowRecordHolders} />
+        <Switch label="Mark record holders" checked={showRecordHolders} onChange={setShowRecordHolders} />
       )}
 
       {view === 'tree' && (
@@ -89,7 +79,7 @@ export function SettingsPanel() {
           <div className="space-y-1">
             <div className="flex justify-between text-sm">
               <label htmlFor="max-tree-depth" className="font-medium theme-muted">
-                Max depth
+                Most steps on the slider
               </label>
               <span className="text-theme-text">{maxTreeDepth}</span>
             </div>
@@ -107,7 +97,7 @@ export function SettingsPanel() {
           <div className="space-y-1">
             <div className="flex justify-between text-sm">
               <label htmlFor="max-tree-nodes" className="font-medium theme-muted">
-                Node cap
+                Most numbers drawn
               </label>
               <span className="text-theme-text">{maxTreeNodes.toLocaleString()}</span>
             </div>
@@ -125,8 +115,6 @@ export function SettingsPanel() {
           </div>
         </div>
       )}
-
-      {(isForwardGraph || view === 'tree') && <Legend items={legendItems} />}
-    </Panel>
+    </section>
   );
 }

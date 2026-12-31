@@ -1,9 +1,9 @@
 /**
- * Start number, well-known starts and the link to the current climb.
+ * Start number and well-known starts.
  */
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Input, ShareButton } from '@sequentyol/ui';
+import { Button, Input } from '@sequentyol/ui';
 import { UNSOLVED_STARTS } from '../../core/climbMath';
 import { useClimbStore } from '../../state/climbStore';
 import { MAX_START_DIGITS, parseStart } from '../../utils/bigFormat';
@@ -49,13 +49,11 @@ export function ClimbControls() {
             onChange={(e) => setText(e.target.value)}
             placeholder="Any whole number"
             error={startError(raw)}
-            className="font-mono text-sm"
           />
         </div>
-        <Button type="submit" size="sm" className="mt-6 h-10 px-4" disabled={value === null || (running && value === start)}>
+        <Button type="submit" className="mt-6 h-[42px]" disabled={value === null || (running && value === start)}>
           Climb
         </Button>
-        {start !== null && <ShareButton className="mt-6 h-10 px-3" title={`Climb from ${start.toString()}`} />}
       </form>
 
       {PICKS.map(({ label, starts }) => (
@@ -70,7 +68,7 @@ export function ClimbControls() {
                 type="button"
                 onClick={() => begin(BigInt(n))}
                 aria-pressed={start === BigInt(n)}
-                className="theme-chip-toggle h-10 px-2 sm:px-3 rounded-lg text-sm font-mono font-medium"
+                className="theme-chip-toggle h-[42px] px-2 sm:px-3 rounded-lg text-sm tabular-nums font-medium"
               >
                 {n}
               </button>

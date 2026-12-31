@@ -2,7 +2,7 @@
  * Everything we know about one number, one tile per fact.
  */
 
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { PassportLink } from '../components/PassportLink';
 import { formatFactors, formatNumber, listDivisors } from '../lib/format';
 import { MAX_PASSPORT, type NumberFacts } from '@sequentyol/math';
@@ -17,30 +17,14 @@ const COMPARISONS = {
 
 function Fact({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (
-    <div className="theme-panel rounded-xl p-3 sm:p-4 min-w-0">
-      <dt className="text-xs sm:text-sm theme-muted">{label}</dt>
+    <div className="min-w-0 border-t border-theme-border pt-3">
+      <dt className="text-sm theme-muted">{label}</dt>
       <dd className="mt-1">
-        <span className="block text-lg sm:text-xl font-semibold theme-heading break-words">{value}</span>
-        {children && <span className="block mt-1 text-xs sm:text-sm theme-muted break-words">{children}</span>}
+        <span className="block text-xl sm:text-2xl font-semibold tabular-nums theme-heading break-words">{value}</span>
+        {children && <span className="block mt-1 text-sm theme-muted break-words">{children}</span>}
       </dd>
     </div>
   );
-}
-
-/** Lets a long number wrap after a comma instead of inside a group of digits. */
-function LongNumber({ n }: { n: number | bigint }) {
-  return formatNumber(n)
-    .split(',')
-    .map((group, i) => (
-      <Fragment key={i}>
-        {i > 0 && (
-          <>
-            ,<wbr />
-          </>
-        )}
-        {group}
-      </Fragment>
-    ));
 }
 
 /** The sum can be larger than the last number that has a page. */
@@ -62,7 +46,7 @@ export function FactGrid({ facts }: { facts: NumberFacts }) {
   if (n === 1) factorNote = '1 has no prime factors.';
 
   return (
-    <dl className="grid gap-2 sm:gap-3 grid-cols-2 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-5 gap-y-6 sm:gap-x-8 lg:grid-cols-3">
       <Fact label="Prime factors" value={n === 1 ? 'None' : formatFactors(factors)}>
         {factorNote}
       </Fact>
@@ -76,12 +60,6 @@ export function FactGrid({ facts }: { facts: NumberFacts }) {
         {friend === null
           ? 'Two numbers are friends when the smaller divisors of each add up to the other.'
           : `The smaller divisors of ${name} add up to ${formatNumber(friend)}, and the other way round.`}
-      </Fact>
-      <Fact label="Collatz steps" value={formatNumber(facts.collatzSteps)}>
-        {n > 1 && facts.isStepsRecord ? 'A record: no smaller number takes as many steps to reach 1.' : 'Steps to reach 1.'}
-      </Fact>
-      <Fact label="Highest Collatz number" value={<LongNumber n={facts.collatzPeak} />}>
-        {n > 1 && facts.isPeakRecord ? 'A record: no smaller number climbs as high.' : 'The largest number on the way to 1.'}
       </Fact>
       <Fact label="Number families" value={families.length > 0 ? families.join(', ') : 'None'}>
         {families.length === 0 && 'Not a square, cube, Fibonacci number or other family we check.'}

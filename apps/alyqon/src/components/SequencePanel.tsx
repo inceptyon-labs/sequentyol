@@ -1,10 +1,9 @@
 /**
- * SequencePanel - longest / incomplete / highlighted / last sequence readouts
+ * SequencePanel - the last sequence, a highlighted path and the ones that did not finish
  */
 
 import { useMemo, type ComponentProps } from 'react';
-import { Badge, Button, Panel, ShareButton } from '@sequentyol/ui';
-import { graphLink } from '../state/links';
+import { Badge, Button, Panel } from '@sequentyol/ui';
 import { useStore } from '../state/store';
 import { analyzeSequence, type SequenceOutcome } from '@sequentyol/math';
 import { useOpenClimb } from '../hooks/useOpenClimb';
@@ -13,30 +12,20 @@ import { SequenceChain } from './SequenceChain';
 type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
 
 const OUTCOME_LABEL: Record<SequenceOutcome, { label: string; variant: BadgeVariant }> = {
-  perfect: { label: '✨ Perfect (1-cycle)', variant: 'perfect' },
-  amicable: { label: '💕 Amicable (2-cycle)', variant: 'amicable' },
-  sociable: { label: '🔗 Sociable cycle', variant: 'sociable' },
-  terminates: { label: '⚡ Terminates at 0', variant: 'terminal' },
-  incomplete: { label: '⏸ Incomplete', variant: 'warning' },
+  perfect: { label: 'Perfect number', variant: 'perfect' },
+  amicable: { label: 'Amicable pair', variant: 'amicable' },
+  sociable: { label: 'Sociable loop', variant: 'sociable' },
+  terminates: { label: 'Ends at 0', variant: 'terminal' },
+  incomplete: { label: 'Not finished', variant: 'warning' },
 };
 
 const REASON_LABEL = {
-  overflow: 'exceeded 10¹²',
-  capped: 'hit step limit',
+  overflow: 'passed 10¹²',
+  capped: 'step limit',
 } as const;
-
-function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
-  return (
-    <div className="flex justify-between items-center">
-      <span className="text-sm theme-muted">{label}</span>
-      <span className={`font-mono font-semibold text-2xl ${className}`}>{value}</span>
-    </div>
-  );
-}
 
 export function SequencePanel() {
   const lastSequence = useStore((s) => s.lastSequence);
-  const longestSequence = useStore((s) => s.longestSequence);
   const truncatedSequences = useStore((s) => s.truncatedSequences);
   const reachabilityFilter = useStore((s) => s.reachabilityFilter);
   const highlightedSequence = useStore((s) => s.highlightedSequence);
@@ -45,102 +34,79 @@ export function SequencePanel() {
 
   const analysis = useMemo(() => (lastSequence ? analyzeSequence(lastSequence) : null), [lastSequence]);
 
+  const first = lastSequence?.chain[0] ?? 1;
+  // The last sequence already says that it did not finish.
+  const unfinished = truncatedSequences.filter((entry) => entry.startValue !== lastSequence?.chain[0]);
+  if (!lastSequence && !highlightedSequence && unfinished.length === 0) return null;
+
   return (
-    <div className="space-y-4 lg:space-y-6">
-      {longestSequence && (
-        <Panel title="Longest Sequence Found" storageKey="alyqon:longestPanelOpen" contentClassName="space-y-2">
-          <Stat label="Start Value:" value={longestSequence.startValue.toLocaleString()} className="theme-primary" />
-          <Stat label="Length:" value={longestSequence.length.toLocaleString()} />
-        </Panel>
-      )}
-
-      {truncatedSequences.length > 0 && (
-        <Panel
-          title="⚠️ Incomplete sequences"
-          description="Stopped before reaching a terminal or cycle"
-          storageKey="alyqon:incompletePanelOpen"
-        >
-          <div className="space-y-2 max-h-64 overflow-y-auto theme-scrollbar">
-            {truncatedSequences.map((entry) => (
-              <div key={entry.startValue} className="px-3 py-2 rounded-lg theme-chip text-sm">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="font-mono font-semibold theme-primary">{entry.startValue.toLocaleString()}</span>
-                  <span className="text-xs theme-muted">{REASON_LABEL[entry.reason]} →</span>
-                  <span className="font-mono text-xs theme-error">{entry.lastValue.toLocaleString()}</span>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openClimb(entry.startValue)}
-                    aria-label={`Climb on from ${entry.startValue.toLocaleString()}`}
-                  >
-                    Climb
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      )}
-
-      {!lastSequence && !highlightedSequence && (
-        <Panel title="Sequence" defaultOpen>
-          <p className="theme-muted text-sm">
-            Enter a number and compute to see the aliquot sequence, or click a link to highlight a sequence path
-          </p>
-        </Panel>
-      )}
-
-      {highlightedSequence && (
-        <Panel title="Highlighted Sequence" storageKey="alyqon:highlightedPanelOpen" contentClassName="space-y-4">
-          <div>
-            <div className="text-sm font-medium theme-muted mb-1">Sequence Length</div>
-            <div className="text-2xl font-mono font-semibold">{highlightedSequence.length.toLocaleString()}</div>
-          </div>
-          <div>
-            <div className="text-sm font-medium theme-muted mb-2">Sequence Chain</div>
-            <SequenceChain chain={highlightedSequence.chain} reachabilityFilter={reachabilityFilter} />
-          </div>
-        </Panel>
-      )}
-
+    <>
       {lastSequence && analysis && (
-        <Panel title="Last Sequence Found" storageKey="alyqon:lastSequencePanelOpen" contentClassName="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-medium theme-muted mb-1">Sequence Length</div>
-              <div className="text-2xl font-mono font-semibold">{lastSequence.chain.length.toLocaleString()}</div>
-            </div>
-            <Badge variant={OUTCOME_LABEL[analysis.outcome].variant}>{OUTCOME_LABEL[analysis.outcome].label}</Badge>
+        <section aria-label="Last sequence" className="space-y-4 border-b border-theme-border p-4">
+          <div className="space-y-2">
+            <h2 className="break-all font-display text-4xl font-bold leading-none tabular-nums">{first.toLocaleString()}</h2>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Badge variant={OUTCOME_LABEL[analysis.outcome].variant}>{OUTCOME_LABEL[analysis.outcome].label}</Badge>
+              <span className="text-sm tabular-nums theme-muted">{lastSequence.chain.length.toLocaleString()} numbers</span>
+            </p>
           </div>
+
+          {(lastSequence.truncated || lastSequence.capped) && (
+            <div className="space-y-2">
+              <p className="text-sm theme-muted">
+                {lastSequence.truncated ? 'The graph stops at 10¹².' : 'The graph stops at its step limit.'} Climb has no size limit.
+              </p>
+              <Button className="w-full" onClick={() => openClimb(first)}>
+                Keep going in Climb
+              </Button>
+            </div>
+          )}
 
           {lastSequence.cycle && lastSequence.cycle.length > 0 && (
-            <div>
-              <div className="text-sm font-medium theme-muted mb-2">Cycle Detected</div>
+            <div className="space-y-1.5">
+              <h3 className="text-sm theme-muted">The loop</h3>
               <SequenceChain
                 chain={lastSequence.cycle.length > 1 ? [...lastSequence.cycle, lastSequence.cycle[0] ?? 0] : lastSequence.cycle}
                 cycle={lastSequence.cycle}
               />
             </div>
           )}
-
-          {(lastSequence.truncated || lastSequence.capped) && (
-            <div className="space-y-2">
-              <p className="text-xs theme-warning">
-                Stopped early: {lastSequence.truncated ? REASON_LABEL.overflow : REASON_LABEL.capped}.
-              </p>
-              <Button className="w-full" onClick={() => openClimb(lastSequence.chain[0] ?? 1)}>
-                Keep going in Climb
-              </Button>
-            </div>
-          )}
-
-          <div>
-            <div className="text-sm font-medium theme-muted mb-2">Sequence Chain</div>
+          <div className="space-y-1.5">
+            <h3 className="text-sm theme-muted">The whole sequence</h3>
             <SequenceChain chain={lastSequence.chain} cycle={lastSequence.cycle} reachabilityFilter={reachabilityFilter} />
           </div>
-          <ShareButton url={graphLink(lastSequence.chain[0] ?? 1)} />
+        </section>
+      )}
+
+      {highlightedSequence && (
+        <Panel title="Highlighted path" storageKey="alyqon:highlightedPanelOpen" contentClassName="space-y-1.5">
+          <p className="text-sm tabular-nums theme-muted">{highlightedSequence.length.toLocaleString()} numbers</p>
+          <SequenceChain chain={highlightedSequence.chain} reachabilityFilter={reachabilityFilter} />
         </Panel>
       )}
-    </div>
+
+      {unfinished.length > 0 && (
+        <Panel title={lastSequence ? 'Also not finished' : 'Not finished'} description="They stop here before they end or loop" storageKey="alyqon:incompletePanelOpen">
+          <ul className="max-h-64 space-y-1 overflow-y-auto theme-scrollbar">
+            {unfinished.map((entry) => (
+              <li key={entry.startValue} className="flex items-center gap-3 text-sm tabular-nums">
+                <span className="font-semibold">{entry.startValue.toLocaleString()}</span>
+                <span className="flex-1 theme-muted" title={`Last number: ${entry.lastValue.toLocaleString()}`}>
+                  {REASON_LABEL[entry.reason]}
+                </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => openClimb(entry.startValue)}
+                  aria-label={`Climb on from ${entry.startValue.toLocaleString()}`}
+                >
+                  Climb
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </>
   );
 }

@@ -6,16 +6,21 @@
 /* Light theme (also the fallback before data-theme is applied) */
 :root,
 :root[data-theme='light'] {
-  --color-bg: #f9fafb;
-  --color-text: #334155;
-  --color-primary: #4f46e5;
+  --color-bg: #f4f6fa;
+  --color-text: #17233b;
+  --color-primary: #1f4bb8;
   --color-on-primary: #ffffff;
-  --color-accent: #0ea5e9;
-  --color-edge: #cbd5e1;
-  --color-border: #e2e8f0;
+  --color-accent: #0f9bb0;
+  --color-edge: #b9c4d6;
+  --color-border: #d9e0eb;
   --color-panel-bg: #ffffff;
-  --color-muted: #566579;
-  --color-hover: #f1f5f9;
+  --color-muted: #53617a;
+  --color-hover: #e9eef6;
+  --color-danger: #b3261e;
+  /* One line colour per kind of sequence, and where the coral drawing ends up */
+  --color-collatz: #1f4bb8;
+  --color-aliquot: #c43f26;
+  --color-coral-tip: #0f9bb0;
   /* Semantic colors */
   --color-perfect: #f59e0b;
   --color-aspiring: #fbbf24;
@@ -31,48 +36,58 @@
 
 /* Natural theme */
 :root[data-theme='natural'] {
-  --color-bg: #fafaf5;
-  --color-text: #374151;
-  --color-primary: #4d7c0f;
+  --color-bg: #f6f6ee;
+  --color-text: #2c3328;
+  --color-primary: #41680f;
   --color-on-primary: #ffffff;
-  --color-accent: #f97316;
-  --color-edge: #a8a29e;
-  --color-border: #d6d3d1;
-  --color-panel-bg: #ffffff;
-  --color-muted: #66605b;
-  --color-hover: #f5f5f0;
+  --color-accent: #dd6412;
+  --color-edge: #a9a998;
+  --color-border: #d6d6c6;
+  --color-panel-bg: #fdfdf9;
+  --color-muted: #5f6256;
+  --color-hover: #ebebdf;
+  --color-danger: #a62b17;
+  /* One line colour per kind of sequence, and where the coral drawing ends up */
+  --color-collatz: #0b6b98;
+  --color-aliquot: #c04a12;
+  --color-coral-tip: #41680f;
   /* Semantic colors */
-  --color-perfect: #eab308;
+  --color-perfect: #a87508;
   --color-aspiring: #fbbf24;
-  --color-cycle: #ea580c;
+  --color-cycle: #c026d3;
   --color-terminal: #57534e;
   --color-amicable: #db2777;
   --color-sociable: #7c3aed;
   --color-colossally-abundant: #059669;
   /* Collatz-specific */
   --color-record-holder: #dc2626;
-  --color-high-peak: #ea580c;
+  --color-high-peak: #0b6b98;
 }
 
 /* Dark theme */
 :root[data-theme='dark'] {
-  --color-bg: #0f172a;
-  --color-text: #e2e8f0;
-  --color-primary: #38bdf8;
-  --color-on-primary: #0b1220;
-  --color-accent: #f472b6;
-  --color-edge: #475569;
-  --color-border: #334155;
-  --color-panel-bg: #1e293b;
-  --color-muted: #94a3b8;
-  --color-hover: #334155;
+  --color-bg: #0b1222;
+  --color-text: #e6ecf6;
+  --color-primary: #6fa3ff;
+  --color-on-primary: #0b1222;
+  --color-accent: #4fd6c0;
+  --color-edge: #4a5b7c;
+  --color-border: #2b3956;
+  --color-panel-bg: #111b30;
+  --color-muted: #9ba9c1;
+  --color-hover: #1c2943;
+  --color-danger: #ff9a8c;
+  /* One line colour per kind of sequence, and where the coral drawing ends up */
+  --color-collatz: #4f86e8;
+  --color-aliquot: #e0674c;
+  --color-coral-tip: #4fd6c0;
   /* Semantic colors */
   --color-perfect: #fbbf24;
   --color-aspiring: #fde047;
   --color-cycle: #f472b6;
   --color-terminal: #94a3b8;
   --color-amicable: #f472b6;
-  --color-sociable: #a78bfa;
+  --color-sociable: #a855f7;
   --color-colossally-abundant: #34d399;
   /* Collatz-specific */
   --color-record-holder: #f87171;
@@ -94,9 +109,7 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-bg);
@@ -111,50 +124,4 @@ body {
 *:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-/* Dark mode shimmer effect */
-:root[data-theme='dark'] .theme-graph-bg::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(56, 189, 248, 0.1) 0%,
-    transparent 50%
-  );
-  animation: shimmer 3s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes shimmer {
-  0%, 100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

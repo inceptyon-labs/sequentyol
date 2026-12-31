@@ -2,8 +2,10 @@
  * NodeModal - Dialog with detailed information about the selected node
  */
 
-import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react';
-import { Badge, Button, ShareButton, useFocusTrap } from '@sequentyol/ui';
+import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { Badge, Button, ShareButton, useFocusTrap, useMotionReady, type BadgeVariant } from '@sequentyol/ui';
 import { getNumberProperties, primeFactorization, properDivisors } from '@sequentyol/math';
 import { useOpenClimb } from '../hooks/useOpenClimb';
 import { MAX_SEQUENCE_VALUE } from '../state/computeActions';
@@ -23,25 +25,27 @@ const CLASS_VARIANT = {
   abundant: 'abundant',
 } as const;
 
-function NumberChips({ values }: { values: readonly number[] }) {
+const FLAGS: ReadonlyArray<readonly [flag: 'aspiring' | 'amicable' | 'sociable' | 'terminal' | 'capped', label: string, variant: BadgeVariant]> = [
+  ['aspiring', 'Leads to a perfect number', 'aspiring'],
+  ['amicable', 'Amicable', 'amicable'],
+  ['sociable', 'Sociable', 'sociable'],
+  ['terminal', 'End of a sequence', 'terminal'],
+  ['capped', 'Step limit reached', 'warning'],
+];
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
-      {values.map((n, idx) => (
-        <span
-          key={`${n}-${idx}`}
-          className="px-2 py-0.5 rounded-md text-xs font-mono bg-theme-panel border border-theme-border"
-        >
-          {n.toLocaleString()}
-        </span>
-      ))}
-    </>
+    <div className="flex flex-col-reverse">
+      <dt className="text-sm theme-muted">{label}</dt>
+      <dd className="text-2xl font-semibold leading-tight tabular-nums">{children}</dd>
+    </div>
   );
 }
 
 export function NodeModal() {
   const selectedNode = useStore((s) => s.selectedNode);
   const modalOpen = useStore((s) => s.modalOpen);
-  return modalOpen && selectedNode ? <NodeDialog node={selectedNode} /> : null;
+  return <AnimatePresence>{modalOpen && selectedNode && <NodeDialog key="node" node={selectedNode} />}</AnimatePresence>;
 }
 
 function NodeDialog({ node }: { node: ANode }) {
@@ -49,6 +53,7 @@ function NodeDialog({ node }: { node: ANode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openClimb = useOpenClimb();
+  const ready = useMotionReady();
 
   const { value, s, class: classification, flags } = node;
 
@@ -66,123 +71,90 @@ function NodeDialog({ node }: { node: ANode }) {
   const divisors = useMemo(() => (value > 1 ? properDivisors(value) : []), [value]);
   const primeFactors = useMemo(() => (value > 1 ? primeFactorization(value) : []), [value]);
   const properties = useMemo(() => (value > 0 ? getNumberProperties(value) : null), [value]);
+  const inOtherLoop = flags?.inCycle && !flags.perfect && !flags.amicable && !flags.sociable;
 
   const onBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) handleClose();
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <m.div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onBackdropClick}
+      initial={ready ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
     >
-      <div
+      <m.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="node-modal-title"
-        className="theme-panel rounded-xl shadow-2xl max-w-xl w-full max-h-[85vh] overflow-y-auto theme-scrollbar"
+        className="max-h-[85vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-xl p-5 shadow-2xl theme-panel theme-scrollbar sm:p-6"
+        initial={ready ? { y: 16 } : false}
+        animate={{ y: 0 }}
+        exit={{ y: 16 }}
       >
-        <div className="sticky top-0 theme-panel border-b theme-border px-4 py-3 flex items-center justify-between">
-          <h2 id="node-modal-title" className="text-lg font-bold theme-heading">
-            Number Analysis
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="node-modal-title" className="break-all font-display text-4xl font-bold leading-none tabular-nums sm:text-5xl">
+            {value.toLocaleString()}
           </h2>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={handleClose}
-            className="p-1.5 rounded-lg hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 theme-primary"
+            className="-mr-2 -mt-1 rounded-lg px-3 py-1.5 text-sm font-medium theme-button-ghost"
             aria-label="Close dialog"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            Close
           </button>
         </div>
 
-        <div className="p-4 space-y-4">
-          <div className="text-center">
-            <div className="text-3xl font-mono font-bold theme-primary mb-1">{value.toLocaleString()}</div>
-            {s !== undefined && (
-              <div className="text-sm theme-muted">
-                s(n) = <span className="font-mono font-semibold">{s.toLocaleString()}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2 justify-center">
-            {classification && <Badge variant={CLASS_VARIANT[classification]}>{CLASS_LABELS[classification]}</Badge>}
-            {properties?.isPrime && <Badge variant="primary">Prime</Badge>}
-            {properties?.isColossallyAbundant && <Badge variant="colossally-abundant">Colossally Abundant</Badge>}
-          </div>
-
-          {value > 0 && (
-            <div className="flex flex-wrap gap-2 justify-center">
-              <Button size="sm" variant="secondary" onClick={() => openClimb(value)}>
-                Climb from here
-              </Button>
-              {value <= MAX_SEQUENCE_VALUE && <ShareButton url={graphLink(value)} />}
-            </div>
-          )}
-
-          {properties && (
-            <section>
-              <h3 className="text-sm font-bold theme-heading mb-2">Abundance Metrics</h3>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="px-3 py-2 rounded-lg theme-chip">
-                  <div className="text-xs theme-muted mb-0.5">Abundance</div>
-                  <div className="text-base font-mono font-semibold">
-                    {properties.abundance > 0 ? '+' : ''}
-                    {properties.abundance.toLocaleString()}
-                  </div>
-                </div>
-                <div className="px-3 py-2 rounded-lg theme-chip">
-                  <div className="text-xs theme-muted mb-0.5">Abundancy Index</div>
-                  <div className="text-base font-mono font-semibold">{properties.abundancyIndex.toFixed(4)}</div>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {flags && Object.keys(flags).length > 0 && (
-            <section>
-              <h3 className="text-sm font-bold theme-heading mb-2">Sequence Properties</h3>
-              <div className="flex flex-wrap gap-2">
-                {flags.perfect && <Badge variant="perfect">✨ Perfect Number</Badge>}
-                {flags.aspiring && <Badge variant="aspiring">⭐ Aspiring Number</Badge>}
-                {flags.amicable && <Badge variant="amicable">💕 Amicable Number</Badge>}
-                {flags.sociable && <Badge variant="sociable">🔗 Sociable Number</Badge>}
-                {flags.inCycle && !flags.perfect && !flags.amicable && !flags.sociable && (
-                  <Badge variant="cycle">In Cycle</Badge>
-                )}
-                {flags.terminal && <Badge variant="terminal">Terminal</Badge>}
-                {flags.capped && <Badge variant="warning">Step limit reached</Badge>}
-              </div>
-            </section>
-          )}
-
-          {primeFactors.length > 0 && (
-            <section>
-              <h3 className="text-sm font-bold theme-heading mb-2">Prime Factors</h3>
-              <div className="flex flex-wrap gap-1.5 p-2 rounded-lg theme-chip">
-                <NumberChips values={primeFactors} />
-              </div>
-            </section>
-          )}
-
-          {divisors.length > 0 && (
-            <section>
-              <h3 className="text-sm font-bold theme-heading mb-2">Proper Divisors ({divisors.length})</h3>
-              <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto theme-scrollbar p-2 rounded-lg theme-chip">
-                <NumberChips values={divisors} />
-              </div>
-              <div className="text-xs theme-muted mt-1.5 text-center">
-                Sum of divisors: {divisors.reduce((a, b) => a + b, 0).toLocaleString()}
-              </div>
-            </section>
-          )}
+        <div className="flex flex-wrap gap-2">
+          {classification && <Badge variant={CLASS_VARIANT[classification]}>{CLASS_LABELS[classification]}</Badge>}
+          {properties?.isPrime && <Badge>Prime</Badge>}
+          {properties?.isColossallyAbundant && <Badge variant="colossally-abundant">Colossally abundant</Badge>}
+          {FLAGS.map(([flag, label, variant]) => flags?.[flag] && <Badge key={flag} variant={variant}>{label}</Badge>)}
+          {inOtherLoop && <Badge variant="cycle">In a loop</Badge>}
         </div>
-      </div>
-    </div>
+
+        {properties && (
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            {s !== undefined && <Fact label="next number">{s.toLocaleString()}</Fact>}
+            <Fact label="abundance">
+              {properties.abundance > 0 ? '+' : ''}
+              {properties.abundance.toLocaleString()}
+            </Fact>
+            <Fact label="abundancy index">{properties.abundancyIndex.toFixed(4)}</Fact>
+          </dl>
+        )}
+
+        {divisors.length > 0 && (
+          <section>
+            <h3 className="text-sm theme-muted">Add up its {divisors.length === 1 ? 'one divisor' : `${divisors.length.toLocaleString()} divisors`}</h3>
+            <p className="mt-1 max-h-32 overflow-y-auto leading-relaxed tabular-nums theme-scrollbar">
+              {divisors.map((n) => n.toLocaleString()).join(' + ')}{' '}
+              <strong className="whitespace-nowrap">= {divisors.reduce((a, b) => a + b, 0).toLocaleString()}</strong>
+            </p>
+          </section>
+        )}
+
+        {primeFactors.length > 0 && (
+          <section>
+            <h3 className="text-sm theme-muted">Prime factors</h3>
+            <p className="mt-1 tabular-nums">{primeFactors.map((n) => n.toLocaleString()).join(' × ')}</p>
+          </section>
+        )}
+
+        {value > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => openClimb(value)}>
+              Climb from here
+            </Button>
+            {value <= MAX_SEQUENCE_VALUE && <ShareButton url={graphLink(value)} />}
+          </div>
+        )}
+      </m.div>
+    </m.div>
   );
 }

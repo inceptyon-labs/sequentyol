@@ -12,13 +12,13 @@ export function Rules({ n }: { n: number }) {
 
 export function StepExample() {
   return (
-    <div className="theme-notice rounded-lg p-3 text-sm">
+    <div className="text-sm theme-muted">
       <p>
-        <strong>What is a step?</strong> If the number is even, halve it. If it is odd, multiply it by 3 and add 1. Each
+        <strong className="theme-heading">What is a step?</strong> If the number is even, halve it. If it is odd, multiply it by 3 and add 1. Each
         time you do this is one step.
       </p>
       <p className="mt-2">
-        Example: 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1. That is 8 arrows, so 6 takes <strong>8 steps</strong>.
+        Example: 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1. That is 8 arrows, so 6 takes <strong className="theme-heading">8 steps</strong>.
       </p>
     </div>
   );

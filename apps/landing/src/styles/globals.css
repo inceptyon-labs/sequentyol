@@ -7,26 +7,93 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Landing page specific styles */
-.hero-gradient {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-[84rem] px-4 sm:px-8;
+  }
+
+  .title-1 {
+    @apply font-semibold tracking-tight text-theme-text;
+    font-size: clamp(1.625rem, 3.1vw, 2.875rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .title-2 {
+    @apply font-semibold tracking-tight text-theme-text;
+    font-size: clamp(1.625rem, 3.1vw, 2.75rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .lead {
+    @apply max-w-[38rem] text-base text-theme-muted sm:text-lg;
+    text-wrap: pretty;
+  }
+}
+
+/* The number is the headline, so it takes all the width it can get. A digit is about 0.84em wide. */
+.hero-number {
+  width: calc(var(--digits) * 0.86em + 0.1em);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 0 0.06em;
+  border: 0;
+  border-bottom: 3px solid var(--color-edge);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, calc((100vw - 9.5rem) / (var(--digits) * 0.86)), 5.5rem);
+  line-height: 1.05;
+  text-indent: -0.05em;
+}
+
+@media (min-width: 1024px) {
+  .hero-number {
+    font-size: clamp(1.75rem, calc(min(100vw - 48rem, 36rem) / (var(--digits) * 0.86)), 9rem);
+  }
+}
+
+.hero-number:hover {
+  border-color: var(--color-muted);
+}
+
+.hero-number:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* The digits set the size, so ten of them still fit on a phone. */
+.page-number {
+  color: var(--color-text);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.25rem, calc((100vw - 2.5rem) / (var(--digits) * 0.84)), 6rem);
+  line-height: 1;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .page-number {
+    font-size: clamp(1.75rem, calc((min(100vw, 84rem) - 30rem) / (var(--digits) * 0.84)), 9rem);
+  }
 }
 
 /* Line colour of each sequence */
 .series-collatz {
-  --series: var(--color-primary);
+  --series: var(--color-collatz);
 }
 
-/* The accent alone is below 3:1 contrast on a white panel. */
 .series-aliquot {
-  --series: color-mix(in srgb, var(--color-accent) 75%, var(--color-text));
+  --series: var(--color-aliquot);
 }
 
-.project-card-hover {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.project-card-hover:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+/* The drawing is a brightness mask, so it takes its colours from the theme. */
+.coral {
+  aspect-ratio: 1280 / 903;
+  background: linear-gradient(100deg, var(--color-collatz) 15%, var(--color-coral-tip) 70%);
+  mask-size: 100% 100%;
+  mask-mode: luminance;
 }

@@ -146,35 +146,3 @@ export function mergeSequence(
 
   return target;
 }
-
-export interface GraphStats {
-  nodeCount: number;
-  edgeCount: number;
-  perfectCount: number;
-  cycleCount: number;
-  deficientCount: number;
-  abundantCount: number;
-  colossallyAbundantCount: number;
-}
-
-export function getGraphStats(graph: AliquotGraph): GraphStats {
-  const stats: GraphStats = {
-    nodeCount: graph.nodes.size,
-    edgeCount: graph.edges.length,
-    perfectCount: 0,
-    cycleCount: 0,
-    deficientCount: 0,
-    abundantCount: 0,
-    colossallyAbundantCount: 0,
-  };
-
-  graph.nodes.forEach((node) => {
-    if (node.flags?.perfect) stats.perfectCount++;
-    if (node.flags?.inCycle) stats.cycleCount++;
-    if (node.flags?.colossallyAbundant) stats.colossallyAbundantCount++;
-    if (node.class === 'deficient') stats.deficientCount++;
-    if (node.class === 'abundant') stats.abundantCount++;
-  });
-
-  return stats;
-}

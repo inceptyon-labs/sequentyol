@@ -3,7 +3,7 @@
  */
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { Button, Input } from '@sequentyol/ui';
+import { Button, Input, SegmentedControl } from '@sequentyol/ui';
 import { useStore } from '../state/store';
 import { MAX_RANGE_SIZE } from '../state/computeActions';
 import { parseSafeInteger } from '../utils/parseInteger';
@@ -15,8 +15,8 @@ const LARGE_RANGE_WARNING = 5000;
 
 type InputMode = 'single' | 'range';
 const MODES: ReadonlyArray<{ value: InputMode; label: string }> = [
-  { value: 'single', label: 'Single Number' },
-  { value: 'range', label: 'Range' },
+  { value: 'single', label: 'One number' },
+  { value: 'range', label: 'A range' },
 ];
 
 export function InputBar() {
@@ -36,7 +36,7 @@ export function InputBar() {
   const start = useMemo(() => parseSafeInteger(rangeStart, 'Range start', { min: 1, max: MAX_INPUT_VALUE }), [rangeStart]);
   const end = useMemo(() => parseSafeInteger(rangeEnd, 'Range end', { min: 1, max: MAX_INPUT_VALUE }), [rangeEnd]);
   const magic = useMemo(
-    () => parseSafeInteger(magicNumber, 'Reachability filter', { min: 2, max: MAX_INPUT_VALUE }),
+    () => parseSafeInteger(magicNumber, 'This number', { min: 2, max: MAX_INPUT_VALUE }),
     [magicNumber]
   );
 
@@ -44,10 +44,10 @@ export function InputBar() {
   const rangeError =
     rangeSize > MAX_RANGE_SIZE ? `Range too large (max ${MAX_RANGE_SIZE.toLocaleString()} values).` : null;
 
-  const singleHint = single.value !== null && single.value >= LARGE_VALUE_WARNING ? 'Large number – computation may take a moment.' : undefined;
+  const singleHint = single.value !== null && single.value >= LARGE_VALUE_WARNING ? 'A large number may take a moment.' : undefined;
   const rangeHint =
     rangeSize >= LARGE_RANGE_WARNING && !rangeError
-      ? `Large range (${rangeSize.toLocaleString()} values) – computation may take a while.`
+      ? `${rangeSize.toLocaleString()} numbers may take a while.`
       : undefined;
 
   const canSubmit =
@@ -66,39 +66,31 @@ export function InputBar() {
     }
   };
 
+  const submit = (
+    <Button type="submit" disabled={!canSubmit} className="w-full border" aria-label="Compute aliquot sequence">
+      Compute
+    </Button>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Input mode" className="flex rounded-lg p-0.5 theme-segmented">
-        {MODES.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={mode === option.value}
-            className={`flex-1 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
-              mode === option.value ? 'theme-segmented-selected' : 'theme-segmented-option'
-            }`}
-            onClick={() => setMode(option.value)}
-            disabled={isComputing}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="Input mode" options={MODES} value={mode} onChange={setMode} disabled={isComputing} />
 
       {mode === 'single' ? (
-        <Input
-          label="Number"
-          inputMode="numeric"
-          autoComplete="off"
-          value={singleValue}
-          onChange={(e) => setSingleValue(e.target.value)}
-          placeholder="e.g., 12, 220, 6"
-          disabled={isComputing}
-          error={single.error ?? undefined}
-          hint={singleHint}
-          className="font-mono"
-        />
+        <div className="flex items-start gap-2">
+          <Input
+            label="Number"
+            inputMode="numeric"
+            autoComplete="off"
+            value={singleValue}
+            onChange={(e) => setSingleValue(e.target.value)}
+            placeholder="e.g. 220"
+            disabled={isComputing}
+            error={single.error ?? undefined}
+            hint={singleHint}
+          />
+          <div className="mt-6">{submit}</div>
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2">
@@ -111,7 +103,7 @@ export function InputBar() {
               placeholder="1"
               disabled={isComputing}
               error={start.error ?? undefined}
-              className="font-mono text-sm"
+              className="text-sm"
             />
             <Input
               label="Range end"
@@ -123,34 +115,29 @@ export function InputBar() {
               disabled={isComputing}
               error={end.error ?? rangeError ?? undefined}
               hint={rangeHint}
-              className="font-mono text-sm"
+              className="text-sm"
             />
           </div>
           <Input
-            label="Reachability filter (optional)"
+            label="Only sequences that reach (optional)"
             inputMode="numeric"
             autoComplete="off"
             value={magicNumber}
             onChange={(e) => setMagicNumber(e.target.value)}
-            placeholder="Only keep sequences that reach this value"
+            placeholder="Any number from 2"
             disabled={isComputing}
             error={magic.error ?? undefined}
-            hint="Use a value of 2 or more to ignore the default 1 → 0 termination."
-            className="font-mono text-sm"
+            className="text-sm"
           />
         </>
       )}
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={!canSubmit} className="flex-1" aria-label="Compute aliquot sequence">
-          {isComputing ? 'Computing…' : 'Compute'}
+      {mode === 'range' && submit}
+      {isComputing && (
+        <Button variant="secondary" onClick={cancelCompute}>
+          Cancel
         </Button>
-        {isComputing && (
-          <Button type="button" variant="secondary" onClick={cancelCompute}>
-            Cancel
-          </Button>
-        )}
-      </div>
+      )}
 
       {rangeProgress && <RangeProgressBar progress={rangeProgress} />}
     </form>

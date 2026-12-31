@@ -1,3 +1,4 @@
+@import '@sequentyol/ui/styles/fonts.css';
 @import '@sequentyol/ui/styles/base.css';
 @import '@sequentyol/ui/styles/components.css';
 @tailwind base;
@@ -44,7 +45,7 @@ input[type='range']::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--primary);
   cursor: pointer;
   margin-top: -5px;
 }
@@ -59,7 +60,7 @@ input[type='range']::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--primary);
   cursor: pointer;
   border: none;
 }

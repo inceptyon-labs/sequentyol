@@ -31,18 +31,18 @@ export const TermRows = memo(
               onClick={() => onSelect(step)}
               className={`cursor-pointer border-t theme-border align-top hover:bg-theme-hover ${step === selected ? 'bg-theme-hover' : ''}`}
             >
-              <td className="py-1.5 pl-3">
+              <td className="py-1.5 pl-4">
                 <button
                   type="button"
                   tabIndex={step === tabStop ? 0 : -1}
                   aria-label={`Show step ${step}`}
                   aria-current={step === selected ? 'step' : undefined}
-                  className="font-mono theme-primary underline-offset-2 hover:underline"
+                  className="tabular-nums theme-primary underline-offset-2 hover:underline"
                 >
                   {step}
                 </button>
               </td>
-              <td className="py-1.5 px-2 font-mono">
+              <td className="py-1.5 px-2 tabular-nums">
                 <div className="truncate">{term.value.toLocaleString()}</div>
                 <div className="truncate theme-muted">{formatFactors(term.factors) || '1'}</div>
               </td>

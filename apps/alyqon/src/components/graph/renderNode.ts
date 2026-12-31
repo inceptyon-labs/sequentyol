@@ -2,22 +2,21 @@
  * Canvas rendering for nodes and their labels.
  */
 
-import { hexToRgb, labelColorFor, rgba } from './colors';
+import { labelColorFor, rgba } from './colors';
 import type { GraphNode, RenderContext } from './types';
 import { getNodeRadius, isInView, visibilityFor } from './types';
 
 const LABEL_MIN_SCREEN_PX = 9;
 const LABEL_HIDE_BELOW_SCALE = 0.55;
-const LABEL_FONT = 'monospace';
-const SHADOW_NODE_LIMIT = 500;
-/** Below this on-screen radius shading is invisible, so nodes are plain discs */
+const LABEL_FONT = '"Instrument Sans", sans-serif';
+/** Below this on-screen radius a node is a plain disc, without rings or a label */
 const FLAT_BELOW_PX = 5;
 /** Label box plus padding, in screen pixels */
 const LABEL_MARGIN_PX = 120;
 
 let glyphWidth = 0;
 
-/** Width of a monospace label at 1px, so frames do not call measureText per node. */
+/** Width of a label at 1px as if every character were a zero, so frames do not call measureText per node. */
 function labelWidth(ctx: CanvasRenderingContext2D, label: string): number {
   if (glyphWidth === 0) {
     ctx.font = `100px ${LABEL_FONT}`;
@@ -86,29 +85,12 @@ export function drawNode(node: GraphNode, ctx: CanvasRenderingContext2D, globalS
     return;
   }
 
-  const useShadows = rc.nodeCount <= SHADOW_NODE_LIMIT;
-  const rgb = hexToRgb(node.color) ?? { r: 128, g: 128, b: 128 };
-
   ctx.save();
   ctx.globalAlpha = visibility;
-
-  if (useShadows) {
-    ctx.shadowColor = node.color;
-    ctx.shadowBlur = isSelected || inBranch ? 25 : 12;
-  }
-
-  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  gradient.addColorStop(0, `rgb(${Math.min(255, rgb.r + 40)}, ${Math.min(255, rgb.g + 40)}, ${Math.min(255, rgb.b + 40)})`);
-  gradient.addColorStop(0.7, node.color);
-  gradient.addColorStop(1, `rgb(${Math.max(0, rgb.r - 20)}, ${Math.max(0, rgb.g - 20)}, ${Math.max(0, rgb.b - 20)})`);
-
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
-  ctx.fillStyle = gradient;
+  ctx.fillStyle = node.color;
   ctx.fill();
-
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur = 0;
 
   if (isSelected) {
     ctx.strokeStyle = rc.colors.text;
@@ -118,23 +100,14 @@ export function drawNode(node: GraphNode, ctx: CanvasRenderingContext2D, globalS
     ctx.strokeStyle = node.color;
     ctx.lineWidth = 3;
     ctx.stroke();
-  } else if (rc.selectedId === null) {
-    ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
   }
 
   if (inBranch) {
-    if (useShadows) {
-      ctx.shadowColor = rc.colors.accent;
-      ctx.shadowBlur = 28;
-    }
     ctx.beginPath();
     ctx.arc(x, y, radius + 5, 0, 2 * Math.PI);
-    ctx.strokeStyle = rc.colors.accent;
+    ctx.strokeStyle = rc.colors.text;
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 
   if (node.data.flags?.capped) {

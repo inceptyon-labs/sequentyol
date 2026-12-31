@@ -16,6 +16,10 @@ module.exports = {
           panel: 'var(--color-panel-bg)',
           muted: 'var(--color-muted)',
           hover: 'var(--color-hover)',
+          danger: 'var(--color-danger)',
+          collatz: 'var(--color-collatz)',
+          aliquot: 'var(--color-aliquot)',
+          'aliquot-tint': 'color-mix(in srgb, var(--color-aliquot) 15%, var(--color-bg))',
           perfect: 'var(--color-perfect)',
           aspiring: 'var(--color-aspiring)',
           cycle: 'var(--color-cycle)',
@@ -27,24 +31,9 @@ module.exports = {
           'high-peak': 'var(--color-high-peak)',
         },
       },
-      animation: {
-        shimmer: 'shimmer 3s ease-in-out infinite',
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'slide-up': 'slideUp 0.3s ease-out',
-      },
-      keyframes: {
-        shimmer: {
-          '0%, 100%': { opacity: '0.3' },
-          '50%': { opacity: '0.6' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
+      fontFamily: {
+        sans: ['"Instrument Sans"', '"Instrument Sans Fallback"', 'system-ui', 'sans-serif'],
+        display: ['Orbitron', 'sans-serif'],
       },
     },
   },

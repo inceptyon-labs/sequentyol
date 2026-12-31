@@ -6,6 +6,7 @@ import { useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 
 import { useContainerSize } from '@sequentyol/ui';
 import { formatNumber } from '../../lib/format';
 import type { SequenceView } from '../../lib/sequences';
+import { KEY_MOVES } from './keys';
 import { layoutChart, type ChartLayout } from './scale';
 
 interface SequenceChartProps {
@@ -21,17 +22,6 @@ const LABEL_EDGE = 60;
 const START_LABEL_WIDTH = 80;
 
 const END_LABELS = { loop: 'repeats forever', cut: 'keeps going' } as const;
-
-const KEY_MOVES: Readonly<Record<string, number>> = {
-  ArrowLeft: -1,
-  ArrowDown: -1,
-  ArrowRight: 1,
-  ArrowUp: 1,
-  PageDown: -10,
-  PageUp: 10,
-  Home: -Infinity,
-  End: Infinity,
-};
 
 export function SequenceChart({ view, label, progress, className }: SequenceChartProps) {
   const { values, peakIndex, ending } = view;

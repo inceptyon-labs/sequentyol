@@ -10,7 +10,7 @@ import { coralBounds, type Box, type CoralLayout } from './coralLayout';
 export interface CoralColors {
   readonly background: string;
   /** From the trunk out to the tips */
-  readonly stops: readonly [string, string, string];
+  readonly stops: readonly [trunk: string, tips: string];
 }
 
 type Context = OffscreenCanvasRenderingContext2D;
@@ -34,9 +34,7 @@ const JOIN_STEPS = 2;
 
 /** `t` runs from 0 at the trunk to 1 at the tips. */
 function colorAt(t: number, stops: CoralColors['stops']): string {
-  const [from, to] = t < 0.5 ? [stops[0], stops[1]] : [stops[1], stops[2]];
-  const share = Math.round((t < 0.5 ? t : t - 0.5) * 2000) / 10;
-  return `color-mix(in oklab, ${to} ${share}%, ${from})`;
+  return `color-mix(in oklab, ${stops[1]} ${Math.round(t * 1000) / 10}%, ${stops[0]})`;
 }
 
 function segmentWidths(tree: CoralTree): Float32Array {

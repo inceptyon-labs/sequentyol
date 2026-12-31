@@ -27,7 +27,7 @@ export function Switch({ label, checked, onChange }: SwitchProps) {
       >
         <span
           aria-hidden="true"
-          className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
+          className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-theme-panel transition-transform ${
             checked ? 'translate-x-5' : ''
           }`}
         />

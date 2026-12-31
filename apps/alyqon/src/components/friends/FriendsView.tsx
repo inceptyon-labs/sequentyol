@@ -8,6 +8,7 @@ import { useFriendsStore } from '../../state/friendsStore';
 import { kindOf, SCAN_LIMITS, type TrophyKind } from '../../state/trophies';
 import { limitLabel, ScanSteps } from './ScanSteps';
 import { TrophyGroup } from './TrophyGroup';
+import { WorkedPair } from './WorkedPair';
 
 const KIND_ORDER: readonly TrophyKind[] = ['perfect', 'amicable', 'sociable'];
 const LAST_LIMIT = SCAN_LIMITS[SCAN_LIMITS.length - 1] ?? 0;
@@ -38,50 +39,53 @@ export function FriendsView() {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto theme-scrollbar">
-      <div className="max-w-5xl mx-auto space-y-5 p-1 lg:p-4">
-        <header>
-          <h2 className="text-xl font-semibold theme-heading">Friends</h2>
-          <p className="theme-muted mt-1">
-            Add up the proper divisors of a number (all its divisors except itself) to get the next number. For a few numbers, this leads
-            back to the start. Scan to find them.
-          </p>
-        </header>
-
-        <div className="space-y-3">
-          <ScanSteps />
-          <div className="flex items-center gap-3 min-h-8 text-sm">
-            <p role="status" className="font-semibold">
-              {message()}
+      <div className="mx-auto max-w-6xl space-y-10 p-4 lg:p-8">
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+          <div className="space-y-4">
+            <header>
+              <h2 className="text-2xl font-semibold tracking-tight theme-heading sm:text-3xl">Numbers that lead back to themselves</h2>
+              <p className="mt-2 max-w-xl theme-muted">
+                Add up everything that divides a number, except itself, to get the next number. A few numbers bring you back to the start.
+                Scan to find them.
+              </p>
+            </header>
+            <ScanSteps />
+            <div className="flex items-center gap-3 min-h-8 text-sm">
+              <p role="status" className="font-semibold">
+                {message()}
+              </p>
+              {scan && (
+                <>
+                  <div
+                    role="progressbar"
+                    aria-label="Scan progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.floor(scan.fraction * 100)}
+                    className="flex-1 h-2 rounded-full bg-theme-border overflow-hidden"
+                  >
+                    <div className="h-full bg-theme-primary" style={{ width: `${scan.fraction * 100}%` }} />
+                  </div>
+                  <Button size="sm" variant="secondary" onClick={cancelScan}>
+                    Stop
+                  </Button>
+                </>
+              )}
+            </div>
+            <p className="text-sm theme-muted">
+              {book.scannedLimit > 0 && `You have every loop whose numbers are all ${book.scannedLimit.toLocaleString()} or less. `}
+              A loop with a number above the limit needs a higher limit.
+              {book.scannedLimit === LAST_LIMIT && ' This is the highest limit here. More loops exist above it.'}
             </p>
-            {scan && (
-              <>
-                <div
-                  role="progressbar"
-                  aria-label="Scan progress"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.floor(scan.fraction * 100)}
-                  className="flex-1 h-2 rounded-full bg-theme-border overflow-hidden"
-                >
-                  <div className="h-full bg-theme-primary" style={{ width: `${scan.fraction * 100}%` }} />
-                </div>
-                <Button size="sm" variant="secondary" onClick={cancelScan}>
-                  Stop
-                </Button>
-              </>
-            )}
           </div>
-          <p className="text-sm theme-muted">
-            {book.scannedLimit > 0 && `You have every loop whose numbers are all ${book.scannedLimit.toLocaleString()} or less. `}
-            A scan finds every loop whose numbers are all at or below its limit. If a loop has a number above the limit, it takes a higher
-            limit to find it.
-            {book.scannedLimit === LAST_LIMIT && ' This is the highest limit here. More loops exist above it.'}
-          </p>
+          <WorkedPair />
         </div>
 
-        {KIND_ORDER.map((kind) => (
-          <TrophyGroup key={kind} kind={kind} loops={book.loops.filter((loop) => kindOf(loop) === kind)} added={addedSet} />
-        ))}
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-3">
+          {KIND_ORDER.map((kind) => (
+            <TrophyGroup key={kind} kind={kind} loops={book.loops.filter((loop) => kindOf(loop) === kind)} added={addedSet} />
+          ))}
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t theme-border pt-4 text-sm theme-muted">
           <p>The book is saved in this browser. Pick a find to see it in the graph.</p>

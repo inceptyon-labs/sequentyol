@@ -21,7 +21,7 @@ export function JumpToNumber() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex items-end gap-2" aria-label="Jump to a number in the graph">
+    <form onSubmit={onSubmit} className="flex items-start gap-2" aria-label="Jump to a number in the graph">
       <div className="flex-1 min-w-0">
         <Input
           label="Jump to number"
@@ -29,13 +29,13 @@ export function JumpToNumber() {
           autoComplete="off"
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
-          placeholder="Select and center a node"
+          placeholder="Find it in the graph"
           error={parsed.error ?? undefined}
           disabled={nodeCount === 0}
-          className="font-mono text-sm"
+          className="text-sm"
         />
       </div>
-      <Button type="submit" variant="secondary" disabled={parsed.value === null || nodeCount === 0}>
+      <Button type="submit" variant="secondary" className="mt-6 text-sm" disabled={parsed.value === null || nodeCount === 0}>
         Go
       </Button>
     </form>

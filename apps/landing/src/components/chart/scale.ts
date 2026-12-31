@@ -10,13 +10,16 @@ export interface Tick {
   readonly label: string;
 }
 
-export interface ChartLayout {
+export interface Axes {
   readonly left: number;
   readonly right: number;
   readonly bottom: number;
   readonly x: (index: number) => number;
   readonly y: (value: number) => number;
   readonly ticks: readonly Tick[];
+}
+
+export interface ChartLayout extends Axes {
   readonly line: string;
 }
 
@@ -38,9 +41,16 @@ function tickValues(low: number, high: number): number[] {
   return powers.filter((_, i) => i % every === 0);
 }
 
-export function layoutChart(values: readonly number[], width: number, height: number): ChartLayout {
-  const low = Math.min(...values);
-  const high = Math.max(...values);
+interface AxesOptions {
+  readonly low: number;
+  readonly high: number;
+  /** Index of the last value */
+  readonly last: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export function makeAxes({ low, high, last, width, height }: AxesOptions): Axes {
   const ticks = tickValues(low, high);
   const compact = high >= 10_000;
   const labels = ticks.map((value) => (compact ? formatCompact(value) : formatNumber(value)));
@@ -50,19 +60,19 @@ export function layoutChart(values: readonly number[], width: number, height: nu
   const bottom = height - BOTTOM;
   const from = logPosition(low);
   const span = logPosition(high) - from;
-  const last = Math.max(values.length - 1, 1);
 
-  const x = (index: number) => left + (index / last) * (right - left);
+  const x = (index: number) => left + (index / Math.max(last, 1)) * (right - left);
   const y = (value: number) =>
     span === 0 ? (TOP + bottom) / 2 : bottom - ((logPosition(value) - from) / span) * (bottom - TOP);
 
-  return {
-    left,
-    right,
-    bottom,
-    x,
-    y,
-    ticks: ticks.map((value, i) => ({ y: y(value), label: labels[i] ?? '' })),
-    line: values.map((value, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join(''),
-  };
+  return { left, right, bottom, x, y, ticks: ticks.map((value, i) => ({ y: y(value), label: labels[i] ?? '' })) };
+}
+
+export function linePath(values: readonly number[], { x, y }: Pick<Axes, 'x' | 'y'>): string {
+  return values.map((value, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join('');
+}
+
+export function layoutChart(values: readonly number[], width: number, height: number): ChartLayout {
+  const axes = makeAxes({ low: Math.min(...values), high: Math.max(...values), last: values.length - 1, width, height });
+  return { ...axes, line: linePath(values, axes) };
 }

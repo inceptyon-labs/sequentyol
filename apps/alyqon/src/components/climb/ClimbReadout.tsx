@@ -2,7 +2,7 @@
  * Everything about one step: full value, factors and driver.
  */
 
-import { Button } from '@sequentyol/ui';
+import { Button, LongNumber } from '@sequentyol/ui';
 import { digitCount, type ClimbTerm } from '../../core/climbMath';
 import { useActiveStep, useClimbStore } from '../../state/climbStore';
 import { formatFactors } from '../../utils/bigFormat';
@@ -24,7 +24,7 @@ export function ClimbReadout() {
     // The height is fixed so the chart above does not move as numbers grow.
     <section
       aria-label="Selected step"
-      className="theme-panel rounded-lg h-52 sm:h-36 flex-shrink-0 overflow-y-auto theme-scrollbar px-3 py-2 text-sm"
+      className="h-52 flex-shrink-0 overflow-y-auto border-t border-theme-border pt-3 text-sm theme-scrollbar sm:h-36"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="font-semibold">Step {step.toLocaleString()}</span>
@@ -41,8 +41,8 @@ export function ClimbReadout() {
           <CopyButton text={value.toString()} label="Copy number" />
         </span>
       </div>
-      <p className="font-mono font-semibold text-base break-words [overflow-wrap:anywhere] mt-1">{value.toLocaleString()}</p>
-      <p className="font-mono theme-muted [overflow-wrap:anywhere] mt-1">{factorText(term, value)}</p>
+      <p className="tabular-nums font-semibold text-lg leading-snug mt-1"><LongNumber value={value} /></p>
+      <p className="tabular-nums theme-muted [overflow-wrap:anywhere] mt-1">{factorText(term, value)}</p>
       {term?.probable && <p className="text-xs theme-muted mt-1">Factors above 3.3 × 10²⁴ are probable primes: tested, but not proven.</p>}
     </section>
   );

@@ -11,33 +11,23 @@ export function RangeProgressBar({ progress }: { progress: RangeProgress }) {
 
   return (
     <div
-      className="space-y-1 rounded-lg border theme-border p-3 bg-theme-hover"
+      className="space-y-1.5 text-sm"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={progress.total}
       aria-valuenow={progress.processed}
       aria-label={title}
     >
-      <div className="flex items-center justify-between text-xs font-semibold theme-muted uppercase tracking-wide">
+      <div className="flex items-center justify-between font-medium tabular-nums">
         <span>{title}</span>
         <span>{percent}%</span>
       </div>
-      <div className="h-2 w-full rounded-full bg-theme-border overflow-hidden">
-        <div
-          className="h-full transition-all duration-200"
-          style={{
-            width: `${ratio * 100}%`,
-            background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))',
-          }}
-        />
+      <div className="h-2 w-full overflow-hidden rounded-full bg-theme-hover">
+        <div className="h-full bg-theme-primary" style={{ width: `${ratio * 100}%` }} />
       </div>
-      <div className="text-xs theme-muted">
-        Processed{' '}
-        <span className="font-semibold">
-          {progress.processed.toLocaleString()} / {progress.total.toLocaleString()}
-        </span>{' '}
-        numbers • Matches: <span className="font-semibold">{progress.included.toLocaleString()}</span>
-      </div>
+      <p className="tabular-nums theme-muted">
+        {progress.processed.toLocaleString()} of {progress.total.toLocaleString()} done, {progress.included.toLocaleString()} kept
+      </p>
     </div>
   );
 }

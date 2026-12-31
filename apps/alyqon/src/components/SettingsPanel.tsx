@@ -1,29 +1,14 @@
 /**
- * SettingsPanel - Graph stats and management (export, import, clear)
+ * SettingsPanel - What is in the graph, and what can be done with all of it
  */
 
-import { useMemo, useRef, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
 import { Button, Panel } from '@sequentyol/ui';
 import { useStore } from '../state/store';
-import { getGraphStats } from '../core/graph';
-
-interface StatProps {
-  label: string;
-  value: number;
-  className?: string;
-}
-
-function Stat({ label, value, className = '' }: StatProps) {
-  return (
-    <div>
-      <div className="text-sm font-medium theme-muted mb-1">{label}</div>
-      <div className={`text-2xl font-mono font-semibold ${className}`}>{value.toLocaleString()}</div>
-    </div>
-  );
-}
+import { GraphLegend } from './GraphLegend';
+import { JumpToNumber } from './JumpToNumber';
 
 export function SettingsPanel() {
-  const graph = useStore((s) => s.graph);
   const isComputing = useStore((s) => s.isComputing);
   const exportGraphData = useStore((s) => s.exportGraphData);
   const importGraphData = useStore((s) => s.importGraphData);
@@ -31,8 +16,9 @@ export function SettingsPanel() {
   const setNotice = useStore((s) => s.setNotice);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const stats = useMemo(() => getGraphStats(graph), [graph]);
-  const isEmpty = stats.nodeCount === 0;
+  const nodeCount = useStore((s) => s.graph.nodes.size);
+  const longest = useStore((s) => s.longestSequence);
+  const isEmpty = nodeCount === 0;
 
   const handleExport = () => {
     try {
@@ -68,36 +54,36 @@ export function SettingsPanel() {
 
   const handleClear = () => {
     if (isEmpty) return;
-    if (window.confirm(`Clear graph with ${stats.nodeCount.toLocaleString()} nodes? This cannot be undone.`)) {
+    if (window.confirm(`Clear graph with ${nodeCount.toLocaleString()} numbers? This cannot be undone.`)) {
       clearGraph();
       setNotice({ kind: 'info', text: 'Graph cleared.' });
     }
   };
 
   return (
-    <Panel title="Graph Management" storageKey="alyqon:settingsPanelOpen" contentClassName="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
-        <Stat label="Nodes" value={stats.nodeCount} />
-        {stats.deficientCount > 0 && <Stat label="Deficient" value={stats.deficientCount} />}
-        {stats.abundantCount > 0 && <Stat label="Abundant" value={stats.abundantCount} />}
-        {stats.colossallyAbundantCount > 0 && (
-          <Stat label="Colossally Abundant" value={stats.colossallyAbundantCount} className="text-theme-colossally-abundant" />
-        )}
-        {stats.perfectCount > 0 && <Stat label="Perfect" value={stats.perfectCount} className="theme-perfect" />}
-        {stats.cycleCount > 0 && <Stat label="In Cycles" value={stats.cycleCount} className="theme-cycle" />}
-      </div>
+    <Panel title="Graph" storageKey="alyqon:settingsPanelOpen" contentClassName="space-y-4">
+      {isEmpty ? <p className="text-sm theme-muted">Nothing here yet.</p> : <GraphLegend />}
+      {longest && (
+        <p className="text-sm theme-muted">
+          The longest sequence starts at{' '}
+          <strong className="tabular-nums text-theme-text">{longest.startValue.toLocaleString()}</strong> and has{' '}
+          {longest.length.toLocaleString()} numbers.
+        </p>
+      )}
+      <JumpToNumber />
 
-      <div className="flex flex-col gap-2">
-        <Button variant="secondary" onClick={handleExport} disabled={isEmpty} aria-label="Export graph to JSON file">
-          📥 Export Graph
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={handleExport} disabled={isEmpty} aria-label="Export graph to JSON file">
+          Export
         </Button>
         <Button
+          size="sm"
           variant="secondary"
           onClick={() => fileInputRef.current?.click()}
           disabled={isComputing}
           aria-label="Import graph from JSON file"
         >
-          📤 Import Graph
+          Import
         </Button>
         <input
           ref={fileInputRef}
@@ -108,8 +94,15 @@ export function SettingsPanel() {
           aria-hidden="true"
           tabIndex={-1}
         />
-        <Button variant="danger" onClick={handleClear} disabled={isEmpty || isComputing} aria-label="Clear entire graph">
-          🗑️ Clear Graph
+        <Button
+          size="sm"
+          variant="danger"
+          onClick={handleClear}
+          disabled={isEmpty || isComputing}
+          aria-label="Clear entire graph"
+          className="ml-auto"
+        >
+          Clear
         </Button>
       </div>
     </Panel>

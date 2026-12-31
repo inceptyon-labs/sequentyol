@@ -1,7 +1,10 @@
 export { Button, type ButtonVariant, type ButtonSize } from './Button';
 export { Input } from './Input';
+export { LongNumber } from './LongNumber';
 export { Panel } from './Panel';
-export { Badge, type BadgeVariant, type BadgeSize } from './Badge';
+export { Badge, type BadgeVariant } from './Badge';
+export { SegmentedControl, type SegmentedOption } from './SegmentedControl';
+export { SegmentThumb } from './SegmentThumb';
 export { SupportButton } from './SupportButton';
 export { ShareButton } from './ShareButton';
 export * from './LazyView';

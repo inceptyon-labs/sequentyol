@@ -15,7 +15,7 @@ const FIRST_LANE: Lane = { colorKey: 'sociable', dash: [] };
 
 const LANES: readonly Lane[] = [
   FIRST_LANE,
-  { colorKey: 'highPeak', dash: [9, 5] },
+  { colorKey: 'perfect', dash: [9, 5] },
   { colorKey: 'colossallyAbundant', dash: [2, 4] },
   { colorKey: 'text', dash: [12, 4, 2, 4] },
   { colorKey: 'amicable', dash: [5, 3] },

@@ -7,7 +7,6 @@ import { rgba } from './colors';
 import type { GraphLink, GraphNode, RenderContext } from './types';
 import { NODE_MAX_RADIUS, NODE_MIN_RADIUS, endpointId, getNodeRadius, isInView, visibilityFor } from './types';
 
-const SHADOW_NODE_LIMIT = 500;
 /** Arrow heads keep a fixed screen size, so a zoomed-out large graph is all arrows */
 const ARROW_NODE_LIMIT = 1500;
 const ARROW_HIDE_BELOW_SCALE = 0.25;
@@ -106,10 +105,6 @@ export function drawArrow(link: GraphLink, ctx: CanvasRenderingContext2D, global
 
   ctx.save();
   ctx.globalAlpha = visibilityFor(rc, info.isConnected, info.inBranch);
-  if (rc.nodeCount <= SHADOW_NODE_LIMIT && (info.inBranch || info.isAmicable || info.isSociable)) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = info.inBranch ? 15 : 20;
-  }
   ctx.beginPath();
   ctx.moveTo(tipX, tipY);
   ctx.lineTo(tipX - size * Math.cos(angle - Math.PI / 6), tipY - size * Math.sin(angle - Math.PI / 6));

@@ -42,7 +42,7 @@ export function GuessForm({ guesses, onGuess }: GuessFormProps) {
           hint={`From ${MIN_STEPS} to ${MAX_STEPS}`}
         />
       </div>
-      <Button type="submit" className="mt-6 border-2">
+      <Button type="submit" className="mt-6">
         Guess
       </Button>
     </form>

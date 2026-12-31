@@ -16,6 +16,7 @@
     "@sequentyol/ui": "workspace:*",
     "d3-force": "^3.0.1",
     "force-graph": "^1.52.1",
+    "motion": "^15.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^4.5.7"

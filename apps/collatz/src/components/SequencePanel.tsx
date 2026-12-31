@@ -3,7 +3,7 @@
  */
 
 import { useMemo } from 'react';
-import { Panel, Badge } from '@sequentyol/ui';
+import { Badge } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { getRecordInfo, type CollatzResult } from '../core';
 import { JumpToNumber } from './sequence/JumpToNumber';
@@ -41,20 +41,25 @@ export function SequencePanel() {
     : '';
 
   return (
-    <Panel title="Sequence" contentClassName="space-y-3">
+    <section aria-label="Selected number" className="space-y-4 border-b border-theme-border p-4">
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <JumpToNumber />
+      {view === 'tree' && <JumpToNumber />}
 
       {!currentSequence ? (
         <p className="text-theme-muted text-sm">
-          Nothing selected yet. Click a node in the graph, pick a record holder, or jump to a number above.
+          Nothing selected yet. Click a number in the graph or pick a record holder.
         </p>
       ) : (
         <>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xl font-bold text-theme-text">{currentSequence.startValue.toLocaleString()}</span>
+          <h2 className="break-all font-display text-4xl font-bold leading-none tabular-nums text-theme-text">
+            {currentSequence.startValue.toLocaleString()}
+          </h2>
+
+          <SequenceStats result={currentSequence} />
+
+          <div className="flex flex-wrap gap-2 empty:hidden">
             {recordInfo?.isStoppingTimeRecord && (
               <Badge variant="record-holder">Steps record #{recordInfo.stoppingTimeRank}</Badge>
             )}
@@ -67,18 +72,16 @@ export function SequencePanel() {
             </div>
           )}
 
-          <SequenceStats result={currentSequence} />
-
           {view === 'tree' && treePath && treePath.length > 1 && (
             <SequenceChain
-              heading={`Path to root ${treeRoot.toLocaleString()} (${treePath.length - 1} steps)`}
+              heading={`Path to ${treeRoot.toLocaleString()} (${treePath.length - 1} steps)`}
               values={treePath}
               peakIndex={argMax(treePath)}
             />
           )}
 
           <SequenceChain
-            heading={`Full sequence (${currentSequence.chain.length.toLocaleString()} numbers)`}
+            heading={`The whole path (${currentSequence.chain.length.toLocaleString()} numbers)`}
             values={currentSequence.chain}
             peakIndex={currentSequence.peakIndex}
           />
@@ -86,6 +89,6 @@ export function SequencePanel() {
           {view === 'graph' && <CompareChips current={currentSequence.startValue} />}
         </>
       )}
-    </Panel>
+    </section>
   );
 }

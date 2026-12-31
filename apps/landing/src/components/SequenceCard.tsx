@@ -6,21 +6,7 @@ import { formatNumber } from '../lib/format';
 import type { SequenceView } from '../lib/sequences';
 import { SequenceChart } from './chart/SequenceChart';
 import { useReveal } from './chart/useReveal';
-
-const SEQUENCES = {
-  collatz: {
-    name: 'Collatz',
-    rule: 'Even: halve it. Odd: multiply by 3 and add 1. Repeat.',
-    app: 'Collatz',
-    url: 'https://collatz.sequentyol.com/?n=',
-  },
-  aliquot: {
-    name: 'Aliquot',
-    rule: 'Add up all its divisors except the number itself. Repeat.',
-    app: 'Alyqon',
-    url: 'https://alyqon.sequentyol.com/?n=',
-  },
-} as const;
+import { SEQUENCES } from './sequenceInfo';
 
 interface SequenceCardProps {
   view: SequenceView;
@@ -66,7 +52,7 @@ export function SequenceCard({ view, showList = false, heading: Heading = 'h2' }
         </details>
       )}
       <a href={url + view.n} className="inline-block mt-1 sm:mt-2 text-sm font-medium theme-link">
-        Open {n} in {app} →
+        Open {n} in {app}
       </a>
     </article>
   );

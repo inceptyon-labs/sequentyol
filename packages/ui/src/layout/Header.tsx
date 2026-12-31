@@ -1,30 +1,34 @@
 /**
- * Common header layout component
+ * App header: logo and name, the switch between views, then actions.
+ * On narrow screens the switch moves to a second row.
  */
 
 import type { ReactNode } from 'react';
 
 interface HeaderProps {
-  logo?: ReactNode;
-  title: string;
-  subtitle?: string;
-  actions?: ReactNode;
-  className?: string;
+  logo: ReactNode;
+  /** Text of the wordmark, without letters the logo already shows */
+  wordmark: string;
+  /** Full name, when the wordmark leaves out letters */
+  name: string;
+  nav: ReactNode;
+  /** One line about the current view, shown when there is room */
+  about?: string;
+  actions: ReactNode;
 }
 
-export function Header({ logo, title, subtitle, actions, className = '' }: HeaderProps) {
+export function Header({ logo, wordmark, name, nav, about, actions }: HeaderProps) {
   return (
-    <header
-      className={`flex items-center justify-between gap-3 px-4 py-3 border-b theme-panel theme-border ${className}`}
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        {logo && <div className="flex-shrink-0">{logo}</div>}
-        <div className="min-w-0">
-          <h1 className={`text-xl font-bold theme-heading ${logo ? 'sr-only sm:not-sr-only' : ''}`}>{title}</h1>
-          {subtitle && <p className="hidden md:block text-sm theme-muted">{subtitle}</p>}
-        </div>
+    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-theme-border bg-theme-panel px-3 py-2 sm:px-4 lg:flex-nowrap lg:gap-x-6">
+      <div className="flex items-center gap-1.5">
+        {logo}
+        <h1 aria-label={name} className="font-display text-xl font-bold theme-heading sm:text-2xl">
+          {wordmark}
+        </h1>
       </div>
-      {actions && <div className="flex items-center gap-2 flex-shrink-0">{actions}</div>}
+      <div className="order-last w-full min-w-0 lg:order-none lg:w-auto">{nav}</div>
+      {about && <p className="hidden min-w-0 flex-1 truncate text-sm theme-muted xl:block">{about}</p>}
+      <div className="ml-auto flex items-center gap-2">{actions}</div>
     </header>
   );
 }

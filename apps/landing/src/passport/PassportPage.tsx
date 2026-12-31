@@ -2,7 +2,7 @@
  * The page at /n/220: facts, both sequences, and ways to reach other numbers.
  */
 
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { Badge, ShareButton } from '@sequentyol/ui';
 import { PassportLink } from '../components/PassportLink';
 import { SequenceCard } from '../components/SequenceCard';
@@ -17,7 +17,8 @@ function labels({ n, isPrime, classification, friend, isStepsRecord, isPeakRecor
   if (isPrime) found.push('Prime');
   if (classification) found.push(classification.charAt(0).toUpperCase() + classification.slice(1));
   if (friend !== null) found.push(`Friend of ${formatNumber(friend)}`);
-  if (n > 1 && (isStepsRecord || isPeakRecord)) found.push('Collatz record');
+  if (n > 1 && isStepsRecord) found.push('Record number of Collatz steps');
+  if (n > 1 && isPeakRecord) found.push('Record Collatz height');
   return found;
 }
 
@@ -29,7 +30,7 @@ function Neighbour({ n, arrow }: { n: number; arrow: 'left' | 'right' }) {
       n={n}
       aria-label={`${arrow === 'left' ? 'Previous' : 'Next'} number, ${name}`}
       className={`theme-button-secondary rounded-lg px-3 py-2 text-sm sm:text-base font-medium tabular-nums w-fit ${
-        arrow === 'right' ? 'justify-self-end' : ''
+        arrow === 'right' ? 'justify-self-end md:order-3' : 'md:order-1'
       }`}
     >
       {arrow === 'left' ? `← ${name}` : `${name} →`}
@@ -44,36 +45,40 @@ export default function PassportPage({ n }: { n: number }) {
   const name = formatNumber(n);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-5 md:py-8 flex flex-col gap-5 md:gap-6">
+    <div className="page py-5 md:py-8 flex flex-col gap-6 md:gap-8">
       <div className="flex items-start justify-between gap-2">
         <NumberSearch />
         <ShareButton size="md" className="whitespace-nowrap" label="Copy link" title={`Facts about ${name}`} />
       </div>
 
-      <div className="text-center">
-        <h1 tabIndex={-1} className="text-5xl md:text-7xl font-bold theme-heading focus:outline-none">
-          {name}
-        </h1>
-        <nav aria-label="Neighbouring numbers" className="mt-3 md:-mt-14 grid grid-cols-2">
-          <Neighbour n={n - 1} arrow="left" />
-          <Neighbour n={n + 1} arrow="right" />
-        </nav>
+      <div>
+        <div className="grid grid-cols-2 items-center gap-y-4 md:grid-cols-[1fr_auto_1fr]">
+          <h1
+            tabIndex={-1}
+            className="page-number col-span-2 focus:outline-none md:order-2 md:col-span-1"
+            style={{ '--digits': name.length } as CSSProperties}
+          >
+            {name}
+          </h1>
+          <nav aria-label="Neighboring numbers" className="contents">
+            <Neighbour n={n - 1} arrow="left" />
+            <Neighbour n={n + 1} arrow="right" />
+          </nav>
+        </div>
         <ul aria-label="Kinds of number" className="mt-4 md:mt-6 flex flex-wrap justify-center gap-2">
           {labels(facts).map((label) => (
             <li key={label}>
-              <Badge variant="secondary" className="text-sm px-3 py-1">
-                {label}
-              </Badge>
+              <Badge className="px-3 py-1 text-sm">{label}</Badge>
             </li>
           ))}
         </ul>
       </div>
 
-      <FactGrid facts={facts} />
       <div className="grid gap-3 md:gap-6 md:grid-cols-2">
         <SequenceCard key={`collatz-${n}`} view={collatz} showList />
         <SequenceCard key={`aliquot-${n}`} view={aliquot} showList />
       </div>
+      <FactGrid facts={facts} />
     </div>
   );
 }

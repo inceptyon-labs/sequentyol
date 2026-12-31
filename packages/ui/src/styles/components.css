@@ -3,131 +3,156 @@
  * Theme-aware semantic component classes
  */
 
-/* Button styles */
+/* Buttons */
+.theme-button,
+.theme-button-secondary,
+.theme-button-danger,
+.theme-button-ghost {
+  border: 1px solid transparent;
+}
+
+.theme-button:active:not(:disabled),
+.theme-button-secondary:active:not(:disabled),
+.theme-button-danger:active:not(:disabled),
+.theme-chip-toggle:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .theme-button {
   background-color: var(--color-primary);
   color: var(--color-on-primary);
-  border: 2px solid transparent;
 }
 
 .theme-button:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.theme-button:focus {
-  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-primary) 86%, var(--color-text));
 }
 
 .theme-button-secondary {
   background-color: var(--color-panel-bg);
   color: var(--color-text);
-  border: 2px solid var(--color-border);
+  border-color: var(--color-border);
 }
 
 .theme-button-secondary:hover:not(:disabled) {
   background-color: var(--color-hover);
+  border-color: var(--color-edge);
 }
 
 .theme-button-danger {
-  background-color: #ef4444;
-  color: white;
-  border: 2px solid transparent;
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-panel-bg));
 }
 
 .theme-button-danger:hover:not(:disabled) {
-  background-color: #dc2626;
+  background-color: color-mix(in srgb, var(--color-danger) 10%, var(--color-panel-bg));
 }
 
 .theme-button-ghost {
   background-color: transparent;
   color: var(--color-text);
-  border: 2px solid transparent;
 }
 
 .theme-button-ghost:hover:not(:disabled) {
   background-color: var(--color-hover);
 }
 
-/* Input styles */
+/* Inputs */
 .theme-input {
   background-color: var(--color-panel-bg);
   color: var(--color-text);
-  border-color: var(--color-border);
+  border-color: var(--color-edge);
 }
 
 .theme-input:focus {
   border-color: var(--color-primary);
-  --tw-ring-color: var(--color-primary);
+  --tw-ring-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .theme-input::placeholder {
   color: var(--color-muted);
 }
 
-/* Segmented control (ThemeSwitcher, view toggles) */
+input[type='range'] {
+  accent-color: var(--color-primary);
+}
+
+/* Segmented control */
 .theme-segmented {
   background-color: var(--color-hover);
-  border: 1px solid var(--color-border);
 }
 
 .theme-segmented-option {
   color: var(--color-muted);
 }
 
-.theme-segmented-option:hover {
+.theme-segmented-option:hover:not(:disabled) {
   color: var(--color-text);
 }
 
 .theme-segmented-selected {
-  background-color: var(--color-panel-bg);
   color: var(--color-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.theme-segmented-thumb {
+  background-color: var(--color-panel-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-theme='dark'] .theme-segmented-thumb {
+  background-color: var(--color-edge);
 }
 
 /* Toggle chip (pressed / unpressed) */
 .theme-chip-toggle {
-  background-color: var(--color-hover);
+  background-color: var(--color-panel-bg);
   color: var(--color-text);
   border: 1px solid var(--color-border);
 }
 
 .theme-chip-toggle:hover:not(:disabled) {
-  border-color: var(--color-primary);
+  background-color: var(--color-hover);
+  border-color: var(--color-edge);
 }
 
 .theme-chip-toggle[aria-pressed='true'],
 .theme-chip-toggle[aria-checked='true'] {
-  background-color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 14%, var(--color-panel-bg));
   border-color: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 /* Inline notices */
-.theme-notice {
-  background-color: var(--color-hover);
-  border: 1px solid var(--color-border);
+.theme-notice,
+.theme-notice-warning,
+.theme-notice-error {
+  --notice: var(--color-hover);
+  --tint: 100%;
+  background-color: color-mix(in srgb, var(--notice) var(--tint), var(--color-panel-bg));
   color: var(--color-text);
 }
 
 .theme-notice-warning {
-  background-color: color-mix(in srgb, #f59e0b 15%, var(--color-panel-bg));
-  border: 1px solid #f59e0b;
-  color: var(--color-text);
+  --tint: 16%;
+  --notice: var(--color-perfect);
 }
 
 .theme-notice-error {
-  background-color: color-mix(in srgb, #ef4444 15%, var(--color-panel-bg));
-  border: 1px solid #ef4444;
-  color: var(--color-text);
+  --tint: 16%;
+  --notice: var(--color-danger);
 }
 
-/* Panel styles */
+/* Surfaces */
 .theme-panel {
   background-color: var(--color-panel-bg);
   border: 1px solid var(--color-border);
 }
 
-/* Text styles */
+.theme-graph-bg {
+  background-color: var(--color-panel-bg);
+  position: relative;
+}
+
+/* Text */
 .theme-heading {
   color: var(--color-text);
 }
@@ -136,224 +161,108 @@
   color: var(--color-primary);
 }
 
-.theme-accent {
-  color: var(--color-accent);
-}
-
 .theme-muted {
   color: var(--color-muted);
 }
 
-.theme-perfect {
-  color: var(--color-perfect);
-}
-
-.theme-cycle {
-  color: var(--color-cycle);
+.theme-error {
+  color: var(--color-danger);
 }
 
 .theme-border {
   border-color: var(--color-border);
 }
 
-.theme-error {
-  color: #ef4444;
-}
-
-.theme-warning {
-  color: #f59e0b;
-}
-
-/* Badge styles */
-.theme-badge-deficient {
-  background-color: var(--color-edge);
+/* Badges and chips: a tint and a dot of one colour, with text that stays readable in every theme */
+.theme-badge,
+.theme-chip {
+  --mark: var(--color-edge);
+  --tint: 40%;
+  background-color: color-mix(in srgb, var(--mark) var(--tint), var(--color-panel-bg));
   color: var(--color-text);
 }
 
-.theme-badge-perfect {
-  background-color: var(--color-perfect);
-  color: white;
+.theme-badge-dot,
+.theme-chip-cycle,
+.theme-chip-terminal,
+.theme-chip-reachable {
+  --tint: 18%;
 }
 
-.theme-badge-aspiring {
-  background-color: var(--color-aspiring);
-  color: #1e293b;
+.theme-badge-dot::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: var(--mark);
 }
 
-.theme-badge-abundant {
-  background-color: var(--color-accent);
-  color: white;
-}
-
-.theme-badge-cycle {
-  background-color: var(--color-cycle);
-  color: white;
-}
-
-.theme-badge-terminal {
-  background-color: var(--color-muted);
-  color: white;
-}
-
-.theme-badge-colossally-abundant {
-  background-color: var(--color-colossally-abundant);
-  color: white;
-}
-
-.theme-badge-amicable {
-  background-color: var(--color-amicable);
-  color: white;
-}
-
-.theme-badge-sociable {
-  background-color: var(--color-sociable);
-  color: white;
-}
-
-/* Collatz-specific badges */
-.theme-badge-record-holder {
-  background-color: var(--color-record-holder);
-  color: white;
-}
-
-.theme-badge-high-peak {
-  background-color: var(--color-high-peak);
-  color: white;
-}
-
-/* Generic badge variants */
 .theme-badge-primary {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.theme-badge-secondary {
-  background-color: var(--color-border);
-  color: var(--color-text);
+  --mark: var(--color-primary);
 }
 
 .theme-badge-accent {
-  background-color: var(--color-accent);
-  color: white;
+  --mark: var(--color-accent);
 }
 
-.theme-badge-warning {
-  background-color: #f59e0b;
-  color: white;
+.theme-badge-warning,
+.theme-badge-perfect {
+  --mark: var(--color-perfect);
 }
 
-/* Chip styles */
-.theme-chip {
-  background-color: var(--color-hover);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
+.theme-badge-aspiring {
+  --mark: var(--color-aspiring);
 }
 
+.theme-badge-cycle,
 .theme-chip-cycle {
-  background-color: var(--color-cycle);
-  color: white;
+  --mark: var(--color-cycle);
 }
 
+.theme-badge-terminal,
 .theme-chip-terminal {
-  background-color: var(--color-muted);
-  color: white;
+  --mark: var(--color-terminal);
+}
+
+.theme-badge-colossally-abundant {
+  --mark: var(--color-colossally-abundant);
+}
+
+.theme-badge-amicable {
+  --mark: var(--color-amicable);
+}
+
+.theme-badge-sociable {
+  --mark: var(--color-sociable);
+}
+
+.theme-badge-record-holder {
+  --mark: var(--color-record-holder);
+}
+
+.theme-badge-high-peak {
+  --mark: var(--color-high-peak);
 }
 
 .theme-chip-reachable {
-  background-color: var(--color-accent);
-  color: white;
+  --mark: var(--color-accent);
   font-weight: 600;
-  box-shadow: 0 0 8px var(--color-accent);
 }
 
-/* Status styles */
-.theme-status-perfect {
-  background-color: var(--color-perfect);
-  color: white;
-}
-
-.theme-status-terminated {
-  background-color: var(--color-muted);
-  color: white;
-}
-
-.theme-status-cycle {
-  background-color: var(--color-cycle);
-  color: white;
-}
-
-.theme-status-default {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-/* Message styles */
-.theme-message-success {
-  background-color: #10b981;
-  color: white;
-}
-
-.theme-message-error {
-  background-color: #ef4444;
-  color: white;
-}
-
-/* Scrollbar styles */
+/* Scrollbars */
 .theme-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--color-edge) transparent;
 }
 
-.theme-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.theme-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.theme-scrollbar::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
-  border-radius: 4px;
-}
-
-.theme-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-muted);
-}
-
-/* Graph background */
-.theme-graph-bg {
-  background-color: var(--color-panel-bg);
-  position: relative;
-}
-
-/* Card styles */
-.theme-card {
-  background-color: var(--color-panel-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.theme-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-}
-
-/* Link styles */
+/* Links */
 .theme-link {
   color: var(--color-primary);
-  text-decoration: none;
-  transition: color 0.2s ease;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  text-underline-offset: 0.2em;
 }
 
 .theme-link:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-}
-
-/* Divider */
-.theme-divider {
-  border-color: var(--color-border);
+  text-decoration-color: currentColor;
 }

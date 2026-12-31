@@ -54,15 +54,20 @@ export function labelColorFor(fill: string, colors: ThemeColors): string {
   return withText >= withBg ? colors.text : colors.bg;
 }
 
-export function nodeColorFor(node: ANode, colors: ThemeColors): string {
+/** The colour of a node, as a key of the theme. */
+export function nodeColorKey(node: ANode): keyof ThemeColors {
   const flags = node.flags;
-  if (flags?.colossallyAbundant || isColossallyAbundant(node.value)) return colors.colossallyAbundant;
-  if (flags?.perfect) return colors.perfect;
-  if (flags?.aspiring) return colors.aspiring;
-  if (flags?.amicable) return colors.amicable;
-  if (flags?.sociable) return colors.sociable;
-  if (flags?.inCycle) return colors.cycle;
-  if (node.class === 'abundant') return colors.accent;
-  if (flags?.terminal) return colors.edge;
-  return colors.primary;
+  if (flags?.colossallyAbundant || isColossallyAbundant(node.value)) return 'colossallyAbundant';
+  if (flags?.perfect) return 'perfect';
+  if (flags?.aspiring) return 'aspiring';
+  if (flags?.amicable) return 'amicable';
+  if (flags?.sociable) return 'sociable';
+  if (flags?.inCycle) return 'cycle';
+  if (node.class === 'abundant') return 'accent';
+  if (flags?.terminal) return 'edge';
+  return 'primary';
+}
+
+export function nodeColorFor(node: ANode, colors: ThemeColors): string {
+  return colors[nodeColorKey(node)];
 }

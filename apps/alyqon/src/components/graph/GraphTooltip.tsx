@@ -11,17 +11,17 @@ const TOOLTIP_OFFSET = 12;
 
 export function buildNodeLabel(node: ANode): string {
   const { value, s, class: classification, flags } = node;
-  const lines = [`Value: ${value.toLocaleString()}`];
-  if (typeof s === 'number') lines.push(`s(n): ${s.toLocaleString()}`);
-  if (classification) lines.push(`Class: ${classification}`);
-  if (flags?.colossallyAbundant || isColossallyAbundant(value)) lines.push('💎 Colossally Abundant');
-  if (flags?.perfect) lines.push('✨ Perfect Number');
-  if (flags?.aspiring) lines.push('⭐ Aspiring Number');
-  if (flags?.amicable) lines.push('💕 Amicable Number');
-  else if (flags?.sociable) lines.push('🔗 Sociable Number');
-  else if (flags?.inCycle) lines.push('🔄 In Cycle');
-  if (flags?.terminal) lines.push('⚡ Terminal');
-  if (flags?.capped) lines.push('⏸ Step limit reached');
+  const lines = [value.toLocaleString()];
+  if (typeof s === 'number') lines.push(`Leads to ${s.toLocaleString()}`);
+  if (classification) lines.push(`${classification.charAt(0).toUpperCase()}${classification.slice(1)}`);
+  if (flags?.colossallyAbundant || isColossallyAbundant(value)) lines.push('Colossally abundant');
+  if (flags?.perfect) lines.push('Perfect number');
+  if (flags?.aspiring) lines.push('Leads to a perfect number');
+  if (flags?.amicable) lines.push('Amicable number');
+  else if (flags?.sociable) lines.push('Sociable number');
+  else if (flags?.inCycle) lines.push('In a loop');
+  if (flags?.terminal) lines.push('End of the sequence');
+  if (flags?.capped) lines.push('Step limit reached');
   return lines.join('\n');
 }
 
@@ -39,7 +39,7 @@ export function GraphTooltip({ node, x, y, containerWidth, containerHeight }: Gr
 
   return (
     <div className="absolute z-10 pointer-events-none max-w-[220px]" style={{ left, top }} role="tooltip">
-      <div className="rounded-lg theme-panel text-xs leading-snug px-3 py-2 shadow-lg whitespace-pre-line">
+      <div className="rounded-lg theme-panel text-sm leading-snug px-3 py-2 shadow-lg whitespace-pre-line tabular-nums first-line:font-semibold">
         {buildNodeLabel(node)}
       </div>
     </div>

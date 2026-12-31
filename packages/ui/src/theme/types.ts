@@ -18,6 +18,8 @@ export interface ThemeColors {
   panelBg: string;
   muted: string;
   hover: string;
+  collatz: string;
+  coralTip: string;
   // Semantic colors for sequences
   perfect: string;
   aspiring: string;
@@ -43,12 +45,6 @@ export const THEME_LABELS: Record<ThemeMode, string> = {
   dark: 'Dark',
 };
 
-export const THEME_ICONS: Record<ThemeMode, string> = {
-  light: '☀️', // sun
-  natural: '🌿', // herb
-  dark: '🌙', // moon
-};
-
 /** Maps each ThemeColors key to the CSS custom property that defines it. */
 export const THEME_CSS_VARS: Record<keyof ThemeColors, string> = {
   bg: '--color-bg',
@@ -60,6 +56,8 @@ export const THEME_CSS_VARS: Record<keyof ThemeColors, string> = {
   panelBg: '--color-panel-bg',
   muted: '--color-muted',
   hover: '--color-hover',
+  collatz: '--color-collatz',
+  coralTip: '--color-coral-tip',
   perfect: '--color-perfect',
   aspiring: '--color-aspiring',
   cycle: '--color-cycle',
@@ -76,15 +74,17 @@ export const THEME_CSS_VARS: Record<keyof ThemeColors, string> = {
  * Must stay in sync with the `:root` block in styles/base.css.
  */
 const FALLBACK_COLORS: ThemeColors = {
-  bg: '#f9fafb',
-  text: '#334155',
-  primary: '#4f46e5',
-  accent: '#0ea5e9',
-  edge: '#cbd5e1',
-  border: '#e2e8f0',
+  bg: '#f4f6fa',
+  text: '#17233b',
+  primary: '#1f4bb8',
+  accent: '#0f9bb0',
+  edge: '#b9c4d6',
+  border: '#d9e0eb',
   panelBg: '#ffffff',
-  muted: '#566579',
-  hover: '#f1f5f9',
+  muted: '#53617a',
+  hover: '#e9eef6',
+  collatz: '#1f4bb8',
+  coralTip: '#0f9bb0',
   perfect: '#f59e0b',
   aspiring: '#fbbf24',
   cycle: '#d946ef',

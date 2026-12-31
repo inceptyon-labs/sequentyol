@@ -47,7 +47,7 @@ export function DailyResult({ n, answer, guesses, date, takeFocus, onNext }: Dai
           title="Sequentyol daily number"
           text={shareText(guesses, answer, date)}
         />
-        <PassportLink n={n}>See all facts about {formatNumber(n)} →</PassportLink>
+        <PassportLink n={n}>See all facts about {formatNumber(n)}</PassportLink>
       </div>
     </>
   );

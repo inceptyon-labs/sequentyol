@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Panel, Badge } from '@sequentyol/ui';
+import { Panel, SegmentThumb } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { TOTAL_STOPPING_TIME_RECORDS, PEAK_RECORDS, RECORDS_VERIFIED_UP_TO } from '../core';
 
@@ -51,7 +51,11 @@ export function RecordHolders() {
     const top = row.offsetTop;
     const bottom = top + row.offsetHeight;
     if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    else if (bottom > list.scrollTop + list.clientHeight) {
+      // Stop at the top of a row, so none is cut in half under the heading.
+      const first = [...list.querySelectorAll<HTMLElement>('[data-n]')].find((r) => r.offsetTop >= bottom - list.clientHeight);
+      list.scrollTop = first?.offsetTop ?? top;
+    }
   }, [selectedNode, activeTab]);
 
   const handleClick = (n: number) => {
@@ -76,7 +80,7 @@ export function RecordHolders() {
   const tab = TABS.find((t) => t.value === activeTab) ?? TABS[0];
 
   return (
-    <Panel title="Record Holders" description={`Complete for n up to ${RECORDS_VERIFIED_UP_TO.toLocaleString()}`} contentClassName="space-y-3">
+    <Panel title="Record holders" description={`All of them up to ${RECORDS_VERIFIED_UP_TO.toLocaleString()}`} contentClassName="space-y-3">
       <div role="tablist" aria-label="Record type" className="flex rounded-lg p-0.5 theme-segmented">
         {TABS.map((t) => {
           const selected = t.value === activeTab;
@@ -91,17 +95,18 @@ export function RecordHolders() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(t.value)}
               onKeyDown={onTabKeyDown}
-              className={`flex-1 px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
+              className={`relative flex-1 px-3 py-1.5 text-sm rounded-md font-medium ${
                 selected ? 'theme-segmented-selected' : 'theme-segmented-option'
               }`}
             >
-              {t.label}
+              {selected && <SegmentThumb group={baseId} />}
+              <span className="relative">{t.label}</span>
             </button>
           );
         })}
       </div>
 
-      <p className="text-xs text-theme-muted">{tab?.description}</p>
+      <p className="text-sm text-theme-muted">{tab?.description}</p>
 
       <div
         ref={listRef}
@@ -120,28 +125,19 @@ export function RecordHolders() {
               aria-current={selected ? 'true' : undefined}
               disabled={isComputing && !isTree}
               onClick={() => handleClick(row.n)}
-              className={`w-full flex items-center justify-between px-2 py-1.5 text-sm rounded transition-colors group disabled:opacity-50 ${
-                selected ? 'bg-theme-hover ring-1 ring-theme-primary' : 'hover:bg-theme-hover'
+              className={`w-full flex items-center justify-between px-2 py-1.5 text-sm rounded-md disabled:opacity-50 ${
+                selected ? 'bg-theme-hover ring-1 ring-inset ring-theme-primary' : 'hover:bg-theme-hover'
               }`}
             >
               <span className="flex items-center gap-2">
-                <Badge variant="secondary" size="sm">
-                  #{index + 1}
-                </Badge>
-                <span className="text-theme-text group-hover:text-theme-accent transition-colors">
-                  {row.n.toLocaleString()}
-                </span>
+                <span className="w-5 text-right text-xs tabular-nums text-theme-muted">{index + 1}</span>
+                <span className="font-medium tabular-nums text-theme-text">{row.n.toLocaleString()}</span>
               </span>
-              <span className="text-theme-muted font-mono text-xs">{row.detail}</span>
+              <span className="text-theme-muted tabular-nums">{row.detail}</span>
             </button>
           );
         })}
       </div>
-
-      <p className="text-xs text-theme-muted italic">
-        Click a number to {isTree ? 'build its tree' : 'compute its sequence'} (verified to{' '}
-        {RECORDS_VERIFIED_UP_TO.toLocaleString()})
-      </p>
     </Panel>
   );
 }

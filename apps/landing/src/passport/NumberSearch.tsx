@@ -37,7 +37,7 @@ export function NumberSearch() {
           error={rejected ? `Type a whole number from 1 to ${formatNumber(MAX_PASSPORT)}` : undefined}
         />
       </div>
-      <Button type="submit" className="border-2 whitespace-nowrap">
+      <Button type="submit" className="whitespace-nowrap">
         Look up
       </Button>
     </form>

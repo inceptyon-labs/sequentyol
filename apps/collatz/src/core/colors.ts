@@ -37,7 +37,7 @@ export const STEPS_BUCKETS: readonly RangeBucket[] = [
   { label: '10 to 49 steps', colorKey: 'primary', max: 50 },
   { label: '50 to 99 steps', colorKey: 'accent', max: 100 },
   { label: '100 to 199 steps', colorKey: 'aspiring', max: 200 },
-  { label: '200+ steps', colorKey: 'perfect', max: Infinity },
+  { label: '200+ steps', colorKey: 'sociable', max: Infinity },
 ];
 
 export const PEAK_BUCKETS: readonly RangeBucket[] = [
@@ -45,7 +45,7 @@ export const PEAK_BUCKETS: readonly RangeBucket[] = [
   { label: 'Peak under 10,000', colorKey: 'primary', max: 1e4 },
   { label: 'Peak under 100,000', colorKey: 'accent', max: 1e5 },
   { label: 'Peak under 1,000,000', colorKey: 'aspiring', max: 1e6 },
-  { label: 'Peak 1,000,000+', colorKey: 'perfect', max: Infinity },
+  { label: 'Peak 1,000,000+', colorKey: 'sociable', max: Infinity },
 ];
 
 export const CYCLE_BUCKET: ColorBucket = { label: 'Cycle (1, 2, 4)', colorKey: 'cycle' };
@@ -104,7 +104,7 @@ export const TREE_ROOT_BUCKET: ColorBucket = { label: 'Root (target)', colorKey:
 export const TREE_PATH_BUCKET: ColorBucket = { label: 'Path from selected node to root', colorKey: 'recordHolder' };
 
 /** Depth band colours; deliberately excludes the root's accent colour. */
-const TREE_BAND_KEYS: readonly ColorKey[] = ['primary', 'perfect', 'aspiring', 'muted'];
+const TREE_BAND_KEYS: readonly ColorKey[] = ['primary', 'sociable', 'aspiring', 'muted'];
 
 /** Split depths 1..maxDepth into up to four labelled bands. */
 export function treeDepthBands(maxDepth: number): RangeBucket[] {

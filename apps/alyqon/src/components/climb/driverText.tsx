@@ -17,7 +17,7 @@ export function DriverLabel({ driver, withText = false }: { driver: Driver | nul
       <span className={ink} aria-hidden="true">
         {arrow}
       </span>{' '}
-      <span className="font-mono">{driver.label}</span>
+      <span className="tabular-nums">{driver.label}</span>
       <span className={withText ? '' : 'sr-only'}> {text}</span>
     </span>
   );

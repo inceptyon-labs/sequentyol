@@ -1,28 +1,17 @@
 /**
- * Preset numbers for one-click exploration
+ * Famous numbers to start from
  */
-
-import { Button } from '@sequentyol/ui';
 
 const PRESETS: readonly number[] = [27, 97, 871, 6171, 77031, 837799];
 
-interface QuickStartProps {
-  readonly hint: string;
-  readonly disabled?: boolean;
-  readonly onPick: (n: number) => void;
-}
-
-export function QuickStart({ hint, disabled = false, onPick }: QuickStartProps) {
+export function QuickStart({ onPick }: { readonly onPick: (n: number) => void }) {
   return (
-    <div className="pt-2 border-t border-theme-border">
-      <p className="text-xs text-theme-muted mb-2">{hint}</p>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Quick start">
-        {PRESETS.map((n) => (
-          <Button key={n} type="button" variant="secondary" size="sm" disabled={disabled} onClick={() => onPick(n)}>
-            {n.toLocaleString()}
-          </Button>
-        ))}
-      </div>
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Famous numbers">
+      {PRESETS.map((n) => (
+        <button key={n} type="button" onClick={() => onPick(n)} className="theme-chip-toggle rounded-md px-2 py-1 text-sm tabular-nums">
+          {n.toLocaleString()}
+        </button>
+      ))}
     </div>
   );
 }

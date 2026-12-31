@@ -157,7 +157,7 @@ export function GraphView() {
   return (
     <div
       ref={containerRef}
-      className="w-full flex-1 min-h-0 theme-graph-bg rounded-lg overflow-hidden relative"
+      className="w-full flex-1 min-h-0 bg-theme-bg overflow-hidden relative"
       tabIndex={0}
       role="application"
       aria-label="Aliquot sequence graph. With a node selected, use the right and left arrow keys to follow the sequence and Enter to open details."
@@ -176,13 +176,7 @@ export function GraphView() {
 
       {data.nodes.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="text-center">
-            <div className="text-6xl mb-4" aria-hidden="true">
-              📊
-            </div>
-            <h2 className="text-xl font-bold mb-2 theme-heading">No Graph Data</h2>
-            <p className="theme-muted">Enter a number and click Compute to visualize the aliquot sequence</p>
-          </div>
+          <p className="px-6 text-center theme-muted">Enter a number, or pick a famous one, to see where its divisors lead.</p>
         </div>
       )}
 

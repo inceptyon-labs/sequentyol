@@ -27,7 +27,7 @@ export function JumpToNumber() {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         error={parsed && !parsed.ok ? parsed.error : undefined}
-        hint="Press Enter to select it and centre the view"
+        hint="Press Enter to select it and center the view"
       />
     </form>
   );

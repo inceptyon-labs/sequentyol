@@ -1,8 +1,26 @@
-/* Orbitron, latin subset, variable weight. Licence: ../fonts/OFL.txt */
+/* Latin subsets, variable weight. Licences: ../fonts/OFL-Orbitron.txt and ../fonts/OFL-Instrument-Sans.txt */
 @font-face {
   font-family: 'Orbitron';
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
   src: url('../fonts/orbitron-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/instrument-sans-latin.woff2') format('woff2');
+}
+
+/* Takes the same space as Instrument Sans, so nothing moves when the font arrives */
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 101.4%;
+  ascent-override: 95.6%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
 }

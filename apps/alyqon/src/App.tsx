@@ -4,17 +4,18 @@
  */
 
 import { lazy, useRef } from 'react';
-import { Footer, LazyView, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { Footer, Header, LazyView, MotionRoot, ShareButton, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import { SequencePanel } from './components/SequencePanel';
 import { SettingsPanel } from './components/SettingsPanel';
 import { NodeModal } from './components/NodeModal';
 import { ComputePanel } from './components/ComputePanel';
 import { NoticeBanner } from './components/NoticeBanner';
-import { JumpToNumber } from './components/JumpToNumber';
+import { SpecialCases } from './components/SpecialCases';
 import { SidebarResizeHandle } from './components/SidebarResizeHandle';
 import { ViewSwitch } from './components/ViewSwitch';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useUrlSync } from './hooks/useUrlSync';
+import type { View } from './state/links';
 import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, useStore } from './state/store';
 import logo from '../assets/logo.webp';
 
@@ -23,6 +24,12 @@ const GraphView = lazy(() => import('./components/GraphView').then((m) => ({ def
 const ClimbView = lazy(() => import('./components/climb').then((m) => ({ default: m.ClimbView })));
 const ClimbSidebar = lazy(() => import('./components/climb').then((m) => ({ default: m.ClimbSidebar })));
 const FriendsView = lazy(() => import('./components/friends/FriendsView').then((m) => ({ default: m.FriendsView })));
+
+const VIEW_ABOUT: Record<View, string> = {
+  graph: 'Add up the divisors of a number, then do it again',
+  climb: 'Follow one number as high as it goes',
+  friends: 'Find numbers that lead back to themselves',
+};
 
 function App() {
   const { theme, setTheme } = useTheme();
@@ -41,111 +48,96 @@ function App() {
   const showSidebar = view !== 'friends' && (!isDesktop || sidebarOpen);
 
   return (
-    <div className="min-h-dvh lg:h-dvh flex flex-col bg-theme-bg">
-      <NodeModal />
+    <MotionRoot>
+      <div className="min-h-dvh lg:h-dvh flex flex-col bg-theme-bg">
+        <NodeModal />
 
-      <header className="theme-panel border-b sticky top-0 z-20">
-        <div className="px-4 lg:px-6 py-3">
-          <div className="flex flex-wrap lg:flex-nowrap gap-3 items-center">
-            <div className="flex items-center gap-1">
-              <img src={logo} alt="" width={125} height={120} className="h-10 w-auto" />
-              <h1 aria-label="Alyqon" className="text-2xl sm:text-3xl font-bold tracking-tight theme-heading" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-                LYQON
-              </h1>
-              <div className="text-sm theme-muted hidden sm:block lg:hidden xl:block ml-3">Aliquot Sequence Explorer</div>
-            </div>
-
-            <ViewSwitch className="order-last lg:order-none w-full lg:w-auto lg:ml-3" />
-
-            <div className="flex items-center gap-3 ml-auto">
+        <Header
+          name="Alyqon"
+          wordmark="lyqon"
+          logo={<img src={logo} alt="" width={125} height={120} className="h-8 w-auto" />}
+          nav={<ViewSwitch />}
+          about={VIEW_ABOUT[view]}
+          actions={
+            <>
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className={`hidden lg:inline-flex ${view === 'friends' ? 'invisible' : ''} items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium theme-button-secondary`}
+                className={`hidden lg:inline-flex ${view === 'friends' ? 'invisible' : ''} items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-medium theme-button-secondary`}
                 aria-pressed={sidebarOpen}
                 aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-                title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d={sidebarOpen ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'}
-                  />
-                </svg>
-                <span>Sidebar</span>
+                {sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
               </button>
+              <ShareButton label={isDesktop ? 'Copy link' : 'Share'} title="Alyqon" />
               <ThemeSwitcher theme={theme} setTheme={setTheme} />
-            </div>
-          </div>
-        </div>
-      </header>
+            </>
+          }
+        />
 
-      <main className="flex-1 lg:min-h-0 flex flex-col lg:flex-row w-full relative z-0">
-        {showSidebar && (
-          <div
-            ref={sidebarRef}
-            className="relative z-0 flex-shrink-0 lg:border-r theme-border"
-            style={isDesktop ? { width: `${sidebarWidth}px`, minWidth: `${MIN_SIDEBAR_WIDTH}px` } : undefined}
-          >
-            {view === 'climb' ? (
-              <aside className="h-full" aria-label="Climb table">
-                <LazyView view="climb">
-                  <ClimbSidebar />
-                </LazyView>
-              </aside>
-            ) : (
-              <aside className="h-full overflow-y-auto overflow-x-hidden p-6" aria-label="Controls">
-                <div className="space-y-6">
+        <main className="flex-1 lg:min-h-0 flex flex-col lg:flex-row w-full relative z-0">
+          {showSidebar && (
+            <div
+              ref={sidebarRef}
+              className="relative z-0 flex-shrink-0 border-t border-theme-border bg-theme-panel lg:border-r lg:border-t-0"
+              style={isDesktop ? { width: `${sidebarWidth}px`, minWidth: `${MIN_SIDEBAR_WIDTH}px` } : undefined}
+            >
+              {view === 'climb' ? (
+                <aside className="h-full" aria-label="Climb table">
+                  <LazyView view="climb">
+                    <ClimbSidebar />
+                  </LazyView>
+                </aside>
+              ) : (
+                <aside className="h-full overflow-y-auto overflow-x-hidden theme-scrollbar" aria-label="Controls">
                   <NoticeBanner />
-                  <JumpToNumber />
                   <ComputePanel />
                   <SequencePanel />
+                  <SpecialCases />
                   <SettingsPanel />
-                </div>
-              </aside>
-            )}
+                </aside>
+              )}
 
-            <SidebarResizeHandle
-              width={sidebarWidth}
-              min={MIN_SIDEBAR_WIDTH}
-              max={MAX_SIDEBAR_WIDTH}
-              onResize={setSidebarWidth}
-              getLeft={() => sidebarRef.current?.getBoundingClientRect().left ?? 0}
-            />
-          </div>
-        )}
+              <SidebarResizeHandle
+                width={sidebarWidth}
+                min={MIN_SIDEBAR_WIDTH}
+                max={MAX_SIDEBAR_WIDTH}
+                onResize={setSidebarWidth}
+                getLeft={() => sidebarRef.current?.getBoundingClientRect().left ?? 0}
+              />
+            </div>
+          )}
 
-        {/* The graph stays mounted once opened, so its layout survives a visit to another view. */}
-        {graphOpened.current && (
-          <div
-            className={`order-first lg:order-none h-[60dvh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1 min-w-0 flex-col p-3 lg:p-4 ${
-              view === 'graph' ? 'flex' : 'hidden'
-            }`}
-          >
-            <LazyView view="graph">
-              <GraphView />
-            </LazyView>
-          </div>
-        )}
-        {view !== 'graph' && (
-          <div className="order-first lg:order-none lg:flex-1 min-w-0 lg:min-h-0 flex flex-col p-3 lg:p-4">
-            <LazyView view={view}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</LazyView>
-          </div>
-        )}
-      </main>
+          {/* The graph stays mounted once opened, so its layout survives a visit to another view. */}
+          {graphOpened.current && (
+            <div
+              className={`order-first lg:order-none h-[60dvh] min-h-[320px] lg:h-auto lg:min-h-0 lg:flex-1 min-w-0 flex-col ${
+                view === 'graph' ? 'flex' : 'hidden'
+              }`}
+            >
+              <LazyView view="graph">
+                <GraphView />
+              </LazyView>
+            </div>
+          )}
+          {view !== 'graph' && (
+            <div className="order-first lg:order-none lg:flex-1 min-w-0 lg:min-h-0 flex flex-col">
+              <LazyView view={view}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</LazyView>
+            </div>
+          )}
+        </main>
 
-      <Footer
-        compact
-        appName="Alyqon"
-        infoLink={{
-          label: 'About Aliquot Sequences',
-          href: 'https://en.wikipedia.org/wiki/Aliquot_sequence',
-        }}
-        infoText="Works offline"
-      />
-    </div>
+        <Footer
+          compact
+          appName="Alyqon"
+          infoLink={{
+            label: 'About the sequences',
+            href: 'https://en.wikipedia.org/wiki/Aliquot_sequence',
+          }}
+          infoText="Works offline"
+        />
+      </div>
+    </MotionRoot>
   );
 }
 

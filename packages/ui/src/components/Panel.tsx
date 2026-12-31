@@ -3,6 +3,9 @@
  */
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { GLIDE, useMotionReady } from '../motion';
 
 interface PanelProps {
   title: string;
@@ -41,6 +44,7 @@ export function Panel({
 }: PanelProps) {
   const [isOpen, setIsOpen] = useState(() => readStored(storageKey, defaultOpen));
   const contentId = useId();
+  const ready = useMotionReady();
 
   useEffect(() => {
     if (!storageKey) return;
@@ -52,11 +56,11 @@ export function Panel({
   }, [isOpen, storageKey]);
 
   return (
-    <section className={`rounded-lg overflow-hidden theme-panel ${className}`}>
+    <section className={`border-b border-theme-border ${className}`}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left font-medium transition-colors hover:bg-[var(--color-hover)]"
+        className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left font-semibold hover:bg-theme-hover"
         aria-expanded={isOpen}
         aria-controls={contentId}
       >
@@ -84,11 +88,20 @@ export function Panel({
           </span>
         </span>
       </button>
-      {isOpen && (
-        <div id={contentId} className={`px-4 pb-4 ${contentClassName}`}>
-          {children}
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <m.div
+            id={contentId}
+            className="overflow-hidden"
+            initial={ready ? { height: 0, opacity: 0 } : false}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={GLIDE}
+          >
+            <div className={`px-4 pb-4 ${contentClassName}`}>{children}</div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -1,22 +1,12 @@
 /**
- * Input panel for computing Collatz sequences and trees
+ * Where a number goes in: one number, a range, or the target of a tree
  */
 
-import { Panel } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { ForwardControls } from './compute/ForwardControls';
 import { TreeControls } from './compute/TreeControls';
 
 export function ComputePanel() {
   const isTree = useCollatzStore((s) => s.view === 'tree');
-
-  return (
-    <Panel
-      title="Compute"
-      description={isTree ? 'Numbers that lead to a target' : 'Sequences from n down to 1'}
-      contentClassName="space-y-4"
-    >
-      {isTree ? <TreeControls /> : <ForwardControls />}
-    </Panel>
-  );
+  return <section className="space-y-4 border-b border-theme-border p-4">{isTree ? <TreeControls /> : <ForwardControls />}</section>;
 }

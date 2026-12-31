@@ -2,6 +2,9 @@
  * Renders the store-level notice (info / warning / error) with a dismiss button.
  */
 
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useMotionReady } from '@sequentyol/ui';
 import { useStore } from '../state/store';
 
 const KIND_CLASS = {
@@ -13,24 +16,32 @@ const KIND_CLASS = {
 export function NoticeBanner() {
   const notice = useStore((s) => s.notice);
   const setNotice = useStore((s) => s.setNotice);
-
-  if (!notice) return null;
+  const ready = useMotionReady();
 
   return (
-    <div
-      role={notice.kind === 'error' ? 'alert' : 'status'}
-      aria-live="polite"
-      className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${KIND_CLASS[notice.kind]}`}
-    >
-      <span className="flex-1">{notice.text}</span>
-      <button
-        type="button"
-        onClick={() => setNotice(null)}
-        className="flex-shrink-0 rounded px-1 leading-none theme-muted hover:opacity-80 focus:outline-none focus:ring-2"
-        aria-label="Dismiss notice"
-      >
-        ×
-      </button>
-    </div>
+    <AnimatePresence initial={false}>
+      {notice && (
+        <m.div
+          role={notice.kind === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`overflow-hidden text-sm ${KIND_CLASS[notice.kind]}`}
+          initial={ready ? { height: 0 } : false}
+          animate={{ height: 'auto' }}
+          exit={{ height: 0 }}
+        >
+          <div className="flex items-start gap-2 px-4 py-3">
+            <span className="flex-1">{notice.text}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="flex-shrink-0 rounded px-1.5 text-lg leading-none theme-muted hover:text-theme-text"
+              aria-label="Dismiss notice"
+            >
+              ×
+            </button>
+          </div>
+        </m.div>
+      )}
+    </AnimatePresence>
   );
 }

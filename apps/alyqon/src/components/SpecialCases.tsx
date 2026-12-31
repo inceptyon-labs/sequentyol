@@ -12,12 +12,15 @@ interface SpecialCase {
 
 interface Category {
   label: string;
+  /** Colour of these numbers in the graph */
+  mark?: string;
   cases: SpecialCase[];
 }
 
 const CATEGORIES: Category[] = [
   {
-    label: '✨ Perfect',
+    label: 'Perfect',
+    mark: 'bg-theme-perfect',
     cases: [
       { value: 6, tooltip: 's(6) = 6: a fixed point (1-cycle)' },
       { value: 28, tooltip: 's(28) = 28: a fixed point (1-cycle)' },
@@ -26,7 +29,8 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: '💕 Amicable',
+    label: 'Amicable',
+    mark: 'bg-theme-amicable',
     cases: [
       { value: 220, tooltip: 'Amicable with 284 (2-cycle)' },
       { value: 284, tooltip: 'Amicable with 220 (2-cycle)' },
@@ -35,14 +39,15 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: '🔗 Sociable',
+    label: 'Sociable',
+    mark: 'bg-theme-sociable',
     cases: [
       { value: 12496, tooltip: 'Enters a 5-cycle' },
       { value: 14316, tooltip: 'Enters a 28-cycle' },
     ],
   },
   {
-    label: '🔬 Lehmer Five (open-ended; truncated at 10¹²)',
+    label: 'Nobody knows how these end',
     cases: [
       { value: 276, tooltip: 'Fate unknown; exceeds 10¹² after 57 steps' },
       { value: 552, tooltip: 'Fate unknown; exceeds 10¹² after 62 steps' },
@@ -52,7 +57,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: '🧗 Long climbers',
+    label: 'Climb high',
     cases: [
       { value: 138, tooltip: 'Peaks near 1.8×10¹¹ and terminates after 178 steps' },
       { value: 840, tooltip: 'Climbs fast; exceeds 10¹² after 29 steps (truncated here)' },
@@ -79,15 +84,17 @@ export function SpecialCases() {
 
   return (
     <Panel
-      title="✨ Try Special Cases"
+      title="Famous numbers"
       storageKey="alyqon:specialCasesExpanded"
-      className="border-0"
       contentClassName="space-y-3"
     >
       {CATEGORIES.map((category) => (
         <div key={category.label}>
-          <div className="text-xs font-medium theme-muted mb-2">{category.label}</div>
-          <div className="flex flex-wrap gap-2">
+          <div className="mb-1.5 flex items-center gap-2 text-sm theme-muted">
+            {category.mark && <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${category.mark}`} />}
+            {category.label}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
             {category.cases.map((item) => {
               const isSelected = selected.includes(item.value);
               return (
@@ -98,7 +105,7 @@ export function SpecialCases() {
                   disabled={isComputing}
                   aria-pressed={isSelected}
                   title={`${item.tooltip}. ${isSelected ? 'Click to remove from graph.' : 'Click to compute.'}`}
-                  className="theme-chip-toggle px-3 py-1.5 rounded-lg text-sm font-mono font-medium transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="theme-chip-toggle rounded-md px-2.5 py-1 text-sm tabular-nums disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {item.value.toLocaleString()}
                 </button>
