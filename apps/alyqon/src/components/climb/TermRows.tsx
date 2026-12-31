@@ -13,11 +13,13 @@ interface TermRowsProps {
   terms: readonly ClimbTerm[];
   /** Selected step, when it is in this block */
   selected: number | null;
+  /** The one row reachable with Tab, when it is in this block. The chart moves step by step. */
+  tabStop: number | null;
   onSelect: (step: number) => void;
 }
 
 export const TermRows = memo(
-  function TermRows({ firstStep, terms, selected, onSelect }: TermRowsProps) {
+  function TermRows({ firstStep, terms, selected, tabStop, onSelect }: TermRowsProps) {
     return (
       <tbody>
         {terms.map((term, i) => {
@@ -27,11 +29,16 @@ export const TermRows = memo(
               key={step}
               data-step={step}
               onClick={() => onSelect(step)}
-              aria-selected={step === selected}
               className={`cursor-pointer border-t theme-border align-top hover:bg-theme-hover ${step === selected ? 'bg-theme-hover' : ''}`}
             >
               <td className="py-1.5 pl-3">
-                <button type="button" className="font-mono theme-primary underline-offset-2 hover:underline" aria-label={`Show step ${step}`}>
+                <button
+                  type="button"
+                  tabIndex={step === tabStop ? 0 : -1}
+                  aria-label={`Show step ${step}`}
+                  aria-current={step === selected ? 'step' : undefined}
+                  className="font-mono theme-primary underline-offset-2 hover:underline"
+                >
                   {step}
                 </button>
               </td>
@@ -49,5 +56,5 @@ export const TermRows = memo(
       </tbody>
     );
   },
-  (a, b) => a.terms.length === b.terms.length && a.terms[0] === b.terms[0] && a.selected === b.selected
+  (a, b) => a.terms.length === b.terms.length && a.terms[0] === b.terms[0] && a.selected === b.selected && a.tabStop === b.tabStop
 );

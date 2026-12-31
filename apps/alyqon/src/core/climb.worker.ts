@@ -4,18 +4,23 @@
 
 import { climbStep, findDriver } from '@sequentyol/math';
 import { log10Big, PROVEN_PRIME_LIMIT } from './climbMath';
-import type { ClimbEnd, ClimbMessage, ClimbRequest } from './climbProtocol';
+import type { ClimbMessage, ClimbRequest } from './climbProtocol';
 
 function post(message: ClimbMessage): void {
   postMessage(message);
 }
 
-function climb({ value: first, seen: earlier, maxTerms, budgetMs }: ClimbRequest): ClimbEnd {
+function climb({ value: first, seen: earlier, maxTerms, budgetMs }: ClimbRequest): void {
   const seen = new Set(earlier);
   let value = first;
   for (let i = 0; i < maxTerms; i++) {
     const step = climbStep(value, budgetMs);
-    if (!step) return 'hard';
+    if (!step) {
+      post({ type: 'end', end: 'hard' });
+      return;
+    }
+    seen.add(value);
+    const end = step.next === 0n ? 'ended' : seen.has(step.next) ? 'loop' : i === maxTerms - 1 ? 'paused' : null;
     post({
       type: 'term',
       term: {
@@ -24,15 +29,13 @@ function climb({ value: first, seen: earlier, maxTerms, budgetMs }: ClimbRequest
         height: log10Big(value),
         probable: step.factors.some(([prime]) => prime >= PROVEN_PRIME_LIMIT),
       },
+      end,
     });
-    if (step.next === 0n) return 'ended';
-    seen.add(value);
-    if (seen.has(step.next)) return 'loop';
+    if (end) return;
     value = step.next;
   }
-  return 'paused';
 }
 
 addEventListener('message', (event: MessageEvent<ClimbRequest>) => {
-  post({ type: 'end', end: climb(event.data) });
+  climb(event.data);
 });

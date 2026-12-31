@@ -10,6 +10,7 @@ function pickSnapshot(state: PersistedSnapshot): PersistedSnapshot {
   return {
     graph: state.graph,
     heads: state.heads,
+    unrestoredHeads: state.unrestoredHeads,
     truncatedSequences: state.truncatedSequences,
     selectedSpecialCases: state.selectedSpecialCases,
     reachabilityFilter: state.reachabilityFilter,
@@ -29,6 +30,7 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
     set({
       graph,
       heads,
+      unrestoredHeads: state.unrestoredHeads.filter((h) => h !== n),
       longestSequence: longestFromHeads(heads, buildOutgoing(graph.edges)),
       truncatedSequences: state.truncatedSequences.filter((t) => headSet.has(t.startValue)),
       lastSequence: state.lastSequence?.chain[0] === n ? null : state.lastSequence,
@@ -42,7 +44,6 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
   const clearGraph = () => {
     set({
       ...emptySnapshot(),
-      unrestoredHeads: [],
       lastSequence: null,
       highlightedSequence: null,
       selectedNode: null,
@@ -57,7 +58,7 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
     set({
       graph: parsed.graph,
       heads: parsed.heads,
-      unrestoredHeads: [],
+      unrestoredHeads: parsed.unrestoredHeads,
       longestSequence: longestFromHeads(parsed.heads, buildOutgoing(parsed.graph.edges)),
       truncatedSequences: [],
       reachabilityFilter: null,

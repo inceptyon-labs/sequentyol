@@ -9,6 +9,10 @@ import { TermRows } from './TermRows';
 const BLOCK_ROWS = 50;
 const NEAR_BOTTOM_PX = 80;
 
+/** The step, when it is in the block that starts at `from`. */
+const within = (from: number, step: number | null) =>
+  step !== null && step >= from && step < from + BLOCK_ROWS ? step : null;
+
 export function ClimbSidebar() {
   const terms = useClimbStore((s) => s.terms);
   const selected = useClimbStore((s) => s.selectedStep);
@@ -97,7 +101,8 @@ export function ClimbSidebar() {
                 key={block.from}
                 firstStep={block.from}
                 terms={block.terms}
-                selected={selected !== null && selected >= block.from && selected < block.from + BLOCK_ROWS ? selected : null}
+                selected={within(block.from, selected)}
+                tabStop={within(block.from, selected ?? terms.length - 1)}
                 onSelect={setSelectedStep}
               />
             ))}

@@ -16,8 +16,8 @@ function parseNode(raw: unknown): ANode | null {
   if (!isRecord(raw)) return null;
   const id = raw.id;
   const value = raw.value ?? id;
-  if (typeof id !== 'number' || !Number.isFinite(id)) return null;
-  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0) return null;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) return null;
   const node: ANode = { id, value };
   if (typeof raw.s === 'number' && Number.isFinite(raw.s)) node.s = raw.s;
   if (typeof raw.class === 'string' && (CLASSIFICATIONS as readonly string[]).includes(raw.class)) {

@@ -44,6 +44,8 @@ export interface FocusRequest {
 export interface PersistedSnapshot {
   graph: AliquotGraph;
   heads: number[];
+  /** Start values not in the graph yet, left out by a cancelled restore, or added in another tab. They stay saved. */
+  unrestoredHeads: readonly number[];
   truncatedSequences: IncompleteSequence[];
   selectedSpecialCases: number[];
   reachabilityFilter: number | null;
@@ -68,8 +70,6 @@ export interface GraphSlice extends PersistedSnapshot {
   computeRange: (start: number, end: number, options?: { magicNumber?: number | null }) => Promise<void>;
   /** Rebuilds the graph for previously computed start values. */
   restoreHeads: (heads: readonly number[]) => Promise<void>;
-  /** Saved start values not in the graph yet, or left out by a cancelled restore. They stay saved. */
-  unrestoredHeads: readonly number[];
   cancelCompute: () => void;
   removeSequence: (n: number) => void;
   clearGraph: () => void;

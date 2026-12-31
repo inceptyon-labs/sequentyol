@@ -53,6 +53,10 @@ export function runClimb(request: ClimbRequest, { onTerms, onEnd }: ClimbHandler
       return;
     }
     batch.push(event.data.term);
+    if (event.data.end) {
+      finish(event.data.end);
+      return;
+    }
     timer ??= window.setTimeout(flush, BATCH_MS);
   };
   worker.onerror = () => finish('failed');

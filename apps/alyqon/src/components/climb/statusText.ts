@@ -14,12 +14,17 @@ interface ClimbSnapshot {
   readonly budgetLevel: number;
 }
 
+const caveat = (terms: readonly ClimbTerm[]): string =>
+  terms.some((term) => term.probable) ? ' Some steps use probable primes, so this is not a proof.' : '';
+
 function loopText(terms: readonly ClimbTerm[]): string {
   const loop = findLoop(terms) ?? [];
   const names = loop.map(describeNumber);
-  if (loop.length === 1) return `Reached ${names[0]}, a perfect number. The next number is ${names[0]} again, forever.`;
-  if (loop.length === 2) return `Reached ${names[0]} and ${names[1]}, a pair of amicable numbers. They lead to each other forever.`;
-  return `Reached a loop of ${loop.length} sociable numbers at ${names[0]}. It repeats forever.`;
+  if (loop.length === 1) return `Reached ${names[0]}, a perfect number. The next number is ${names[0]} again, forever.${caveat(terms)}`;
+  if (loop.length === 2) {
+    return `Reached ${names[0]} and ${names[1]}, a pair of amicable numbers. They lead to each other forever.${caveat(terms)}`;
+  }
+  return `Reached a loop of ${loop.length} sociable numbers at ${names[0]}. It repeats forever.${caveat(terms)}`;
 }
 
 export function statusText({ start, terms, pending, status, budgetLevel }: ClimbSnapshot): string {
@@ -35,10 +40,8 @@ export function statusText({ start, terms, pending, status, budgetLevel }: Climb
       return `Step ${terms.length.toLocaleString()} is hard: it is ${describeNumber(pending ?? 0n)}, and ${formatDuration(budgetMs(budgetLevel))} was not enough to find its factors. ${unsolved}`;
     case 'paused':
       return `Paused after ${terms.length.toLocaleString()} numbers. ${unsolved}`;
-    case 'ended': {
-      const caveat = terms.some((term) => term.probable) ? ' Some steps use probable primes, so this is not a proof.' : '';
-      return `Reached 1 at step ${(terms.length - 1).toLocaleString()}. The next number is 0, so the sequence ends.${caveat}`;
-    }
+    case 'ended':
+      return `Reached 1 at step ${(terms.length - 1).toLocaleString()}. The next number is 0, so the sequence ends.${caveat(terms)}`;
     case 'loop':
       return loopText(terms);
     case 'failed':

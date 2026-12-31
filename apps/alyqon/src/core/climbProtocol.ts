@@ -17,4 +17,7 @@ export interface ClimbRequest {
 /** hard: a term ran out of time. paused: maxTerms reached. */
 export type ClimbEnd = 'ended' | 'loop' | 'hard' | 'paused' | 'failed';
 
-export type ClimbMessage = { readonly type: 'term'; readonly term: ClimbTerm } | { readonly type: 'end'; readonly end: ClimbEnd };
+/** The last term carries the outcome with it, so stopping can never separate the two. */
+export type ClimbMessage =
+  | { readonly type: 'term'; readonly term: ClimbTerm; readonly end: ClimbEnd | null }
+  | { readonly type: 'end'; readonly end: ClimbEnd };

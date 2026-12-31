@@ -22,8 +22,12 @@ let worker: Worker | null = null;
 export const useFriendsStore = create<FriendsState>((set, get) => {
   // The scan needs up to 80 MB, so its worker goes away as soon as it is done.
   const close = (state: Partial<FriendsState>) => {
-    worker?.terminate();
-    worker = null;
+    if (worker) {
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+      worker = null;
+    }
     set({ scan: null, ...state });
   };
 
@@ -53,8 +57,12 @@ export const useFriendsStore = create<FriendsState>((set, get) => {
           set({ scan: { limit, fraction: event.data.fraction } });
           return;
         }
-        const { loops, added } = mergeLoops(get().book.loops, event.data.loops);
-        update({ scannedLimit: Math.max(limit, get().book.scannedLimit), loops }, added);
+        const { book } = get();
+        // Another tab may have scanned further since this one loaded.
+        const saved = loadBook();
+        const known = mergeLoops(book.loops, saved.loops).loops;
+        const { loops, added } = mergeLoops(known, event.data.loops);
+        update({ scannedLimit: Math.max(limit, book.scannedLimit, saved.scannedLimit), loops }, added);
       };
       worker.postMessage(limit);
     },

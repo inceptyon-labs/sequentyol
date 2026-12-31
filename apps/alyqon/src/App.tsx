@@ -3,8 +3,8 @@
  * Visual explorer for aliquot sums and iterative sequences
  */
 
-import { lazy, Suspense, useRef } from 'react';
-import { Footer, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { lazy, useRef } from 'react';
+import { Footer, LazyView, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import { SequencePanel } from './components/SequencePanel';
 import { SettingsPanel } from './components/SettingsPanel';
 import { NodeModal } from './components/NodeModal';
@@ -91,9 +91,9 @@ function App() {
           >
             {view === 'climb' ? (
               <aside className="h-full" aria-label="Climb table">
-                <Suspense fallback={null}>
+                <LazyView>
                   <ClimbSidebar />
-                </Suspense>
+                </LazyView>
               </aside>
             ) : (
               <aside className="h-full overflow-y-auto overflow-x-hidden p-6" aria-label="Controls">
@@ -124,14 +124,14 @@ function App() {
               view === 'graph' ? 'flex' : 'hidden'
             }`}
           >
-            <Suspense fallback={null}>
+            <LazyView>
               <GraphView />
-            </Suspense>
+            </LazyView>
           </div>
         )}
         {view !== 'graph' && (
           <div className="order-first lg:order-none lg:flex-1 min-w-0 lg:min-h-0 flex flex-col p-3 lg:p-4">
-            <Suspense fallback={null}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</Suspense>
+            <LazyView key={view}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</LazyView>
           </div>
         )}
       </main>

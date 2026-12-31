@@ -42,6 +42,11 @@ export function appendHeads(current: readonly number[], additions: readonly numb
   return Array.from(set);
 }
 
+function without(current: readonly number[], removed: readonly number[]): number[] {
+  const gone = new Set(removed);
+  return current.filter((h) => !gone.has(h));
+}
+
 function longer(current: LongestSequence | null, startValue: number, length: number): LongestSequence {
   return !current || length > current.length ? { startValue, length } : current;
 }
@@ -131,7 +136,8 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
     set({
       ...(heads.length > 0 ? { graph } : {}),
       heads: appendHeads(state.heads, heads),
-      ...(restoring ? { unrestoredHeads: restoring.slice(processed) } : {}),
+      // Another tab may have added numbers since the restore began, so only drop what was rebuilt.
+      ...(restoring ? { unrestoredHeads: without(state.unrestoredHeads, restoring.slice(0, processed)) } : {}),
       truncatedSequences: appendIncomplete(state.truncatedSequences, incomplete),
       longestSequence: longest,
       isComputing: false,

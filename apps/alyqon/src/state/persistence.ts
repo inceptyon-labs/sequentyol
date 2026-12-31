@@ -21,6 +21,7 @@ export function serializeSnapshot(snapshot: PersistedSnapshot): string {
     nodes: Array.from(snapshot.graph.nodes.values()),
     edges: snapshot.graph.edges,
     heads: snapshot.heads,
+    unrestoredHeads: encodeHeads(snapshot.unrestoredHeads),
     truncatedSequences: snapshot.truncatedSequences,
     selectedSpecialCases: snapshot.selectedSpecialCases,
     reachabilityFilter: snapshot.reachabilityFilter,
@@ -78,6 +79,7 @@ export function parseSnapshot(json: string): PersistedSnapshot | null {
   return {
     graph,
     heads: heads.length > 0 ? heads : deriveHeads(graph),
+    unrestoredHeads: decodeHeads(data.unrestoredHeads, MAX_HEAD),
     truncatedSequences: parseIncomplete(data.truncatedSequences),
     selectedSpecialCases: numberArray(data.selectedSpecialCases),
     reachabilityFilter,
@@ -89,6 +91,7 @@ export function emptySnapshot(): PersistedSnapshot {
   return {
     graph: createGraph(),
     heads: [],
+    unrestoredHeads: [],
     truncatedSequences: [],
     selectedSpecialCases: [],
     reachabilityFilter: null,

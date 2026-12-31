@@ -8,7 +8,7 @@ import { useClimbStore } from './climbStore';
 import { createComputeActions } from './computeActions';
 import { createGraphActions } from './graphActions';
 import { readLink } from './links';
-import { emptySnapshot, loadSaved, schedulePersist } from './persistence';
+import { emptySnapshot, GRAPH_STORAGE_KEY, loadSaved, parseSaved, schedulePersist } from './persistence';
 import type { AlyqonStore } from './types';
 
 export type { Notice, IncompleteSequence, LongestSequence, HighlightedSequence } from './types';
@@ -116,8 +116,12 @@ void useStore
   .restoreHeads(saved.heads)
   .then(async () => {
     // Computing clears the notice, which may say that the restore was cancelled.
-    const { computeSequence, focusNode, notice } = useStore.getState();
-    if (link.n !== null && (await computeSequence(link.n))) focusNode(link.n);
+    const { graph, heads, computeSequence, focusNode, notice } = useStore.getState();
+    if (link.n !== null) {
+      // Computing would turn a number that is only part of another sequence into a saved start.
+      const passedThrough = graph.nodes.has(link.n) && !heads.includes(link.n);
+      if (passedThrough || (await computeSequence(link.n))) focusNode(link.n);
+    }
     useStore.setState({ pendingLink: null, notice: useStore.getState().notice ?? notice });
   });
 
@@ -125,7 +129,22 @@ if (link.climb !== null) useClimbStore.getState().begin(link.climb);
 
 const SAVED_KEYS = ['heads', 'unrestoredHeads', 'selectedSpecialCases', 'reachabilityFilter'] as const;
 
+/** True while adding another tab's numbers, which are saved already. */
+let absorbing = false;
+
+window.addEventListener('storage', (event) => {
+  if (event.key !== GRAPH_STORAGE_KEY || !event.newValue) return;
+  const { heads, unrestoredHeads } = useStore.getState();
+  const known = new Set([...heads, ...unrestoredHeads]);
+  const added = parseSaved(event.newValue)?.heads.filter((h) => !known.has(h)) ?? [];
+  if (added.length === 0) return;
+  absorbing = true;
+  useStore.setState({ unrestoredHeads: [...unrestoredHeads, ...added] });
+  absorbing = false;
+});
+
 useStore.subscribe((state, previous) => {
+  if (absorbing) return;
   if (!SAVED_KEYS.some((key) => state[key] !== previous[key])) return;
   schedulePersist({
     heads: [...state.heads, ...state.unrestoredHeads],

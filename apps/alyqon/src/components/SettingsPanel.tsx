@@ -58,7 +58,9 @@ export function SettingsPanel() {
     file
       .text()
       .then((text) => {
-        if (importGraphData(text)) setNotice({ kind: 'info', text: 'Graph imported.' });
+        // A range started while the file was loading would overwrite the import.
+        if (useStore.getState().isComputing) setNotice({ kind: 'error', text: 'Wait for the calculation to finish, then import again.' });
+        else if (importGraphData(text)) setNotice({ kind: 'info', text: 'Graph imported.' });
         else setNotice({ kind: 'error', text: 'Failed to import graph: invalid format.' });
       })
       .catch(() => setNotice({ kind: 'error', text: 'Failed to read file.' }));
