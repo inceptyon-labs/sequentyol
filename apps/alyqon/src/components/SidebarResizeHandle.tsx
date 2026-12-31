@@ -73,9 +73,6 @@ export function SidebarResizeHandle({ width, min, max, onResize, getLeft }: Side
           dragging ? 'bg-theme-primary' : 'bg-transparent group-hover:bg-theme-primary group-focus-visible:bg-theme-primary'
         }`}
       />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-14 rounded-full bg-theme-primary opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60 transition-opacity flex items-center justify-center">
-        <div className="w-0.5 h-7 rounded-full bg-theme-panel" />
-      </div>
     </div>
   );
 }

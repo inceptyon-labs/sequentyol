@@ -12,6 +12,7 @@ import { ComputePanel } from './components/ComputePanel';
 import { NoticeBanner } from './components/NoticeBanner';
 import { SpecialCases } from './components/SpecialCases';
 import { SidebarResizeHandle } from './components/SidebarResizeHandle';
+import { SidebarTab } from './components/SidebarTab';
 import { ViewSwitch } from './components/ViewSwitch';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useUrlSync } from './hooks/useUrlSync';
@@ -107,6 +108,8 @@ function App() {
               />
             </div>
           )}
+
+          {isDesktop && view !== 'friends' && <SidebarTab open={sidebarOpen} left={sidebarWidth} onToggle={toggleSidebar} />}
 
           {/* The graph stays mounted once opened, so its layout survives a visit to another view. */}
           {graphOpened.current && (
