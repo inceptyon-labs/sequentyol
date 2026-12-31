@@ -53,7 +53,8 @@ interface BatchInput {
   total: number;
   /** Keep only sequences that reach this value */
   magic?: number | null;
-  restoring?: boolean;
+  /** Saved start values being rebuilt; whatever is not reached stays in `unrestoredHeads` */
+  restoring?: readonly number[];
 }
 
 export function createComputeActions(set: StoreSet, get: StoreGet) {
@@ -91,7 +92,7 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
    * Computes many sequences in short slices. The graph is published once at
    * the end: every publish restarts the layout, which costs far more than the maths.
    */
-  const runBatch = async ({ values, total, magic = null, restoring = false }: BatchInput) => {
+  const runBatch = async ({ values, total, magic = null, restoring }: BatchInput) => {
     cancelRequested = false;
     const graph = cloneGraph(get().graph);
     const heads: number[] = [];
@@ -100,7 +101,7 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
     let lastResult: SequenceResult | null = null;
     let processed = 0;
 
-    const progress = () => set({ rangeProgress: { processed, total, included: heads.length, restoring } });
+    const progress = () => set({ rangeProgress: { processed, total, included: heads.length, restoring: !!restoring } });
     set({ isComputing: true, notice: null });
     progress();
 
@@ -130,6 +131,7 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
     set({
       ...(heads.length > 0 ? { graph } : {}),
       heads: appendHeads(state.heads, heads),
+      ...(restoring ? { unrestoredHeads: restoring.slice(processed) } : {}),
       truncatedSequences: appendIncomplete(state.truncatedSequences, incomplete),
       longestSequence: longest,
       isComputing: false,
@@ -176,12 +178,12 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
 
   const restoreHeads = async (heads: readonly number[]): Promise<void> => {
     if (heads.length === 0 || get().isComputing) return;
-    const { processed, cancelled } = await runBatch({ values: heads, total: heads.length, restoring: true });
+    const { processed, cancelled } = await runBatch({ values: heads, total: heads.length, restoring: heads });
     if (cancelled) {
       set({
         notice: {
           kind: 'warning',
-          text: `Stopped restoring. Kept ${processed.toLocaleString()} of ${heads.length.toLocaleString()} saved numbers.`,
+          text: `Showing ${processed.toLocaleString()} of ${heads.length.toLocaleString()} saved numbers. The rest are still saved; reload to restore them.`,
         },
       });
     }

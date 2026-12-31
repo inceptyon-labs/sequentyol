@@ -4,10 +4,12 @@
  */
 
 import { create } from 'zustand';
+import { useClimbStore } from './climbStore';
 import { createComputeActions } from './computeActions';
 import { createGraphActions } from './graphActions';
+import { readLink } from './links';
 import { emptySnapshot, loadSaved, schedulePersist } from './persistence';
-import type { AlyqonStore, SavedState } from './types';
+import type { AlyqonStore } from './types';
 
 export type { Notice, IncompleteSequence, LongestSequence, HighlightedSequence } from './types';
 
@@ -27,6 +29,7 @@ function loadSidebarWidth(): number {
 }
 
 const saved = loadSaved();
+const link = readLink();
 
 export const useStore = create<AlyqonStore>((set, get) => {
   const compute = createComputeActions(set, get);
@@ -35,6 +38,7 @@ export const useStore = create<AlyqonStore>((set, get) => {
   return {
     // Graph slice
     ...emptySnapshot(),
+    unrestoredHeads: saved.heads,
     selectedSpecialCases: saved.selectedSpecialCases,
     reachabilityFilter: saved.reachabilityFilter,
     lastSequence: null,
@@ -78,8 +82,19 @@ export const useStore = create<AlyqonStore>((set, get) => {
       const nonce = (get().focusRequest?.nonce ?? 0) + 1;
       set({ selectedNode: node, modalOpen: false, focusRequest: { id, nonce }, notice: null });
     },
+    pendingLink: link.n,
+    openNumber: async (n) => {
+      set({ view: 'graph', modalOpen: false });
+      if (get().isComputing) {
+        set({ notice: { kind: 'warning', text: 'Wait for the current computation to finish, then try again.' } });
+      } else if (await get().computeSequence(n)) {
+        get().focusNode(n);
+      }
+    },
 
     // UI slice
+    view: link.view,
+    setView: (view) => set({ view }),
     sidebarWidth: loadSidebarWidth(),
     sidebarOpen: true,
     setSidebarWidth: (width) => {
@@ -96,16 +111,24 @@ export const useStore = create<AlyqonStore>((set, get) => {
 });
 
 // Small graphs finish inside the first slice, before React mounts.
-void useStore.getState().restoreHeads(saved.heads);
+void useStore
+  .getState()
+  .restoreHeads(saved.heads)
+  .then(async () => {
+    // Computing clears the notice, which may say that the restore was cancelled.
+    const { computeSequence, focusNode, notice } = useStore.getState();
+    if (link.n !== null && (await computeSequence(link.n))) focusNode(link.n);
+    useStore.setState({ pendingLink: null, notice: useStore.getState().notice ?? notice });
+  });
 
-const SAVED_KEYS: ReadonlyArray<keyof SavedState> = ['heads', 'selectedSpecialCases', 'reachabilityFilter'];
+if (link.climb !== null) useClimbStore.getState().begin(link.climb);
+
+const SAVED_KEYS = ['heads', 'unrestoredHeads', 'selectedSpecialCases', 'reachabilityFilter'] as const;
 
 useStore.subscribe((state, previous) => {
-  // A half-finished restore must never overwrite the full list of start values.
-  if (state.rangeProgress?.restoring) return;
   if (!SAVED_KEYS.some((key) => state[key] !== previous[key])) return;
   schedulePersist({
-    heads: state.heads,
+    heads: [...state.heads, ...state.unrestoredHeads],
     selectedSpecialCases: state.selectedSpecialCases,
     reachabilityFilter: state.reachabilityFilter,
   });

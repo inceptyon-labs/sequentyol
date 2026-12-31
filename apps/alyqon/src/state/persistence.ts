@@ -139,19 +139,35 @@ export function loadSaved(): SavedState {
   } catch {
     // Storage unavailable: start empty.
   }
-  return saved ?? { heads: [], selectedSpecialCases: [], reachabilityFilter: null };
+  saved ??= { heads: [], selectedSpecialCases: [], reachabilityFilter: null };
+  lastSaved = serializeSaved(saved);
+  return saved;
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let pending: SavedState | null = null;
+/** Skipping unchanged saves keeps a tab that only restored from overwriting another tab's edits. */
+let lastSaved = '';
+
+function flush(): void {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!pending) return;
+  const json = serializeSaved(pending);
+  pending = null;
+  if (json === lastSaved) return;
+  try {
+    localStorage.setItem(GRAPH_STORAGE_KEY, json);
+    lastSaved = json;
+  } catch {
+    // Storage unavailable: the graph stays in memory.
+  }
+}
+
+if (typeof window !== 'undefined') window.addEventListener('pagehide', flush);
 
 export function schedulePersist(saved: SavedState): void {
+  pending = saved;
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    try {
-      localStorage.setItem(GRAPH_STORAGE_KEY, serializeSaved(saved));
-    } catch {
-      // Storage unavailable: the graph stays in memory.
-    }
-  }, SAVE_DEBOUNCE_MS);
+  saveTimer = setTimeout(flush, SAVE_DEBOUNCE_MS);
 }

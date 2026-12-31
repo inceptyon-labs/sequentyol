@@ -42,6 +42,7 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
   const clearGraph = () => {
     set({
       ...emptySnapshot(),
+      unrestoredHeads: [],
       lastSequence: null,
       highlightedSequence: null,
       selectedNode: null,
@@ -56,6 +57,7 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
     set({
       graph: parsed.graph,
       heads: parsed.heads,
+      unrestoredHeads: [],
       longestSequence: longestFromHeads(parsed.heads, buildOutgoing(parsed.graph.edges)),
       truncatedSequences: [],
       reachabilityFilter: null,

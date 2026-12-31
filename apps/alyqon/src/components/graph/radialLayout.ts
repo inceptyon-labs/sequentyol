@@ -91,4 +91,7 @@ function place(node: GraphNode | undefined, angle: number, radius: number): void
   node.y = Math.sin(angle) * radius;
   node.vx = 0;
   node.vy = 0;
+  // A node still held by a drag would snap back to the pointer.
+  node.fx = undefined;
+  node.fy = undefined;
 }

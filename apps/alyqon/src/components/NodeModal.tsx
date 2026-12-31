@@ -3,8 +3,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react';
-import { Badge, useFocusTrap } from '@sequentyol/ui';
+import { Badge, Button, ShareButton, useFocusTrap } from '@sequentyol/ui';
 import { getNumberProperties, primeFactorization, properDivisors } from '@sequentyol/math';
+import { useOpenClimb } from '../hooks/useOpenClimb';
+import { MAX_SEQUENCE_VALUE } from '../state/computeActions';
+import { graphLink } from '../state/links';
 import { useStore } from '../state/store';
 import type { ANode } from '../core/graph';
 
@@ -45,6 +48,7 @@ function NodeDialog({ node }: { node: ANode }) {
   const closeModal = useStore((s) => s.closeModal);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openClimb = useOpenClimb();
 
   const { value, s, class: classification, flags } = node;
 
@@ -111,6 +115,15 @@ function NodeDialog({ node }: { node: ANode }) {
             {properties?.isPrime && <Badge variant="primary">Prime</Badge>}
             {properties?.isColossallyAbundant && <Badge variant="colossally-abundant">Colossally Abundant</Badge>}
           </div>
+
+          {value > 0 && (
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Button size="sm" variant="secondary" onClick={() => openClimb(value)}>
+                Climb from here
+              </Button>
+              {value <= MAX_SEQUENCE_VALUE && <ShareButton url={graphLink(value)} />}
+            </div>
+          )}
 
           {properties && (
             <section>

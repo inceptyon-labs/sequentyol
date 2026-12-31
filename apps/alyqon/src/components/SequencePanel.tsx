@@ -3,9 +3,11 @@
  */
 
 import { useMemo, type ComponentProps } from 'react';
-import { Badge, Panel } from '@sequentyol/ui';
+import { Badge, Button, Panel, ShareButton } from '@sequentyol/ui';
+import { graphLink } from '../state/links';
 import { useStore } from '../state/store';
 import { analyzeSequence, type SequenceOutcome } from '@sequentyol/math';
+import { useOpenClimb } from '../hooks/useOpenClimb';
 import { SequenceChain } from './SequenceChain';
 
 type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;
@@ -39,6 +41,8 @@ export function SequencePanel() {
   const reachabilityFilter = useStore((s) => s.reachabilityFilter);
   const highlightedSequence = useStore((s) => s.highlightedSequence);
 
+  const openClimb = useOpenClimb();
+
   const analysis = useMemo(() => (lastSequence ? analyzeSequence(lastSequence) : null), [lastSequence]);
 
   return (
@@ -63,6 +67,14 @@ export function SequencePanel() {
                   <span className="font-mono font-semibold theme-primary">{entry.startValue.toLocaleString()}</span>
                   <span className="text-xs theme-muted">{REASON_LABEL[entry.reason]} →</span>
                   <span className="font-mono text-xs theme-error">{entry.lastValue.toLocaleString()}</span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => openClimb(entry.startValue)}
+                    aria-label={`Climb on from ${entry.startValue.toLocaleString()}`}
+                  >
+                    Climb
+                  </Button>
                 </div>
               </div>
             ))}
@@ -112,15 +124,21 @@ export function SequencePanel() {
           )}
 
           {(lastSequence.truncated || lastSequence.capped) && (
-            <p className="text-xs theme-warning">
-              Stopped early: {lastSequence.truncated ? REASON_LABEL.overflow : REASON_LABEL.capped}.
-            </p>
+            <div className="space-y-2">
+              <p className="text-xs theme-warning">
+                Stopped early: {lastSequence.truncated ? REASON_LABEL.overflow : REASON_LABEL.capped}.
+              </p>
+              <Button className="w-full" onClick={() => openClimb(lastSequence.chain[0] ?? 1)}>
+                Keep going in Climb
+              </Button>
+            </div>
           )}
 
           <div>
             <div className="text-sm font-medium theme-muted mb-2">Sequence Chain</div>
             <SequenceChain chain={lastSequence.chain} cycle={lastSequence.cycle} reachabilityFilter={reachabilityFilter} />
           </div>
+          <ShareButton url={graphLink(lastSequence.chain[0] ?? 1)} />
         </Panel>
       )}
     </div>

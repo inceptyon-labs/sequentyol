@@ -108,6 +108,8 @@ function configure(
     .d3AlphaDecay(0.02)
     .d3VelocityDecay(0.3)
     .cooldownTime(COOLDOWN_MS)
+    // The default limit is too close to fit a large radial layout on a phone.
+    .minZoom(0.001)
     .onNodeClick((node) => handlersRef.current.onNodeClick(node))
     .onNodeHover((node) => handlersRef.current.onNodeHover(node))
     .onLinkClick((link) => handlersRef.current.onLinkClick(link))
@@ -120,11 +122,34 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   const hostRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<Instance | null>(null);
   const pendingFitRef = useRef(false);
+  const pendingFocusRef = useRef<number | null>(null);
   const overviewRef = useRef<Overview | null>(null);
 
   const fit = useCallback(() => {
     instanceRef.current?.zoomToFit(400, 50);
   }, []);
+
+  const centerOn = useCallback(
+    (id: number) => {
+      const fg = instanceRef.current;
+      const node = renderRef.current.nodeMap.get(id);
+      if (!fg || !node) return;
+      if (pendingFitRef.current) pendingFocusRef.current = id;
+      fg.centerAt(node.x ?? 0, node.y ?? 0, 500);
+      fg.zoom(Math.max(fg.zoom(), 2), 500);
+    },
+    [renderRef]
+  );
+
+  // A focused node would be lost in the overview of a large graph, so stay on it there.
+  const settle = useCallback(() => {
+    if (!pendingFitRef.current) return;
+    pendingFitRef.current = false;
+    const focused = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    if (overviewRef.current && focused !== null) centerOn(focused);
+    else instanceRef.current?.zoomToFit(400, 50);
+  }, [centerOn]);
 
   // Create once; StrictMode double-invoke is handled by the destructor.
   useEffect(() => {
@@ -133,19 +158,14 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     const fg: Instance = new ForceGraph<GraphNode, GraphLink>(host);
     configure(fg, renderRef, handlersRef, overviewRef);
     fg.backgroundColor(renderRef.current.colors.bg);
-    fg.onEngineStop(() => {
-      if (pendingFitRef.current) {
-        pendingFitRef.current = false;
-        fg.zoomToFit(400, 50);
-      }
-    });
+    fg.onEngineStop(settle);
     instanceRef.current = fg;
     return () => {
       fg._destructor();
       host.replaceChildren();
       instanceRef.current = null;
     };
-  }, [renderRef, handlersRef]);
+  }, [renderRef, handlersRef, settle]);
 
   // Sync data; fit once the simulation settles if nodes were added.
   // onEngineStop is the primary trigger; the timer is a fallback for
@@ -161,13 +181,9 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     fg.graphData(data);
     if (addedCount === 0) return;
     pendingFitRef.current = true;
-    const fallback = window.setTimeout(() => {
-      if (!pendingFitRef.current) return;
-      pendingFitRef.current = false;
-      fg.zoomToFit(400, 50);
-    }, COOLDOWN_MS + 400);
+    const fallback = window.setTimeout(settle, COOLDOWN_MS + 400);
     return () => window.clearTimeout(fallback);
-  }, [data, addedCount, renderRef]);
+  }, [data, addedCount, renderRef, settle]);
 
   // Size to the container and re-fit on resize.
   useEffect(() => {
@@ -194,17 +210,6 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     if (!fg) return;
     fg.zoom(fg.zoom() * factor, 300);
   }, []);
-
-  const centerOn = useCallback(
-    (id: number) => {
-      const fg = instanceRef.current;
-      const node = renderRef.current.nodeMap.get(id);
-      if (!fg || !node) return;
-      fg.centerAt(node.x ?? 0, node.y ?? 0, 500);
-      fg.zoom(Math.max(fg.zoom(), 2), 500);
-    },
-    [renderRef]
-  );
 
   const controls = useMemo<GraphControls>(
     () => ({ fit, zoomBy, centerOn, requestRedraw }),

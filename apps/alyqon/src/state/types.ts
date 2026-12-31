@@ -4,6 +4,7 @@
 
 import type { AliquotGraph, ANode } from '../core/graph';
 import type { SequenceResult } from '@sequentyol/math';
+import type { View } from './links';
 
 export interface Notice {
   kind: 'info' | 'warning' | 'error';
@@ -67,6 +68,8 @@ export interface GraphSlice extends PersistedSnapshot {
   computeRange: (start: number, end: number, options?: { magicNumber?: number | null }) => Promise<void>;
   /** Rebuilds the graph for previously computed start values. */
   restoreHeads: (heads: readonly number[]) => Promise<void>;
+  /** Saved start values not in the graph yet, or left out by a cancelled restore. They stay saved. */
+  unrestoredHeads: readonly number[];
   cancelCompute: () => void;
   removeSequence: (n: number) => void;
   clearGraph: () => void;
@@ -87,9 +90,15 @@ export interface SelectionSlice {
   closeModal: () => void;
   /** Select a node by value and ask the graph to center on it */
   focusNode: (id: number) => void;
+  /** Number from a link, waiting for the saved graph to load */
+  pendingLink: number | null;
+  /** Show the graph with this number computed and selected */
+  openNumber: (n: number) => Promise<void>;
 }
 
 export interface UiSlice {
+  view: View;
+  setView: (view: View) => void;
   sidebarWidth: number;
   sidebarOpen: boolean;
   setSidebarWidth: (width: number) => void;
