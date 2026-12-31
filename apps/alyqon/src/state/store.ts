@@ -8,7 +8,7 @@ import { useClimbStore } from './climbStore';
 import { createComputeActions } from './computeActions';
 import { createGraphActions } from './graphActions';
 import { readLink } from './links';
-import { emptySnapshot, GRAPH_STORAGE_KEY, loadSaved, parseSaved, schedulePersist } from './persistence';
+import { emptySnapshot, GRAPH_STORAGE_KEY, hasPendingSave, loadSaved, parseSaved, schedulePersist } from './persistence';
 import type { AlyqonStore } from './types';
 
 export type { Notice, IncompleteSequence, LongestSequence, HighlightedSequence } from './types';
@@ -144,7 +144,8 @@ window.addEventListener('storage', (event) => {
 });
 
 useStore.subscribe((state, previous) => {
-  if (absorbing) return;
+  // A save that is already waiting must include them, or it would erase them.
+  if (absorbing && !hasPendingSave()) return;
   if (!SAVED_KEYS.some((key) => state[key] !== previous[key])) return;
   schedulePersist({
     heads: [...state.heads, ...state.unrestoredHeads],

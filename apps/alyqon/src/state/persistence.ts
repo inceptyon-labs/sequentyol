@@ -142,15 +142,14 @@ export function loadSaved(): SavedState {
   } catch {
     // Storage unavailable: start empty.
   }
-  saved ??= { heads: [], selectedSpecialCases: [], reachabilityFilter: null };
-  lastSaved = serializeSaved(saved);
-  return saved;
+  return saved ?? { heads: [], selectedSpecialCases: [], reachabilityFilter: null };
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pending: SavedState | null = null;
-/** Skipping unchanged saves keeps a tab that only restored from overwriting another tab's edits. */
-let lastSaved = '';
+
+/** True while a change waits to be written. */
+export const hasPendingSave = (): boolean => pending !== null;
 
 function flush(): void {
   if (saveTimer) clearTimeout(saveTimer);
@@ -158,10 +157,9 @@ function flush(): void {
   if (!pending) return;
   const json = serializeSaved(pending);
   pending = null;
-  if (json === lastSaved) return;
   try {
-    localStorage.setItem(GRAPH_STORAGE_KEY, json);
-    lastSaved = json;
+    // Another tab may have written since this one last did, so compare with what is stored now.
+    if (json !== localStorage.getItem(GRAPH_STORAGE_KEY)) localStorage.setItem(GRAPH_STORAGE_KEY, json);
   } catch {
     // Storage unavailable: the graph stays in memory.
   }
