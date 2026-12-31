@@ -152,9 +152,10 @@ When working with `react-force-graph-2d`:
 ## Architecture diagram
 
 `docs/architecture.json` is the Archify spec for the system overview
-(landing, Alyqon, and Collatz apps, the Alyqon Web Worker, shared packages,
-browser storage, the Alyqon load-and-compute path, the browser trust boundary,
-Cloudflare Pages, Google Fonts, and GitHub), with file:line sources pinned to
+(the three apps, the Web Workers of Alyqon and Collatz, the landing's Pages
+worker for `/n/*`, shared packages, browser storage, the Alyqon
+load-and-compute path, the browser trust boundary, Cloudflare Pages and
+GitHub), with file:line sources pinned to
 a commit. If a change adds, removes, or rewires a top-level component,
 external service, trust boundary, or the deploy shape, update the spec after
 committing it: re-pin `meta.repository.revision` to that commit, fix the

@@ -33,7 +33,7 @@ This monorepo deploys 3 separate Cloudflare Pages projects from the same reposit
 
 ```bash
 pnpm --filter @sequentyol/landing build
-wrangler pages dev apps/landing/dist
+wrangler pages dev apps/landing/dist --compatibility-date=2026-04-01
 ```
 
 ---
