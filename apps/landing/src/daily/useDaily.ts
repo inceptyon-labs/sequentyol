@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { dayNumber, numberForDay, stepsOf } from './numberForDay';
 import { guessesOn, parseState, playGuess, shouldSave, STORAGE_KEY, type DailyState } from './dailyState';
 import { isFinished } from './guess';
+
+const CLOCK_CHECK_MS = 30_000;
 
 /** Null when storage is blocked; the game then lasts until the page closes. */
 function load(): DailyState | null {
@@ -12,11 +14,13 @@ function load(): DailyState | null {
   }
 }
 
-function save(state: DailyState): void {
+/** False when storage is full or blocked; the state then stays in memory. */
+function save(state: DailyState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch {
-    // Storage is full or blocked; the state stays in memory.
+    return false;
   }
 }
 
@@ -25,6 +29,8 @@ export function useDaily() {
   const [day, setDay] = useState(today);
   const [state, setState] = useState<DailyState>(() => load() ?? parseState(null));
 
+  const memoryOnly = useRef(false);
+
   const n = numberForDay(day);
   const answer = stepsOf(n);
   const guesses = guessesOn(state, day);
@@ -32,6 +38,7 @@ export function useDaily() {
   const inProgress = guesses.length > 0 && !finished;
 
   // A tab left open overnight moves on to the new day, unless a game is under way.
+  const untouched = guesses.length === 0;
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState !== 'visible') return;
@@ -39,25 +46,45 @@ export function useDaily() {
       setToday(now);
       if (!inProgress) setDay(now);
     };
+    // While someone is looking, only an untouched game is replaced.
+    const timer = window.setInterval(() => {
+      const now = dayNumber(new Date());
+      setToday(now);
+      if (untouched) setDay(now);
+    }, CLOCK_CHECK_MS);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('focus', refresh);
     return () => {
+      window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
     };
-  }, [inProgress]);
+  }, [inProgress, untouched]);
+
+  // Shows guesses made in another tab.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      const saved = load();
+      if (saved) setState(saved);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const guess = useCallback(
     (value: number) => {
       // Another tab may have saved since this one loaded.
-      const saved = load();
+      const saved = memoryOnly.current ? null : load();
       const usesSaved = saved !== null && shouldSave(saved, day);
       const next = playGuess(usesSaved ? saved : state, day, answer, value);
-      if (usesSaved) save(next);
+      if (usesSaved) memoryOnly.current = !save(next);
       setState(next);
     },
     [state, day, answer]
   );
 
-  return { today, day, n, answer, guesses, finished, state, guess };
+  const playToday = useCallback(() => setDay(today), [today]);
+
+  return { today, day, n, answer, guesses, finished, state, guess, playToday };
 }

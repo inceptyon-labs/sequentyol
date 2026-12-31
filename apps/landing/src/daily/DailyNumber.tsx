@@ -29,7 +29,7 @@ function Figure({ label, value }: { label: string; value: number }) {
 }
 
 export default function DailyNumber() {
-  const { today, day, n, answer, guesses, finished, state, guess } = useDaily();
+  const { today, day, n, answer, guesses, finished, state, guess, playToday } = useDaily();
   const [guessedHere, setGuessedHere] = useState(false);
   const date = DATE.format(day * DAY_MS);
   const latest = guesses[guesses.length - 1];
@@ -64,7 +64,7 @@ export default function DailyNumber() {
             <p className="text-6xl font-bold theme-heading">{formatNumber(n)}</p>
             {finished ? (
               <>
-                <DailyResult n={n} answer={answer} guesses={guesses} date={date} takeFocus={guessedHere} />
+                <DailyResult n={n} answer={answer} guesses={guesses} date={date} takeFocus={guessedHere} onNext={today > day ? playToday : null} />
                 {board}
               </>
             ) : (

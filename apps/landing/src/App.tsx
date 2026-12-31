@@ -2,8 +2,8 @@
  * Sequentyol Landing Page App
  */
 
-import { lazy, Suspense, useEffect } from 'react';
-import { ThemeSwitcher, useTheme, Footer } from '@sequentyol/ui';
+import { lazy, useEffect } from 'react';
+import { ThemeSwitcher, useTheme, Footer, LazyView } from '@sequentyol/ui';
 import { HomePage } from './HomePage';
 import { getNumberFacts } from '@sequentyol/math';
 import { applyMeta, HOME_META, MISSING_META, passportMeta } from './lib/meta';
@@ -39,12 +39,12 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1 pt-[3.75rem]">
-        <Suspense fallback={<div className="min-h-screen" />}>
+        <LazyView fallback={<div className="min-h-screen" />}>
           {route.view === 'home' && <HomePage />}
           {route.view === 'number' && <PassportPage n={route.n} />}
           {route.view === 'missing' && <MissingPage />}
           <ArrivalFocus arrival={arrival} />
-        </Suspense>
+        </LazyView>
       </main>
 
       {/* Footer */}

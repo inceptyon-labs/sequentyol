@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Button, readIntegerParam, replaceQuery } from '@sequentyol/ui';
 import { formatNumber, parseWholeNumber } from '../lib/format';
 import { getNumberFacts, MAX_PASSPORT } from '@sequentyol/math';
+import { onAddressChange } from '../lib/router';
 import { aliquotView, collatzView } from '../lib/sequences';
 import { PassportLink } from './PassportLink';
 import { SequenceCard } from './SequenceCard';
@@ -28,8 +29,10 @@ function randomNumber(current: number): number {
   return pick === current ? randomNumber(current) : pick;
 }
 
+const numberInAddress = () => readIntegerParam('n', MAX_PASSPORT) ?? DEFAULT_NUMBER;
+
 export function Hero() {
-  const [n, setN] = useState(() => readIntegerParam('n', MAX_PASSPORT) ?? DEFAULT_NUMBER);
+  const [n, setN] = useState(numberInAddress);
   const [text, setText] = useState(() => String(n));
   const typed = parseWholeNumber(text, 1, MAX_PASSPORT);
 
@@ -37,6 +40,17 @@ export function Hero() {
     setN(value);
     replaceQuery({ n: value });
   }, []);
+
+  useEffect(
+    () =>
+      onAddressChange(() => {
+        if (window.location.pathname !== '/') return;
+        const value = numberInAddress();
+        setN(value);
+        setText(String(value));
+      }),
+    []
+  );
 
   useEffect(() => {
     if (typed === null || typed === n) return;
@@ -96,7 +110,7 @@ export function Hero() {
               Type a whole number from 1 to {formatNumber(MAX_PASSPORT)}.
             </span>
           ) : (
-            <PassportLink n={n}>See all facts about {formatNumber(n)} →</PassportLink>
+            <PassportLink n={typed}>See all facts about {formatNumber(typed)} →</PassportLink>
           )}
         </p>
 

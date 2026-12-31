@@ -14,8 +14,8 @@ interface Env {
   readonly ASSETS: { fetch(input: Request | URL): Promise<Response> };
 }
 
-/** Short: the HTML names hashed files that the next deployment replaces. */
-const PAGE_CACHE = 'public, max-age=300';
+/** Like the home page: the HTML names hashed files that the next deployment replaces. */
+const PAGE_CACHE = 'public, max-age=0, must-revalidate';
 const REDIRECT_CACHE = 'public, max-age=86400';
 
 /** The site's security headers, without those that describe the original file. */

@@ -28,6 +28,16 @@ export function navigate(href: string): void {
   window.dispatchEvent(new Event(NAVIGATE));
 }
 
+/** Calls back after a link or Back/Forward changes the address. Returns the unsubscribe function. */
+export function onAddressChange(listener: () => void): () => void {
+  window.addEventListener(NAVIGATE, listener);
+  window.addEventListener('popstate', listener);
+  return () => {
+    window.removeEventListener(NAVIGATE, listener);
+    window.removeEventListener('popstate', listener);
+  };
+}
+
 interface Arrival {
   readonly route: Route;
   readonly by: 'load' | 'link' | 'history';
