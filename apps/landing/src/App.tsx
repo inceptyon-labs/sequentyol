@@ -39,7 +39,7 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1 pt-[3.75rem]">
-        <LazyView fallback={<div className="min-h-screen" />}>
+        <LazyView view={route.view} fallback={<div className="min-h-screen" />}>
           {route.view === 'home' && <HomePage />}
           {route.view === 'number' && <PassportPage n={route.n} />}
           {route.view === 'missing' && <MissingPage />}

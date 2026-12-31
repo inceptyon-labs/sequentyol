@@ -10,10 +10,21 @@ interface LazyViewProps {
   children: ReactNode;
   /** Shown while loading */
   fallback?: ReactNode;
+  /** Names what is shown. A new value clears the message, so one failed view does not block the others. */
+  view: string;
 }
 
-export class LazyView extends Component<LazyViewProps, { failed: boolean }> {
-  state = { failed: false };
+interface LazyViewState {
+  failed: boolean;
+  view: string;
+}
+
+export class LazyView extends Component<LazyViewProps, LazyViewState> {
+  state: LazyViewState = { failed: false, view: this.props.view };
+
+  static getDerivedStateFromProps({ view }: LazyViewProps, state: LazyViewState): LazyViewState | null {
+    return view === state.view ? null : { failed: false, view };
+  }
 
   static getDerivedStateFromError() {
     return { failed: true };

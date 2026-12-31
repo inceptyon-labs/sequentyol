@@ -117,7 +117,7 @@ function App() {
         )}
 
         <div className="flex-1 min-w-0 relative">
-          <LazyView>
+          <LazyView view={view}>
             <ViewComponent />
           </LazyView>
         </div>

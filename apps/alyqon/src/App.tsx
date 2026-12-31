@@ -91,7 +91,7 @@ function App() {
           >
             {view === 'climb' ? (
               <aside className="h-full" aria-label="Climb table">
-                <LazyView>
+                <LazyView view="climb">
                   <ClimbSidebar />
                 </LazyView>
               </aside>
@@ -124,14 +124,14 @@ function App() {
               view === 'graph' ? 'flex' : 'hidden'
             }`}
           >
-            <LazyView>
+            <LazyView view="graph">
               <GraphView />
             </LazyView>
           </div>
         )}
         {view !== 'graph' && (
           <div className="order-first lg:order-none lg:flex-1 min-w-0 lg:min-h-0 flex flex-col p-3 lg:p-4">
-            <LazyView key={view}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</LazyView>
+            <LazyView view={view}>{view === 'climb' ? <ClimbView /> : <FriendsView />}</LazyView>
           </div>
         )}
       </main>
