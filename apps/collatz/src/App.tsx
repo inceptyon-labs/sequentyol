@@ -43,6 +43,8 @@ function App() {
   const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
   const [drawer, setDrawer] = useState<'left' | 'right' | null>(null);
   const closeDrawer = () => setDrawer(null);
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
 
   // Never show an empty canvas on first visit.
   useEffect(() => {
@@ -85,6 +87,8 @@ function App() {
               onWidthChange={(w) => setSidebarWidth('left', w)}
               minWidth={240}
               maxWidth={420}
+              open={leftOpen}
+              onToggle={() => setLeftOpen((open) => !open)}
               drawerOpen={drawer === 'left'}
               onDrawerClose={closeDrawer}
             >
@@ -109,6 +113,8 @@ function App() {
               onWidthChange={(w) => setSidebarWidth('right', w)}
               minWidth={240}
               maxWidth={420}
+              open={rightOpen}
+              onToggle={() => setRightOpen((open) => !open)}
               drawerOpen={drawer === 'right'}
               onDrawerClose={closeDrawer}
             >

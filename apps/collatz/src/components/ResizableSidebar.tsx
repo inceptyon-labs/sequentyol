@@ -1,12 +1,12 @@
 /**
- * Resizable sidebar: a drag/keyboard separator on wide viewports,
+ * Resizable sidebar: a drag/keyboard separator and a tab to hide it on wide viewports,
  * a toggleable overlay drawer on narrow ones.
  */
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { GLIDE, useFocusTrap, useMotionReady } from '@sequentyol/ui';
+import { GLIDE, SidebarTab, useFocusTrap, useMotionReady } from '@sequentyol/ui';
 import { NARROW_VIEWPORT_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ResizableSidebarProps {
@@ -16,6 +16,9 @@ interface ResizableSidebarProps {
   readonly onWidthChange: (width: number) => void;
   readonly minWidth?: number;
   readonly maxWidth?: number;
+  /** Whether it shows on wide viewports */
+  readonly open: boolean;
+  readonly onToggle: () => void;
   readonly drawerOpen: boolean;
   readonly onDrawerClose: () => void;
   readonly children: ReactNode;
@@ -30,6 +33,8 @@ export function ResizableSidebar({
   onWidthChange,
   minWidth = 200,
   maxWidth = 500,
+  open,
+  onToggle,
   drawerOpen,
   onDrawerClose,
   children,
@@ -132,25 +137,29 @@ export function ResizableSidebar({
   }
 
   return (
-    <div ref={sidebarRef} className="relative flex-shrink-0" style={{ width }}>
-      {children}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={`Resize ${label}`}
-        aria-valuenow={width}
-        aria-valuemin={minWidth}
-        aria-valuemax={maxWidth}
-        tabIndex={0}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onKeyDown={onKeyDown}
-        className={`absolute top-0 bottom-0 w-1.5 cursor-col-resize z-10 touch-none hover:bg-theme-primary focus-visible:bg-theme-primary ${
-          side === 'left' ? 'right-0' : 'left-0'
-        } ${isResizing ? 'bg-theme-primary' : 'bg-transparent'}`}
-      />
+    <div ref={sidebarRef} className="relative flex-shrink-0" style={{ width: open ? width : 0 }}>
+      {/* Stays mounted while hidden, so typed numbers and the scroll position survive. */}
+      <div className={open ? 'h-full' : 'hidden'}>{children}</div>
+      {open && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={`Resize ${label}`}
+          aria-valuenow={width}
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          tabIndex={0}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onKeyDown={onKeyDown}
+          className={`absolute top-0 bottom-0 w-1.5 cursor-col-resize z-10 touch-none hover:bg-theme-primary focus-visible:bg-theme-primary ${
+            side === 'left' ? 'right-0' : 'left-0'
+          } ${isResizing ? 'bg-theme-primary' : 'bg-transparent'}`}
+        />
+      )}
+      <SidebarTab side={side} name={label.toLowerCase()} open={open} width={width} onToggle={onToggle} />
     </div>
   );
 }

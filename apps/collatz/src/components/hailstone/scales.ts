@@ -4,7 +4,8 @@
 
 import type { HailstoneScale } from '../../state/types';
 
-export const PADDING = { top: 44, right: 20, bottom: 48, left: 64 } as const;
+/** The right side leaves room for the sidebar tab */
+export const PADDING = { top: 44, right: 32, bottom: 48, left: 64 } as const;
 
 /** Round a rough step up to 1, 2 or 5 times a power of ten. */
 export function niceStep(rough: number): number {
