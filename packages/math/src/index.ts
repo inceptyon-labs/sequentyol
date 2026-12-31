@@ -9,3 +9,8 @@ export * from './collatzRecords';
 export * from './aliquot';
 export * from './aliquotCache';
 export * from './aliquotSequence';
+export * from './aliquotCycles';
+export * from './bigFactor';
+export * from './climb';
+export * from './collatzRules';
+export * from './numberFacts';
