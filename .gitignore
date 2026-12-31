@@ -37,3 +37,6 @@ coverage/
 
 # Archify diagram output (local, regenerated on demand)
 .archify/
+
+# Local Cloudflare runs
+.wrangler/
