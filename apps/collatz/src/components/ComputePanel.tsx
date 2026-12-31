@@ -8,15 +8,15 @@ import { ForwardControls } from './compute/ForwardControls';
 import { TreeControls } from './compute/TreeControls';
 
 export function ComputePanel() {
-  const viewMode = useCollatzStore((s) => s.viewMode);
+  const isTree = useCollatzStore((s) => s.view === 'tree');
 
   return (
     <Panel
       title="Compute"
-      description={viewMode === 'forward' ? 'Sequences from n down to 1' : 'Numbers that lead to a target'}
+      description={isTree ? 'Numbers that lead to a target' : 'Sequences from n down to 1'}
       contentClassName="space-y-4"
     >
-      {viewMode === 'forward' ? <ForwardControls /> : <TreeControls />}
+      {isTree ? <TreeControls /> : <ForwardControls />}
     </Panel>
   );
 }

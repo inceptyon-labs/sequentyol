@@ -1,5 +1,5 @@
 /**
- * Settings panel for view mode, chart type, highlighting and the legend
+ * Settings panel for the current view: axis, highlighting, tree limits and the legend
  */
 
 import { useMemo } from 'react';
@@ -21,8 +21,7 @@ import { Legend } from './settings/Legend';
 const HIGHLIGHT_MODES: readonly HighlightMode[] = ['stoppingTime', 'peak', 'none'];
 
 export function SettingsPanel() {
-  const viewMode = useCollatzStore((s) => s.viewMode);
-  const chartMode = useCollatzStore((s) => s.chartMode);
+  const view = useCollatzStore((s) => s.view);
   const highlightMode = useCollatzStore((s) => s.highlightMode);
   const showRecordHolders = useCollatzStore((s) => s.showRecordHolders);
   const hailstoneScale = useCollatzStore((s) => s.hailstoneScale);
@@ -30,57 +29,24 @@ export function SettingsPanel() {
   const treeParams = useCollatzStore((s) => s.treeParams);
   const maxTreeDepth = useCollatzStore((s) => s.maxTreeDepth);
   const maxTreeNodes = useCollatzStore((s) => s.maxTreeNodes);
-  const setViewMode = useCollatzStore((s) => s.setViewMode);
-  const setChartMode = useCollatzStore((s) => s.setChartMode);
   const setHighlightMode = useCollatzStore((s) => s.setHighlightMode);
   const setShowRecordHolders = useCollatzStore((s) => s.setShowRecordHolders);
   const setHailstoneScale = useCollatzStore((s) => s.setHailstoneScale);
   const setMaxTreeDepth = useCollatzStore((s) => s.setMaxTreeDepth);
   const setMaxTreeNodes = useCollatzStore((s) => s.setMaxTreeNodes);
 
-  const isForwardGraph = viewMode === 'forward' && chartMode === 'graph';
+  const isForwardGraph = view === 'graph';
   const legendItems = useMemo(
     () =>
-      viewMode === 'tree'
+      view === 'tree'
         ? treeLegend(treeDepthBands(treeParams?.depth ?? treeDepth))
         : forwardLegend(highlightMode, showRecordHolders),
-    [viewMode, treeParams, treeDepth, highlightMode, showRecordHolders]
+    [view, treeParams, treeDepth, highlightMode, showRecordHolders]
   );
 
   return (
     <Panel title="Settings" contentClassName="space-y-4">
-      <div className="space-y-2">
-        <span className="block text-sm font-medium theme-muted">View mode</span>
-        <SegmentedControl
-          label="View mode"
-          value={viewMode}
-          onChange={setViewMode}
-          options={[
-            { value: 'forward', label: 'Forward' },
-            { value: 'tree', label: 'Tree' },
-          ]}
-        />
-        <p className="text-xs text-theme-muted">
-          {viewMode === 'forward' ? 'Shows sequences from n down to 1' : 'Shows which numbers lead to n'}
-        </p>
-      </div>
-
-      {viewMode === 'forward' && (
-        <div className="space-y-2">
-          <span className="block text-sm font-medium theme-muted">Chart type</span>
-          <SegmentedControl
-            label="Chart type"
-            value={chartMode}
-            onChange={setChartMode}
-            options={[
-              { value: 'graph', label: 'Graph' },
-              { value: 'hailstone', label: 'Hailstone' },
-            ]}
-          />
-        </div>
-      )}
-
-      {viewMode === 'forward' && chartMode === 'hailstone' && (
+      {view === 'hailstone' && (
         <div className="space-y-2">
           <span className="block text-sm font-medium theme-muted">Value axis</span>
           <SegmentedControl
@@ -118,7 +84,7 @@ export function SettingsPanel() {
         <Switch label="Show record holders" checked={showRecordHolders} onChange={setShowRecordHolders} />
       )}
 
-      {viewMode === 'tree' && (
+      {view === 'tree' && (
         <div className="space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-sm">
@@ -160,7 +126,7 @@ export function SettingsPanel() {
         </div>
       )}
 
-      {(isForwardGraph || viewMode === 'tree') && <Legend items={legendItems} />}
+      {(isForwardGraph || view === 'tree') && <Legend items={legendItems} />}
     </Panel>
   );
 }

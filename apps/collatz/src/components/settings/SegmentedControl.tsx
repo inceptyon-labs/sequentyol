@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({
             tabIndex={selected ? 0 : -1}
             data-option={option.value}
             onClick={() => onChange(option.value)}
-            className={`flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`flex-1 px-2 sm:px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               selected ? 'theme-segmented-selected' : 'theme-segmented-option'
             }`}
           >

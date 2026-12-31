@@ -27,7 +27,7 @@ function argMax(values: readonly number[]): number {
 
 export function SequencePanel() {
   const currentSequence = useCollatzStore((s) => s.currentSequence);
-  const viewMode = useCollatzStore((s) => s.viewMode);
+  const view = useCollatzStore((s) => s.view);
   const treePath = useCollatzStore((s) => s.treePath);
   const treeRoot = useCollatzStore((s) => s.treeRoot);
 
@@ -69,7 +69,7 @@ export function SequencePanel() {
 
           <SequenceStats result={currentSequence} />
 
-          {viewMode === 'tree' && treePath && treePath.length > 1 && (
+          {view === 'tree' && treePath && treePath.length > 1 && (
             <SequenceChain
               heading={`Path to root ${treeRoot.toLocaleString()} (${treePath.length - 1} steps)`}
               values={treePath}
@@ -83,7 +83,7 @@ export function SequencePanel() {
             peakIndex={currentSequence.peakIndex}
           />
 
-          {viewMode === 'forward' && <CompareChips current={currentSequence.startValue} />}
+          {view === 'graph' && <CompareChips current={currentSequence.startValue} />}
         </>
       )}
     </Panel>

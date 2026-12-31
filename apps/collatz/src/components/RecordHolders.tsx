@@ -29,7 +29,7 @@ export function RecordHolders() {
   const baseId = useId();
 
   const selectedNode = useCollatzStore((s) => s.selectedNode);
-  const viewMode = useCollatzStore((s) => s.viewMode);
+  const isTree = useCollatzStore((s) => s.view === 'tree');
   const isComputing = useCollatzStore((s) => s.isComputing);
   const computeSequence = useCollatzStore((s) => s.computeSequence);
   const focusNode = useCollatzStore((s) => s.focusNode);
@@ -55,11 +55,11 @@ export function RecordHolders() {
   }, [selectedNode, activeTab]);
 
   const handleClick = (n: number) => {
-    if (viewMode === 'forward') {
+    if (isTree) {
+      buildTree(n);
+    } else {
       computeSequence(n);
       focusNode(n);
-    } else {
-      buildTree(n);
     }
   };
 
@@ -118,7 +118,7 @@ export function RecordHolders() {
               type="button"
               data-n={row.n}
               aria-current={selected ? 'true' : undefined}
-              disabled={isComputing && viewMode === 'forward'}
+              disabled={isComputing && !isTree}
               onClick={() => handleClick(row.n)}
               className={`w-full flex items-center justify-between px-2 py-1.5 text-sm rounded transition-colors group disabled:opacity-50 ${
                 selected ? 'bg-theme-hover ring-1 ring-theme-primary' : 'hover:bg-theme-hover'
@@ -139,7 +139,7 @@ export function RecordHolders() {
       </div>
 
       <p className="text-xs text-theme-muted italic">
-        Click a number to {viewMode === 'forward' ? 'compute its sequence' : 'build its tree'} (verified to{' '}
+        Click a number to {isTree ? 'build its tree' : 'compute its sequence'} (verified to{' '}
         {RECORDS_VERIFIED_UP_TO.toLocaleString()})
       </p>
     </Panel>

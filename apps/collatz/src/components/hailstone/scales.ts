@@ -42,6 +42,7 @@ export function logTicks(max: number, maxCount: number = 9): number[] {
 
 export function formatTick(v: number): string {
   const trim = (x: number): string => String(Number(x.toFixed(2)));
+  if (v >= 1e12) return `${trim(v / 1e12)}T`;
   if (v >= 1e9) return `${trim(v / 1e9)}B`;
   if (v >= 1e6) return `${trim(v / 1e6)}M`;
   if (v >= 1e3) return `${trim(v / 1e3)}K`;

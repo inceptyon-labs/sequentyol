@@ -4,16 +4,18 @@
 
 import type {
   CollatzResult,
+  CollatzRule,
   CollatzGraph,
   CollatzTreeNode,
+  CoralShape,
   FlatTree,
   HighlightMode,
 } from '../core';
 
 export type { HighlightMode } from '../core';
 
-export type ViewMode = 'forward' | 'tree';
-export type ChartMode = 'graph' | 'hailstone';
+export const VIEWS = ['graph', 'tree', 'hailstone', 'rules', 'coral'] as const;
+export type View = (typeof VIEWS)[number];
 export type HailstoneScale = 'log' | 'linear';
 export type SidebarSide = 'left' | 'right';
 
@@ -61,16 +63,22 @@ export interface CollatzState {
   treeParams: TreeParams | null;
 
   // UI
-  viewMode: ViewMode;
-  chartMode: ChartMode;
+  view: View;
   highlightMode: HighlightMode;
   showRecordHolders: boolean;
   hailstoneScale: HailstoneScale;
   selectedNode: number | null;
   currentSequence: CollatzResult | null;
+  /** Numbers in the race; when empty, the selected number runs alone. */
   comparedNumbers: number[];
+  /** True while the race is still as a link opened it, so it may start by itself. */
+  autoplayRace: boolean;
   focusRequest: FocusRequest | null;
   sidebarWidths: SidebarWidths;
+
+  // Rule lab and coral
+  rule: CollatzRule;
+  coral: CoralShape;
 
   // Range computation
   isComputing: boolean;
@@ -89,8 +97,7 @@ export interface CollatzState {
   selectTreeNode: (n: number) => void;
   jumpToNumber: (n: number) => void;
   focusNode: (n: number) => void;
-  setViewMode: (mode: ViewMode) => void;
-  setChartMode: (mode: ChartMode) => void;
+  setView: (view: View) => void;
   setHighlightMode: (mode: HighlightMode) => void;
   setShowRecordHolders: (show: boolean) => void;
   setHailstoneScale: (scale: HailstoneScale) => void;
@@ -100,6 +107,9 @@ export interface CollatzState {
   addCompare: (n: number) => void;
   removeCompare: (n: number) => void;
   clearCompare: () => void;
+  setRace: (numbers: readonly number[]) => void;
+  setRule: (rule: CollatzRule) => void;
+  setCoral: (shape: Partial<CoralShape>) => void;
   setSidebarWidth: (side: SidebarSide, width: number) => void;
   clearGraph: () => void;
   clearTree: () => void;

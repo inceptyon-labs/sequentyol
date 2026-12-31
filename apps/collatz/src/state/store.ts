@@ -10,12 +10,15 @@ import {
   createGraph,
   mergeSequence,
   hasStats,
+  CLASSIC_RULE,
+  DEFAULT_CORAL,
   type CollatzResult,
 } from '../core';
 import { runRangeComputation, type CancelSignal } from './rangeRunner';
 import { createTreeActions } from './treeActions';
+import { createViewActions } from './viewActions';
+import { restoreSaved } from './persistence';
 import {
-  MAX_COMPARED,
   MAX_RANGE_SPAN,
   type CollatzState,
   type FocusRequest,
@@ -55,15 +58,17 @@ export const useCollatzStore = create<CollatzState>()(
         flatTree: null,
         treePath: null,
         treeParams: null,
-        viewMode: 'forward',
-        chartMode: 'graph',
+        view: 'graph',
         highlightMode: 'stoppingTime',
         showRecordHolders: true,
         hailstoneScale: 'log',
         selectedNode: null,
         currentSequence: null,
         comparedNumbers: [],
+        autoplayRace: false,
         focusRequest: null,
+        rule: CLASSIC_RULE,
+        coral: DEFAULT_CORAL,
         sidebarWidths: { left: 288, right: 288 },
         isComputing: false,
         rangeProgress: null,
@@ -71,6 +76,7 @@ export const useCollatzStore = create<CollatzState>()(
         maxTreeNodes: 1000,
 
         ...createTreeActions(set, get, ensureSequence),
+        ...createViewActions(set, get, ensureSequence),
 
         computeSequence: (n) => {
           if (!isValidCollatzInput(n)) return null;
@@ -117,15 +123,30 @@ export const useCollatzStore = create<CollatzState>()(
             onProgress: (done, total) => set({ rangeProgress: { done, total } }),
           });
 
-          if (activeRange === signal) activeRange = null;
+          // Cleared while running: drop the result.
+          if (activeRange !== signal) {
+            set({ isComputing: false, rangeProgress: null });
+            return;
+          }
+          activeRange = null;
+
+          // Keep whatever was added while the range ran.
+          const current = get();
+          const { sequences } = output;
+          let { graph } = output;
+          for (const [n, result] of current.sequences) {
+            if (sequences.has(n)) continue;
+            sequences.set(n, result);
+            if (current.graph.nodes.has(n)) graph = mergeSequence(graph, result);
+          }
           const last = output.lastComputed;
           set({
-            graph: output.graph,
-            sequences: output.sequences,
+            graph,
+            sequences,
             isComputing: false,
             rangeProgress: null,
-            ...(last !== null
-              ? { selectedNode: last, currentSequence: output.sequences.get(last) ?? null, treePath: null }
+            ...(last !== null && current.selectedNode === state.selectedNode
+              ? { selectedNode: last, currentSequence: sequences.get(last) ?? null, treePath: null }
               : {}),
           });
         },
@@ -147,7 +168,7 @@ export const useCollatzStore = create<CollatzState>()(
         jumpToNumber: (n) => {
           if (!isValidCollatzInput(n)) return;
           const state = get();
-          if (state.viewMode === 'forward') {
+          if (state.view !== 'tree') {
             state.computeSequence(n);
           } else if (state.flatTree?.nodes.some((node) => node.id === n)) {
             state.selectTreeNode(n);
@@ -160,28 +181,16 @@ export const useCollatzStore = create<CollatzState>()(
 
         focusNode: (n) => set({ focusRequest: nextFocus(n) }),
 
-        setViewMode: (mode) => set({ viewMode: mode, treePath: null }),
-        setChartMode: (mode) => set({ chartMode: mode }),
         setHighlightMode: (mode) => set({ highlightMode: mode }),
         setShowRecordHolders: (show) => set({ showRecordHolders: show }),
         setHailstoneScale: (scale) => set({ hailstoneScale: scale }),
-
-        addCompare: (n) => {
-          if (!isValidCollatzInput(n)) return;
-          const { comparedNumbers } = get();
-          if (comparedNumbers.includes(n) || comparedNumbers.length >= MAX_COMPARED) return;
-          ensureSequence(n);
-          set({ comparedNumbers: [...comparedNumbers, n] });
-        },
-
-        removeCompare: (n) => set({ comparedNumbers: get().comparedNumbers.filter((x) => x !== n) }),
-        clearCompare: () => set({ comparedNumbers: [] }),
 
         setSidebarWidth: (side, width) =>
           set({ sidebarWidths: { ...get().sidebarWidths, [side]: Math.round(width) } }),
 
         clearGraph: () => {
           get().cancelRange();
+          activeRange = null;
           set({
             graph: createGraph(),
             sequences: new Map(),
@@ -201,8 +210,7 @@ export const useCollatzStore = create<CollatzState>()(
     {
       name: 'collatz:v1',
       partialize: (state) => ({
-        viewMode: state.viewMode,
-        chartMode: state.chartMode,
+        view: state.view,
         highlightMode: state.highlightMode,
         showRecordHolders: state.showRecordHolders,
         hailstoneScale: state.hailstoneScale,
@@ -211,6 +219,7 @@ export const useCollatzStore = create<CollatzState>()(
         maxTreeNodes: state.maxTreeNodes,
         sidebarWidths: state.sidebarWidths,
       }),
+      merge: (saved, current) => ({ ...current, ...restoreSaved(saved) }),
     }
   )
 );
