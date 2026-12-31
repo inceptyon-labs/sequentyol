@@ -61,15 +61,6 @@ function App() {
           about={VIEW_ABOUT[view]}
           actions={
             <>
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                className={`hidden lg:inline-flex ${view === 'friends' ? 'invisible' : ''} items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-medium theme-button-secondary`}
-                aria-pressed={sidebarOpen}
-                aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-              >
-                {sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-              </button>
               <ShareButton label={isDesktop ? 'Copy link' : 'Share'} title="Alyqon" />
               <ThemeSwitcher theme={theme} setTheme={setTheme} />
             </>
