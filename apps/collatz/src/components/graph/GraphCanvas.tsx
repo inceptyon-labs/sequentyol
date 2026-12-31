@@ -27,6 +27,9 @@ export interface GraphCanvasProps<N extends GraphNodeBase> {
 }
 
 const FIT_PADDING = 40;
+/** Warm-up ticks run synchronously, so large graphs settle on screen instead of freezing the page. */
+const WARMUP_TICKS = 50;
+const WARMUP_NODE_LIMIT = 1000;
 const replaceMode = (): 'replace' => 'replace';
 
 export function GraphCanvas<N extends GraphNodeBase>({
@@ -196,7 +199,7 @@ export function GraphCanvas<N extends GraphNodeBase>({
           backgroundColor={themeColors.bg}
           d3AlphaDecay={0.02}
           d3VelocityDecay={0.3}
-          warmupTicks={50}
+          warmupTicks={nodeCount > WARMUP_NODE_LIMIT ? 0 : WARMUP_TICKS}
           cooldownTime={cooldownTime}
         />
       )}

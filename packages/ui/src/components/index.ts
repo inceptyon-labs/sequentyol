@@ -3,3 +3,4 @@ export { Input } from './Input';
 export { Panel } from './Panel';
 export { Badge, type BadgeVariant, type BadgeSize } from './Badge';
 export { SupportButton } from './SupportButton';
+export { ShareButton } from './ShareButton';

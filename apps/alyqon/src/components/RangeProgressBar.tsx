@@ -7,6 +7,7 @@ import type { RangeProgress } from '../state/types';
 export function RangeProgressBar({ progress }: { progress: RangeProgress }) {
   const ratio = progress.total > 0 ? progress.processed / progress.total : 0;
   const percent = Math.floor(ratio * 100);
+  const title = progress.restoring ? 'Restoring your graph' : 'Range progress';
 
   return (
     <div
@@ -15,10 +16,10 @@ export function RangeProgressBar({ progress }: { progress: RangeProgress }) {
       aria-valuemin={0}
       aria-valuemax={progress.total}
       aria-valuenow={progress.processed}
-      aria-label="Range progress"
+      aria-label={title}
     >
       <div className="flex items-center justify-between text-xs font-semibold theme-muted uppercase tracking-wide">
-        <span>Range progress</span>
+        <span>{title}</span>
         <span>{percent}%</span>
       </div>
       <div className="h-2 w-full rounded-full bg-theme-border overflow-hidden">

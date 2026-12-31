@@ -7,8 +7,7 @@ import type { ThemeColors } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import {
   forwardNodeBucket,
-  predecessorInGraph,
-  successorInGraph,
+  indexNeighbors,
   type CollatzNode,
   type CollatzNodeFlags,
 } from '../core';
@@ -63,12 +62,10 @@ export function CollatzGraphView() {
     [showRecordHolders]
   );
 
+  const neighbors = useMemo(() => indexNeighbors(graph.edges), [graph]);
   const neighborsOf = useCallback(
-    (id: number) => ({
-      next: successorInGraph(graph, id),
-      prev: predecessorInGraph(graph, id),
-    }),
-    [graph]
+    (id: number) => ({ next: neighbors.next.get(id), prev: neighbors.prev.get(id) }),
+    [neighbors]
   );
 
   if (nodes.length === 0) {

@@ -2,7 +2,7 @@
  * Hover tooltip for a graph node; positioned by the parent in container coordinates.
  */
 
-import { isColossallyAbundant } from '../../core/aliquot';
+import { isColossallyAbundant } from '@sequentyol/math';
 import type { ANode } from '../../core/graph';
 
 const TOOLTIP_WIDTH = 220;

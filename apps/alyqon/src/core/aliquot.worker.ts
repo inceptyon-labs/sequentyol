@@ -3,8 +3,7 @@
  * Loaded via `new Worker(new URL('./aliquot.worker.ts', import.meta.url), { type: 'module' })`.
  */
 
-import { AliquotCache } from './cache';
-import { iterateAliquot } from './sequence';
+import { AliquotCache, iterateAliquot } from '@sequentyol/math';
 import type { WorkerRequest, WorkerResponse } from './workerProtocol';
 
 const cache = new AliquotCache();

@@ -1,11 +1,10 @@
 /**
  * Aliquot sum core algorithms
- * Divisor enumeration and primality come from @sequentyol/math; this module
- * adds the sieve-backed sigma computation and number classifications.
+ * Sieve-backed sigma computation and number classifications.
  */
 
-import { isPrime, properDivisors } from '@sequentyol/math';
-import { getPrimesUpTo } from './primes';
+import { isPrime, properDivisors } from './primes';
+import { getPrimesUpTo } from './sieve';
 
 export type Classification = 'deficient' | 'perfect' | 'abundant';
 

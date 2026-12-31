@@ -3,7 +3,8 @@
  * a toggleable overlay drawer on narrow ones.
  */
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useFocusTrap } from '@sequentyol/ui';
 import { NARROW_VIEWPORT_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ResizableSidebarProps {
@@ -34,7 +35,12 @@ export function ResizableSidebar({
   const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onDrawerClose);
+  onCloseRef.current = onDrawerClose;
+  const handleEscape = useCallback(() => onCloseRef.current(), []);
+  useFocusTrap(isNarrow && drawerOpen, drawerRef, closeRef, handleEscape);
 
   const clamp = (w: number) => Math.min(maxWidth, Math.max(minWidth, Math.round(w)));
 
@@ -44,10 +50,6 @@ export function ResizableSidebar({
       document.body.style.userSelect = '';
     };
   }, [isResizing]);
-
-  useEffect(() => {
-    if (isNarrow && drawerOpen) closeRef.current?.focus();
-  }, [isNarrow, drawerOpen]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -85,12 +87,10 @@ export function ResizableSidebar({
       <>
         <div className="fixed inset-0 z-30 bg-black/40" onClick={onDrawerClose} aria-hidden="true" />
         <div
+          ref={drawerRef}
           role="dialog"
           aria-modal="true"
           aria-label={label}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onDrawerClose();
-          }}
           className={`fixed inset-y-0 ${side === 'left' ? 'left-0' : 'right-0'} z-40 w-[min(20rem,85vw)] overflow-y-auto shadow-xl bg-theme-panel`}
         >
           <div className="flex justify-end p-2 border-b border-theme-border">

@@ -57,6 +57,7 @@ export function GraphView() {
     branch: null,
     showLabels: true,
     nodeCount: 0,
+    view: null,
   });
   renderRef.current = {
     colors: themeColors,
@@ -67,6 +68,7 @@ export function GraphView() {
     branch,
     showLabels,
     nodeCount: data.nodes.length,
+    view: renderRef.current.view,
   };
 
   const clearHighlight = () => {
@@ -178,7 +180,7 @@ export function GraphView() {
             <div className="text-6xl mb-4" aria-hidden="true">
               📊
             </div>
-            <h3 className="text-xl font-bold mb-2 theme-heading">No Graph Data</h3>
+            <h2 className="text-xl font-bold mb-2 theme-heading">No Graph Data</h2>
             <p className="theme-muted">Enter a number and click Compute to visualize the aliquot sequence</p>
           </div>
         </div>

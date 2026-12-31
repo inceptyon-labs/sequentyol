@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import ForceGraph from 'force-graph';
 import { forceCollide, forceLink, forceManyBody } from 'd3-force';
 import { useContainerSize } from '@sequentyol/ui';
+import { buildOverview, drawOverview, OVERVIEW_BELOW_SCALE, type Overview } from './overview';
+import { applyRadialLayout, RADIAL_LAYOUT_ABOVE } from './radialLayout';
 import { drawNode, paintNodePointerArea } from './renderNode';
 import {
   drawArrow,
@@ -18,7 +20,7 @@ import {
   paintLinkPointerArea,
 } from './renderLink';
 import type { GraphData, GraphLink, GraphNode, RenderContext } from './types';
-import { NODE_MIN_RADIUS, getNodeRadius } from './types';
+import { NODE_MAX_RADIUS, NODE_MIN_RADIUS, endpointId, getNodeRadius, isInView } from './types';
 
 type Instance = ForceGraph<GraphNode, GraphLink>;
 
@@ -46,9 +48,35 @@ interface Options {
   handlersRef: React.MutableRefObject<GraphHandlers>;
 }
 
-function configure(fg: Instance, renderRef: React.MutableRefObject<RenderContext>, handlersRef: React.MutableRefObject<GraphHandlers>): void {
+/** Set while the graph uses the static radial layout; null while it is simulated. */
+type OverviewRef = React.MutableRefObject<Overview | null>;
+
+function configure(
+  fg: Instance,
+  renderRef: React.MutableRefObject<RenderContext>,
+  handlersRef: React.MutableRefObject<GraphHandlers>,
+  overviewRef: OverviewRef
+): void {
   const rc = () => renderRef.current;
-  fg.nodeId('id')
+  let zoomedOut = false;
+  const nodeVisible = (node: GraphNode) =>
+    !overviewRef.current || (!zoomedOut && isInView(rc().view, node.x ?? 0, node.y ?? 0, NODE_MAX_RADIUS * 4));
+  const endVisible = (end: number | GraphNode) => {
+    const node = rc().nodeMap.get(endpointId(end));
+    return !!node && nodeVisible(node);
+  };
+
+  fg.onRenderFramePre((ctx, scale) => {
+    const overview = overviewRef.current;
+    zoomedOut = scale < OVERVIEW_BELOW_SCALE;
+    if (overview && zoomedOut) drawOverview(ctx, scale, overview);
+    const topLeft = fg.screen2GraphCoords(0, 0);
+    const bottomRight = fg.screen2GraphCoords(fg.width(), fg.height());
+    rc().view = { left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y };
+  })
+    .nodeVisibility(nodeVisible)
+    .linkVisibility((link) => !overviewRef.current || endVisible(link.source) || endVisible(link.target))
+    .nodeId('id')
     .nodeRelSize(NODE_MIN_RADIUS)
     .nodeLabel(() => '')
     .nodeCanvasObjectMode(() => 'replace')
@@ -92,6 +120,7 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   const hostRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<Instance | null>(null);
   const pendingFitRef = useRef(false);
+  const overviewRef = useRef<Overview | null>(null);
 
   const fit = useCallback(() => {
     instanceRef.current?.zoomToFit(400, 50);
@@ -102,7 +131,7 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
     const host = hostRef.current;
     if (!host) return;
     const fg: Instance = new ForceGraph<GraphNode, GraphLink>(host);
-    configure(fg, renderRef, handlersRef);
+    configure(fg, renderRef, handlersRef, overviewRef);
     fg.backgroundColor(renderRef.current.colors.bg);
     fg.onEngineStop(() => {
       if (pendingFitRef.current) {
@@ -124,6 +153,11 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   useEffect(() => {
     const fg = instanceRef.current;
     if (!fg) return;
+    const isLarge = data.nodes.length > RADIAL_LAYOUT_ABOVE;
+    if (isLarge) applyRadialLayout(data);
+    overviewRef.current = isLarge ? buildOverview(data, renderRef.current.nodeMap, renderRef.current.colors) : null;
+    // Dragging would restart the simulation the static layout avoids.
+    fg.cooldownTicks(isLarge ? 0 : Infinity).enableNodeDrag(!isLarge);
     fg.graphData(data);
     if (addedCount === 0) return;
     pendingFitRef.current = true;
@@ -133,7 +167,7 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
       fg.zoomToFit(400, 50);
     }, COOLDOWN_MS + 400);
     return () => window.clearTimeout(fallback);
-  }, [data, addedCount]);
+  }, [data, addedCount, renderRef]);
 
   // Size to the container and re-fit on resize.
   useEffect(() => {
@@ -146,7 +180,11 @@ export function useForceGraph({ data, addedCount, renderRef, handlersRef }: Opti
   const requestRedraw = useCallback(() => {
     const fg = instanceRef.current;
     if (!fg) return;
-    fg.backgroundColor(renderRef.current.colors.bg);
+    const { colors, nodeMap } = renderRef.current;
+    fg.backgroundColor(colors.bg);
+    if (overviewRef.current && overviewRef.current.colors !== colors) {
+      overviewRef.current = buildOverview(fg.graphData(), nodeMap, colors);
+    }
     // Any render prop setter flags the canvas for redraw.
     fg.nodeRelSize(NODE_MIN_RADIUS);
   }, [renderRef]);

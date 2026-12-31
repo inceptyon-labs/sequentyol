@@ -69,6 +69,16 @@ async function main() {
       180,
       180
     );
+
+    // Install icons for the web app manifest
+    for (const size of [192, 512]) {
+      await convertSvgToPng(
+        join(publicDir, 'apple-touch-icon.svg'),
+        join(publicDir, `icon-${size}.png`),
+        size,
+        size
+      );
+    }
   }
 
   console.log('\nDone! PNG images generated successfully.');

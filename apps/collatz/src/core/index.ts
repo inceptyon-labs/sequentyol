@@ -1,5 +1,4 @@
-export * from './collatz';
+export * from '@sequentyol/math';
 export * from './colors';
 export * from './graph';
-export * from './records';
 export * from './reverse';

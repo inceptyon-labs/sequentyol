@@ -40,7 +40,7 @@ export function useGraphData(graph: AliquotGraph, colors: ThemeColors): GraphDat
         node.data = data;
         node.color = nodeColorFor(data, palette);
       } else {
-        node = { id, data, color: nodeColorFor(data, palette) };
+        node = { id, data, color: nodeColorFor(data, palette), label: data.value.toLocaleString() };
         nodeMap.set(id, node);
         addedCount++;
       }

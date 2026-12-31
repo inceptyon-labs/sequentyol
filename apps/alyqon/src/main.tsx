@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { registerOffline } from '@sequentyol/ui';
 import App from './App';
 import { migrateLegacyStorage } from './state/migrations';
 import './styles/globals.css';
@@ -17,3 +18,5 @@ ReactDOM.createRoot(rootElement).render(
     <App />
   </React.StrictMode>
 );
+
+if (import.meta.env.PROD) registerOffline();

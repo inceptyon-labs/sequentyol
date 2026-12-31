@@ -1,18 +1,21 @@
 /**
- * localStorage persistence: one compact blob, debounced writes, quota-aware.
+ * Persistence. localStorage holds only the start values (version 2) and the
+ * graph is recomputed on load; exported files carry the full graph (version 1).
  */
 
 import type { AliquotGraph } from '../core/graph';
 import { createGraph } from '../core/graph';
 import { graphFromArrays } from '../core/graphImport';
+import { decodeHeads, encodeHeads } from './headRanges';
 import { deriveHeads } from './reachability';
-import type { IncompleteSequence, LongestSequence, PersistedSnapshot } from './types';
+import type { IncompleteSequence, LongestSequence, PersistedSnapshot, SavedState } from './types';
 
 export const GRAPH_STORAGE_KEY = 'alyqon:v1';
 const LEGACY_LONGEST_KEY = 'alyqon:longestSequence';
+const MAX_HEAD = 1_000_000_000_000; // 10^12
 const SAVE_DEBOUNCE_MS = 300;
 
-export function serializeSnapshot(snapshot: PersistedSnapshot, indent = 0): string {
+export function serializeSnapshot(snapshot: PersistedSnapshot): string {
   const data = {
     version: 1,
     nodes: Array.from(snapshot.graph.nodes.values()),
@@ -24,7 +27,7 @@ export function serializeSnapshot(snapshot: PersistedSnapshot, indent = 0): stri
     longestSequence: snapshot.longestSequence,
     timestamp: Date.now(),
   };
-  return indent > 0 ? JSON.stringify(data, null, indent) : JSON.stringify(data);
+  return JSON.stringify(data, null, 2);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -56,7 +59,7 @@ function parseLongest(value: unknown): LongestSequence | null {
 }
 
 /**
- * Parses a snapshot (persisted blob or exported file). Malformed nodes and
+ * Parses an exported file (or a version 1 saved graph). Malformed nodes and
  * edges are dropped; missing sections fall back to sane defaults.
  */
 export function parseSnapshot(json: string): PersistedSnapshot | null {
@@ -93,49 +96,62 @@ export function emptySnapshot(): PersistedSnapshot {
   };
 }
 
-export function loadSnapshot(): PersistedSnapshot {
-  let snapshot: PersistedSnapshot | null = null;
-  try {
-    const stored = localStorage.getItem(GRAPH_STORAGE_KEY);
-    if (stored) snapshot = parseSnapshot(stored);
-  } catch {
-    snapshot = null;
-  }
-  const result = snapshot ?? emptySnapshot();
-
-  // One-time migration of the old standalone longest-sequence key
-  try {
-    const legacy = localStorage.getItem(LEGACY_LONGEST_KEY);
-    if (legacy !== null) {
-      if (!result.longestSequence) result.longestSequence = parseLongest(JSON.parse(legacy));
-      localStorage.removeItem(LEGACY_LONGEST_KEY);
-    }
-  } catch {
-    // ignore
-  }
-  return result;
+export function serializeSaved(saved: SavedState): string {
+  return JSON.stringify({
+    version: 2,
+    heads: encodeHeads(saved.heads),
+    selectedSpecialCases: saved.selectedSpecialCases,
+    reachabilityFilter: saved.reachabilityFilter,
+  });
 }
 
-export function isQuotaExceeded(error: unknown): boolean {
-  if (!(error instanceof DOMException)) return false;
-  return (
-    error.name === 'QuotaExceededError' ||
-    error.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-    error.code === 22 ||
-    error.code === 1014
-  );
+export function parseSaved(json: string): SavedState | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  if (!isRecord(data)) return null;
+  if (data.version === 2) {
+    return {
+      heads: decodeHeads(data.heads, MAX_HEAD),
+      selectedSpecialCases: numberArray(data.selectedSpecialCases),
+      reachabilityFilter: typeof data.reachabilityFilter === 'number' ? data.reachabilityFilter : null,
+    };
+  }
+  // Version 1 stored every node and edge; only its start values are still needed.
+  const legacy = parseSnapshot(json);
+  if (!legacy) return null;
+  return {
+    heads: decodeHeads(legacy.heads, MAX_HEAD),
+    selectedSpecialCases: legacy.selectedSpecialCases,
+    reachabilityFilter: legacy.reachabilityFilter,
+  };
+}
+
+export function loadSaved(): SavedState {
+  let saved: SavedState | null = null;
+  try {
+    const stored = localStorage.getItem(GRAPH_STORAGE_KEY);
+    if (stored) saved = parseSaved(stored);
+    localStorage.removeItem(LEGACY_LONGEST_KEY);
+  } catch {
+    // Storage unavailable: start empty.
+  }
+  return saved ?? { heads: [], selectedSpecialCases: [], reachabilityFilter: null };
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function schedulePersist(snapshot: PersistedSnapshot, onQuotaExceeded: () => void): void {
+export function schedulePersist(saved: SavedState): void {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try {
-      localStorage.setItem(GRAPH_STORAGE_KEY, serializeSnapshot(snapshot));
-    } catch (error) {
-      if (isQuotaExceeded(error)) onQuotaExceeded();
+      localStorage.setItem(GRAPH_STORAGE_KEY, serializeSaved(saved));
+    } catch {
+      // Storage unavailable: the graph stays in memory.
     }
   }, SAVE_DEBOUNCE_MS);
 }

@@ -2,8 +2,7 @@
  * Graph data structures for Collatz visualization
  */
 
-import type { CollatzResult } from './collatz';
-import { isStoppingTimeRecord, isPeakRecord } from './records';
+import { isPeakRecord, isStoppingTimeRecord, type CollatzResult } from '@sequentyol/math';
 
 export interface CollatzNodeFlags {
   /** Part of the 4-2-1 cycle */
@@ -132,12 +131,19 @@ export function mergeSequence(
   return { nodes, edges, __edgeLookups: edgeLookup };
 }
 
-/** The node n steps to, if that edge is in the graph. */
-export function successorInGraph(graph: CollatzGraph, n: number): number | undefined {
-  return graph.edges.find((e) => e.source === n)?.target;
+export interface Neighbors {
+  /** The node each node steps to */
+  readonly next: ReadonlyMap<number, number>;
+  /** The first node in the graph that steps to each node */
+  readonly prev: ReadonlyMap<number, number>;
 }
 
-/** The first node in the graph that steps to n, if any. */
-export function predecessorInGraph(graph: CollatzGraph, n: number): number | undefined {
-  return graph.edges.find((e) => e.target === n)?.source;
+export function indexNeighbors(edges: readonly CollatzEdge[]): Neighbors {
+  const next = new Map<number, number>();
+  const prev = new Map<number, number>();
+  for (const { source, target } of edges) {
+    if (!next.has(source)) next.set(source, target);
+    if (!prev.has(target)) prev.set(target, source);
+  }
+  return { next, prev };
 }

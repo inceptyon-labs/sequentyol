@@ -87,6 +87,8 @@ export const useThemeStore = create<ThemeStore>()(
 export function useTheme() {
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
+  // `theme` is the trigger: the colours live in CSS variables that change with it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const themeColors = useMemo(() => readThemeColors(), [theme]);
   return { theme, setTheme, themeColors };
 }

@@ -3,9 +3,7 @@
  * Falls back to synchronous iteration when Workers are unavailable.
  */
 
-import { globalCache } from './cache';
-import { iterateAliquot } from './sequence';
-import type { SequenceResult } from './sequence';
+import { globalCache, iterateAliquot, type SequenceResult } from '@sequentyol/math';
 import type { WorkerRequest, WorkerResponse } from './workerProtocol';
 
 interface Pending {

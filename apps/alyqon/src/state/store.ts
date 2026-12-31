@@ -5,9 +5,9 @@
 
 import { create } from 'zustand';
 import { createComputeActions } from './computeActions';
-import { createGraphActions, pickSnapshot } from './graphActions';
-import { loadSnapshot, schedulePersist } from './persistence';
-import type { AlyqonStore, PersistedSnapshot } from './types';
+import { createGraphActions } from './graphActions';
+import { emptySnapshot, loadSaved, schedulePersist } from './persistence';
+import type { AlyqonStore, SavedState } from './types';
 
 export type { Notice, IncompleteSequence, LongestSequence, HighlightedSequence } from './types';
 
@@ -15,8 +15,6 @@ export const MIN_SIDEBAR_WIDTH = 320;
 export const MAX_SIDEBAR_WIDTH = 600;
 const DEFAULT_SIDEBAR_WIDTH = 384;
 const SIDEBAR_WIDTH_KEY = 'alyqon:sidebarWidth';
-
-export const QUOTA_NOTICE_TEXT = 'Graph too large to save — it will not persist across reloads.';
 
 function loadSidebarWidth(): number {
   try {
@@ -28,13 +26,17 @@ function loadSidebarWidth(): number {
   return DEFAULT_SIDEBAR_WIDTH;
 }
 
+const saved = loadSaved();
+
 export const useStore = create<AlyqonStore>((set, get) => {
   const compute = createComputeActions(set, get);
   const graphOps = createGraphActions(set, get);
 
   return {
     // Graph slice
-    ...loadSnapshot(),
+    ...emptySnapshot(),
+    selectedSpecialCases: saved.selectedSpecialCases,
+    reachabilityFilter: saved.reachabilityFilter,
     lastSequence: null,
     highlightedSequence: null,
     isComputing: false,
@@ -42,6 +44,7 @@ export const useStore = create<AlyqonStore>((set, get) => {
     notice: null,
     computeSequence: compute.computeSequence,
     computeRange: compute.computeRange,
+    restoreHeads: compute.restoreHeads,
     cancelCompute: compute.cancelCompute,
     removeSequence: graphOps.removeSequence,
     clearGraph: graphOps.clearGraph,
@@ -92,18 +95,18 @@ export const useStore = create<AlyqonStore>((set, get) => {
   };
 });
 
-const PERSISTED_KEYS: ReadonlyArray<keyof PersistedSnapshot> = [
-  'graph',
-  'heads',
-  'truncatedSequences',
-  'selectedSpecialCases',
-  'reachabilityFilter',
-  'longestSequence',
-];
+// Small graphs finish inside the first slice, before React mounts.
+void useStore.getState().restoreHeads(saved.heads);
+
+const SAVED_KEYS: ReadonlyArray<keyof SavedState> = ['heads', 'selectedSpecialCases', 'reachabilityFilter'];
 
 useStore.subscribe((state, previous) => {
-  if (!PERSISTED_KEYS.some((key) => state[key] !== previous[key])) return;
-  schedulePersist(pickSnapshot(state), () =>
-    useStore.getState().setNotice({ kind: 'warning', text: QUOTA_NOTICE_TEXT })
-  );
+  // A half-finished restore must never overwrite the full list of start values.
+  if (state.rangeProgress?.restoring) return;
+  if (!SAVED_KEYS.some((key) => state[key] !== previous[key])) return;
+  schedulePersist({
+    heads: state.heads,
+    selectedSpecialCases: state.selectedSpecialCases,
+    reachabilityFilter: state.reachabilityFilter,
+  });
 });

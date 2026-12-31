@@ -2,7 +2,7 @@
  * Panel listing known record holders for steps-to-1 and peak value
  */
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Panel, Badge } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { TOTAL_STOPPING_TIME_RECORDS, PEAK_RECORDS, RECORDS_VERIFIED_UP_TO } from '../core';
@@ -63,6 +63,16 @@ export function RecordHolders() {
     }
   };
 
+  const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    // Two tabs, so either arrow moves to the other one.
+    const other = TABS.find((t) => t.value !== activeTab);
+    if (!other) return;
+    setActiveTab(other.value);
+    document.getElementById(`${baseId}-tab-${other.value}`)?.focus();
+  };
+
   const tab = TABS.find((t) => t.value === activeTab) ?? TABS[0];
 
   return (
@@ -80,6 +90,7 @@ export function RecordHolders() {
               aria-controls={`${baseId}-panel`}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(t.value)}
+              onKeyDown={onTabKeyDown}
               className={`flex-1 px-3 py-1.5 text-sm rounded-md font-medium transition-colors ${
                 selected ? 'theme-segmented-selected' : 'theme-segmented-option'
               }`}

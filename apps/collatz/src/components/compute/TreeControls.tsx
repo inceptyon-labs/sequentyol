@@ -40,7 +40,7 @@ export function TreeControls() {
         onKeyDown={onKeyDown}
         placeholder="1"
         error={parsed.ok ? undefined : parsed.error}
-        hint="Shows every number that reaches this target"
+        hint="Shows numbers that reach this target, up to the depth below"
       />
 
       <div className="space-y-2">

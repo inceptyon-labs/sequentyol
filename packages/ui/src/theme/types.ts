@@ -83,7 +83,7 @@ const FALLBACK_COLORS: ThemeColors = {
   edge: '#cbd5e1',
   border: '#e2e8f0',
   panelBg: '#ffffff',
-  muted: '#64748b',
+  muted: '#566579',
   hover: '#f1f5f9',
   perfect: '#f59e0b',
   aspiring: '#fbbf24',

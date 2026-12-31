@@ -3,7 +3,7 @@
  */
 
 import type { AliquotGraph, ANode } from '../core/graph';
-import type { SequenceResult } from '../core/sequence';
+import type { SequenceResult } from '@sequentyol/math';
 
 export interface Notice {
   kind: 'info' | 'warning' | 'error';
@@ -25,6 +25,8 @@ export interface RangeProgress {
   processed: number;
   total: number;
   included: number;
+  /** Rebuilding the saved graph rather than running a user request */
+  restoring?: boolean;
 }
 
 export interface HighlightedSequence {
@@ -37,7 +39,7 @@ export interface FocusRequest {
   nonce: number;
 }
 
-/** Everything written to localStorage in one blob */
+/** Graph state carried by exports and imports */
 export interface PersistedSnapshot {
   graph: AliquotGraph;
   heads: number[];
@@ -47,14 +49,24 @@ export interface PersistedSnapshot {
   longestSequence: LongestSequence | null;
 }
 
+/** What localStorage holds; the graph itself is recomputed from `heads`. */
+export interface SavedState {
+  heads: number[];
+  selectedSpecialCases: number[];
+  reachabilityFilter: number | null;
+}
+
 export interface GraphSlice extends PersistedSnapshot {
   lastSequence: SequenceResult | null;
   highlightedSequence: HighlightedSequence | null;
   isComputing: boolean;
   rangeProgress: RangeProgress | null;
   notice: Notice | null;
-  computeSequence: (n: number) => Promise<void>;
+  /** Resolves to true once the sequence is in the graph, false if it failed or was cancelled. */
+  computeSequence: (n: number) => Promise<boolean>;
   computeRange: (start: number, end: number, options?: { magicNumber?: number | null }) => Promise<void>;
+  /** Rebuilds the graph for previously computed start values. */
+  restoreHeads: (heads: readonly number[]) => Promise<void>;
   cancelCompute: () => void;
   removeSequence: (n: number) => void;
   clearGraph: () => void;

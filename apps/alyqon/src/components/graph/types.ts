@@ -10,6 +10,8 @@ export interface GraphNode extends NodeObject {
   id: number;
   data: ANode;
   color: string;
+  /** Formatted value, cached because labels redraw every frame */
+  label: string;
 }
 
 export interface GraphLink extends LinkObject<GraphNode> {
@@ -39,6 +41,20 @@ export interface RenderContext {
   branch: BranchHighlight | null;
   showLabels: boolean;
   nodeCount: number;
+  /** Visible area in graph coordinates, refreshed before each frame */
+  view: ViewBounds | null;
+}
+
+export interface ViewBounds {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export function isInView(view: ViewBounds | null, x: number, y: number, margin: number): boolean {
+  if (!view) return true;
+  return x + margin >= view.left && x - margin <= view.right && y + margin >= view.top && y - margin <= view.bottom;
 }
 
 export const NODE_BASE_RADIUS = 8;

@@ -43,8 +43,8 @@ sequentyol/
 
 ### Shared Packages
 
-- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, Header, Footer, ThemeSwitcher), `useContainerSize` for sizing canvases/force-graphs to their container
-- `@sequentyol/math` - Prime calculations, caching utilities
+- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, Header, Footer, ThemeSwitcher), `useContainerSize` for sizing canvases/force-graphs to their container, `useFocusTrap`, `ShareButton`, query-string helpers, `registerOffline`
+- `@sequentyol/math` - All number theory: Collatz sequences and records, aliquot sums and sequences, primes, caching. Pure functions, no DOM, covered by `*.test.ts`
 
 The palette has one source of truth: the CSS custom properties in `packages/ui/src/styles/base.css`. Canvas code reads them through `useTheme().themeColors` (`readThemeColors()`); Tailwind tokens `theme-*` (e.g. `bg-theme-hover`) alias the same variables and `dark:` variants key off `data-theme="dark"`. Do not add a second palette in JS. Each app's `index.html` applies the stored theme before first paint; the choice is shared across subdomains via the `sequentyol_theme` cookie.
 
@@ -54,13 +54,14 @@ The palette has one source of truth: the CSS custom properties in `packages/ui/s
 
 ### Alyqon (Aliquot Sequences)
 
-- Core math in `src/core/aliquot.ts`
+- Core math in `packages/math/src/aliquot*.ts`
 - Detects: perfect, abundant, deficient, amicable, sociable numbers
-- LocalStorage key: `alyqon:v1`
+- LocalStorage key: `alyqon:v1`. It stores start values only; the graph is recomputed on load (`src/state/persistence.ts`)
+- Above 8,000 nodes the graph uses a static radial layout instead of the simulation (`src/components/graph/radialLayout.ts`)
 
 ### Collatz (3n+1 Problem)
 
-- Core math in `src/core/collatz.ts` and `src/core/reverse.ts`
+- Core math in `packages/math/src/collatz.ts` and `src/core/reverse.ts`
 - Views: Forward graph, Reverse tree, Hailstone chart
 - LocalStorage key: `collatz:v1`
 
@@ -94,6 +95,9 @@ pnpm build
 
 # Build specific
 pnpm --filter @sequentyol/alyqon build
+
+# Check
+pnpm lint && pnpm type-check && pnpm test
 ```
 
 ---
@@ -115,7 +119,7 @@ Keep commits atomic and descriptive.
 ## Performance Guidelines
 
 - Memoize expensive calculations (divisor sums, sequence generation)
-- Batch state updates for large ranges
+- Batch state updates for large ranges: publish a new graph once at the end, because every new graph object restarts the layout
 - Use `useMemo` and `useCallback` appropriately
 - Limit graph nodes for performance (configurable max)
 
@@ -148,8 +152,10 @@ shifted line numbers don't need it. Rendered HTML goes in `.archify/`
 ## Deployment
 
 Cloudflare Pages with three separate projects:
-- `sequentyol` → `apps/landing/dist`
-- `alyqon-sequentyol` → `apps/alyqon/dist`
-- `collatz-sequentyol` → `apps/collatz/dist`
+- `sequentyol-landing` → `apps/landing/dist`
+- `sequentyol-alyqon` → `apps/alyqon/dist`
+- `sequentyol-collatz` → `apps/collatz/dist`
+
+Each build emits `sw.js` (`scripts/vite-offline.mjs`), which precaches the site for offline use. There is no catch-all redirect: unknown paths must return `404.html`, or missing assets get cached as HTML for a year.
 
 See `DEPLOYMENT.md` for detailed instructions.

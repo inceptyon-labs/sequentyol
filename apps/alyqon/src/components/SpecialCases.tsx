@@ -71,8 +71,9 @@ export function SpecialCases() {
     if (selected.includes(value)) {
       removeSequence(value);
     } else {
-      addSelectedSpecialCase(value);
-      void computeSequence(value);
+      void computeSequence(value).then((added) => {
+        if (added) addSelectedSpecialCase(value);
+      });
     }
   };
 

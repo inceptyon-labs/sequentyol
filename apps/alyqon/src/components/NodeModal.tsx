@@ -3,11 +3,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react';
-import { Badge } from '@sequentyol/ui';
-import { properDivisors } from '@sequentyol/math';
+import { Badge, useFocusTrap } from '@sequentyol/ui';
+import { getNumberProperties, primeFactorization, properDivisors } from '@sequentyol/math';
 import { useStore } from '../state/store';
-import { getNumberProperties, primeFactorization } from '../core/aliquot';
-import { useFocusTrap } from '../hooks/useFocusTrap';
+import type { ANode } from '../core/graph';
 
 const CLASS_LABELS = {
   deficient: 'Deficient',
@@ -39,32 +38,30 @@ function NumberChips({ values }: { values: readonly number[] }) {
 export function NodeModal() {
   const selectedNode = useStore((s) => s.selectedNode);
   const modalOpen = useStore((s) => s.modalOpen);
+  return modalOpen && selectedNode ? <NodeDialog node={selectedNode} /> : null;
+}
+
+function NodeDialog({ node }: { node: ANode }) {
   const closeModal = useStore((s) => s.closeModal);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const isOpen = modalOpen && selectedNode !== null;
-  const value = selectedNode?.value ?? 0;
+  const { value, s, class: classification, flags } = node;
 
   const handleClose = useCallback(() => closeModal(), [closeModal]);
-  useFocusTrap(isOpen, dialogRef, closeButtonRef, handleClose);
+  useFocusTrap(true, dialogRef, closeButtonRef, handleClose);
 
   useEffect(() => {
-    if (!isOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [isOpen]);
+  }, []);
 
   const divisors = useMemo(() => (value > 1 ? properDivisors(value) : []), [value]);
   const primeFactors = useMemo(() => (value > 1 ? primeFactorization(value) : []), [value]);
   const properties = useMemo(() => (value > 0 ? getNumberProperties(value) : null), [value]);
-
-  if (!isOpen || !selectedNode) return null;
-
-  const { s, class: classification, flags } = selectedNode;
 
   const onBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) handleClose();

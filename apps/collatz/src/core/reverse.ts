@@ -2,7 +2,7 @@
  * Reverse Collatz - find predecessors (which numbers lead to N)
  */
 
-import { collatzStep, wouldOverflow } from './collatz';
+import { collatzStep, wouldOverflow } from '@sequentyol/math';
 
 export interface CollatzTreeNode {
   readonly value: number;

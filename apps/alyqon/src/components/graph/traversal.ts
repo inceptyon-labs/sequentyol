@@ -75,7 +75,7 @@ export function extractLinearChain(
   incoming: Adjacency
 ): number[] {
   const visited = new Set<number>();
-  let head = sourceId;
+  let head: number;
   let current = sourceId;
   while (true) {
     const parent = incoming.get(current)?.[0];

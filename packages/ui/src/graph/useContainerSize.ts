@@ -3,7 +3,7 @@
  * Use it to size canvases and force-graphs to their parent instead of the window.
  */
 
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useState, type RefCallback } from 'react';
 
 export interface ContainerSize {
   width: number;
@@ -11,27 +11,27 @@ export interface ContainerSize {
 }
 
 export function useContainerSize<T extends HTMLElement = HTMLDivElement>(): {
-  ref: RefObject<T>;
+  ref: RefCallback<T>;
   size: ContainerSize;
 } {
-  const ref = useRef<T>(null);
+  // State, not a ref: the element may mount after the first render.
+  const [element, setElement] = useState<T | null>(null);
   const [size, setSize] = useState<ContainerSize>({ width: 0, height: 0 });
 
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    if (!element) return;
 
     const update = () => {
-      const rect = el.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
       const next = { width: Math.round(rect.width), height: Math.round(rect.height) };
       setSize((prev) => (prev.width === next.width && prev.height === next.height ? prev : next));
     };
 
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(el);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [element]);
 
-  return { ref, size };
+  return { ref: setElement, size };
 }

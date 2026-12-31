@@ -2,10 +2,13 @@
  * Graph data structure and merge operations
  */
 
-import type { Classification } from './aliquot';
-import { classify, isColossallyAbundant } from './aliquot';
-import type { SequenceResult } from './sequence';
-import type { AliquotCache } from './cache';
+import {
+  classify,
+  isColossallyAbundant,
+  type AliquotCache,
+  type Classification,
+  type SequenceResult,
+} from '@sequentyol/math';
 
 export interface NodeFlags {
   terminal?: boolean;

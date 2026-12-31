@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { registerOffline } from '@sequentyol/ui';
 import App from './App';
 import './styles/globals.css';
 
@@ -11,3 +12,5 @@ createRoot(container).render(
     <App />
   </StrictMode>
 );
+
+if (import.meta.env.PROD) registerOffline();

@@ -2,7 +2,7 @@
  * Aliquot sequence iteration with cycle detection
  */
 
-import type { AliquotCache } from './cache';
+import type { AliquotCache } from './aliquotCache';
 
 export interface SequenceResult {
   chain: number[];

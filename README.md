@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/landing/public/s.png" alt="Sequentyol" width="120" />
+  <img src="apps/landing/public/s.webp" alt="Sequentyol" width="120" />
   <h1>Sequentyol</h1>
   <p><em>Where numbers come alive</em></p>
 </div>
@@ -25,12 +25,12 @@ These tools are for anyone who's ever stared at a sequence and wondered *where d
 <table>
 <tr>
 <td align="center" width="50%">
-<img src="apps/landing/public/collatz.png" alt="Collatz" width="80" /><br/>
+<img src="apps/landing/public/collatz.webp" alt="Collatz" width="80" /><br/>
 <h3><a href="https://collatz.sequentyol.com">Collatz</a></h3>
 <p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Every number eventually reaches 1—but the journey is where the magic lives.</p>
 </td>
 <td align="center" width="50%">
-<img src="apps/landing/public/alyqon.png" alt="Alyqon" width="80" /><br/>
+<img src="apps/landing/public/alyqon.webp" alt="Alyqon" width="80" /><br/>
 <h3><a href="https://alyqon.sequentyol.com">Alyqon</a></h3>
 <p>Dive into aliquot sequences—chains of numbers linked by their divisor sums. Discover perfect numbers that equal their divisor sums, amicable pairs that point to each other, and sociable cycles that loop through mathematical friendship. Some sequences terminate, others spiral into mystery.</p>
 </td>

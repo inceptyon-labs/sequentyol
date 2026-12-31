@@ -37,6 +37,7 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#4F46E5" />
@@ -86,10 +87,8 @@
     }
     </script>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+    <!-- Font used by the wordmark -->
+    <link rel="preload" as="font" type="font/woff2" href="../../packages/ui/src/fonts/orbitron-latin.woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

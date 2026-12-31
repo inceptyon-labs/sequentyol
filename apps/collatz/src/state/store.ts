@@ -114,7 +114,7 @@ export const useCollatzStore = create<CollatzState>()(
             graph: state.graph,
             sequences: state.sequences,
             signal,
-            onProgress: (graph, done, total) => set({ graph, rangeProgress: { done, total } }),
+            onProgress: (done, total) => set({ rangeProgress: { done, total } }),
           });
 
           if (activeRange === signal) activeRange = null;

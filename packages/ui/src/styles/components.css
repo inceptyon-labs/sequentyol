@@ -6,7 +6,7 @@
 /* Button styles */
 .theme-button {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   border: 2px solid transparent;
 }
 
@@ -99,7 +99,7 @@
 .theme-chip-toggle[aria-checked='true'] {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 /* Inline notices */
@@ -224,7 +224,7 @@
 /* Generic badge variants */
 .theme-badge-primary {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 .theme-badge-secondary {
@@ -284,7 +284,7 @@
 
 .theme-status-default {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 /* Message styles */

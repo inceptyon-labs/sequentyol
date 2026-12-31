@@ -4,7 +4,7 @@
 
 import type { ThemeColors } from '@sequentyol/ui';
 import type { ANode } from '../../core/graph';
-import { isColossallyAbundant } from '../../core/aliquot';
+import { isColossallyAbundant } from '@sequentyol/math';
 
 export interface RGB {
   r: number;

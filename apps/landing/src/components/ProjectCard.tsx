@@ -36,7 +36,7 @@ export function ProjectCard({
         {/* Status badge */}
         <div className="absolute top-4 right-4">
           {isLive ? (
-            <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-500 text-white">
+            <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-700 text-white">
               Live
             </span>
           ) : (

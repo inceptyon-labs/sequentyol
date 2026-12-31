@@ -4,18 +4,32 @@
 
 import { hexToRgb, labelColorFor, rgba } from './colors';
 import type { GraphNode, RenderContext } from './types';
-import { getNodeRadius, visibilityFor } from './types';
+import { getNodeRadius, isInView, visibilityFor } from './types';
 
 const LABEL_MIN_SCREEN_PX = 9;
 const LABEL_HIDE_BELOW_SCALE = 0.55;
 const LABEL_FONT = 'monospace';
 const SHADOW_NODE_LIMIT = 500;
+/** Below this on-screen radius shading is invisible, so nodes are plain discs */
+const FLAT_BELOW_PX = 5;
+/** Label box plus padding, in screen pixels */
+const LABEL_MARGIN_PX = 120;
+
+let glyphWidth = 0;
+
+/** Width of a monospace label at 1px, so frames do not call measureText per node. */
+function labelWidth(ctx: CanvasRenderingContext2D, label: string): number {
+  if (glyphWidth === 0) {
+    ctx.font = `100px ${LABEL_FONT}`;
+    glyphWidth = ctx.measureText('0').width / 100;
+  }
+  return glyphWidth * label.length;
+}
 
 function fitLabelInside(ctx: CanvasRenderingContext2D, label: string, radius: number, minFont: number): number | null {
   const maxWidth = radius * 1.7;
   let fontSize = Math.max(minFont, radius * 0.9);
-  ctx.font = `${fontSize}px ${LABEL_FONT}`;
-  const width = ctx.measureText(label).width;
+  const width = labelWidth(ctx, label) * fontSize;
   if (width > maxWidth) fontSize *= maxWidth / width;
   return fontSize >= minFont ? fontSize : null;
 }
@@ -29,8 +43,8 @@ function drawLabelBelow(
   fontSize: number,
   rc: RenderContext
 ): void {
+  const width = labelWidth(ctx, label) * fontSize;
   ctx.font = `${fontSize}px ${LABEL_FONT}`;
-  const width = ctx.measureText(label).width;
   const padX = fontSize * 0.4;
   const padY = fontSize * 0.2;
   const boxW = width + padX * 2;
@@ -53,11 +67,25 @@ export function drawNode(node: GraphNode, ctx: CanvasRenderingContext2D, globalS
   const x = node.x ?? 0;
   const y = node.y ?? 0;
   const radius = getNodeRadius(value);
+  if (!isInView(rc.view, x, y, radius + LABEL_MARGIN_PX / globalScale)) return;
+
   const isSelected = rc.selectedId === node.id;
   const isHovered = rc.hoveredId === node.id;
   const isConnected = rc.selectedId === null || rc.connected.has(node.id);
   const inBranch = rc.branch?.nodes.has(node.id) ?? false;
   const visibility = visibilityFor(rc, isConnected, inBranch);
+  const forceLabel = isSelected || isHovered;
+
+  if (radius * globalScale < FLAT_BELOW_PX && !forceLabel && !inBranch) {
+    ctx.globalAlpha = visibility;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = node.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    return;
+  }
+
   const useShadows = rc.nodeCount <= SHADOW_NODE_LIMIT;
   const rgb = hexToRgb(node.color) ?? { r: 128, g: 128, b: 128 };
 
@@ -119,10 +147,9 @@ export function drawNode(node: GraphNode, ctx: CanvasRenderingContext2D, globalS
     ctx.setLineDash([]);
   }
 
-  const forceLabel = isSelected || isHovered;
   const labelsVisible = rc.showLabels && globalScale >= LABEL_HIDE_BELOW_SCALE;
   if (labelsVisible || forceLabel) {
-    const label = value.toLocaleString();
+    const { label } = node;
     const minFont = LABEL_MIN_SCREEN_PX / globalScale;
     const fontSize = fitLabelInside(ctx, label, radius, minFont);
     if (fontSize !== null) {

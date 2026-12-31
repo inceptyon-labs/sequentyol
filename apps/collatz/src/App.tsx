@@ -2,12 +2,9 @@
  * Collatz Conjecture Visualizer - Main App
  */
 
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Button, Header, Footer, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import {
-  CollatzGraphView,
-  TreeView,
-  HailstoneChart,
   ComputePanel,
   SequencePanel,
   SettingsPanel,
@@ -16,6 +13,11 @@ import {
 } from './components';
 import { useCollatzStore, DEFAULT_NUMBER } from './state/store';
 import { NARROW_VIEWPORT_QUERY, useMediaQuery } from './hooks/useMediaQuery';
+
+// The graph library is most of the bundle, so each view loads when it is first shown.
+const CollatzGraphView = lazy(() => import('./components/CollatzGraphView').then((m) => ({ default: m.CollatzGraphView })));
+const TreeView = lazy(() => import('./components/TreeView').then((m) => ({ default: m.TreeView })));
+const HailstoneChart = lazy(() => import('./components/HailstoneChart').then((m) => ({ default: m.HailstoneChart })));
 
 function App() {
   const { theme, setTheme } = useTheme();
@@ -49,7 +51,7 @@ function App() {
       <Header
         title="Collatz"
         subtitle="3n+1 Problem Visualizer"
-        logo={<img src="/collatz.png" alt="" className="h-10 w-auto" />}
+        logo={<img src="/collatz.webp" alt="" width={160} height={120} className="h-10 w-auto" />}
         actions={
           <>
             {isNarrow && (
@@ -96,7 +98,9 @@ function App() {
           </aside>
         </ResizableSidebar>
 
-        <div className="flex-1 min-w-0 relative">{view}</div>
+        <div className="flex-1 min-w-0 relative">
+          <Suspense fallback={null}>{view}</Suspense>
+        </div>
 
         <ResizableSidebar
           side="right"
@@ -116,12 +120,13 @@ function App() {
       </main>
 
       <Footer
+        compact
         appName="Collatz"
         infoLink={{
           label: 'About Collatz Conjecture',
           href: 'https://en.wikipedia.org/wiki/Collatz_conjecture',
         }}
-        infoText="Local & Offline"
+        infoText="Works offline"
       />
     </div>
   );

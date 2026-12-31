@@ -5,13 +5,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import type { ThemeColors } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
-import {
-  collatzStep,
-  treeDepthBands,
-  treeNodeBucket,
-  wouldOverflow,
-  type FlatTreeNode,
-} from '../core';
+import { indexNeighbors, treeDepthBands, treeNodeBucket, type FlatTreeNode } from '../core';
 import { GraphCanvas } from './graph/GraphCanvas';
 import { useStableGraphData } from './graph/useStableGraphData';
 import type { GraphNodeBase, NodeEmphasis } from './graph/types';
@@ -58,7 +52,7 @@ export function TreeView() {
     flatTree?.edges ?? EMPTY_EDGES,
     toTreeNode
   );
-  const nodeIds = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes]);
+  const neighbors = useMemo(() => indexNeighbors(flatTree?.edges ?? EMPTY_EDGES), [flatTree]);
   const pathSet = useMemo(() => new Set(treePath ?? []), [treePath]);
   const bands = useMemo(() => treeDepthBands(treeParams?.depth ?? treeDepth), [treeParams, treeDepth]);
 
@@ -80,14 +74,8 @@ export function TreeView() {
   );
 
   const neighborsOf = useCallback(
-    (id: number) => {
-      const next = wouldOverflow(id) ? undefined : collatzStep(id);
-      return {
-        next: next !== undefined && nodeIds.has(next) ? next : undefined,
-        prev: flatTree?.edges.find((e) => e.target === id)?.source,
-      };
-    },
-    [nodeIds, flatTree]
+    (id: number) => ({ next: neighbors.next.get(id), prev: neighbors.prev.get(id) }),
+    [neighbors]
   );
 
   if (nodes.length === 0) {

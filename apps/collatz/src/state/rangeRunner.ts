@@ -21,7 +21,7 @@ export interface RangeRunInput {
   readonly graph: CollatzGraph;
   readonly sequences: Map<number, CollatzResult>;
   readonly signal: CancelSignal;
-  readonly onProgress: (graph: CollatzGraph, done: number, total: number) => void;
+  readonly onProgress: (done: number, total: number) => void;
 }
 
 export interface RangeRunOutput {
@@ -35,11 +35,10 @@ function yieldToEventLoop(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-/** Fresh wrapper so React sees a new graph object while the Map/array are shared. */
-function snapshot(graph: CollatzGraph): CollatzGraph {
-  return { nodes: graph.nodes, edges: graph.edges, __edgeLookups: graph.__edgeLookups };
-}
-
+/**
+ * The graph is returned once at the end rather than per chunk: every new graph
+ * object restarts the layout, which costs far more than the maths.
+ */
 export async function runRangeComputation(input: RangeRunInput): Promise<RangeRunOutput> {
   const { start, end, signal, onProgress } = input;
   const total = end - start + 1;
@@ -72,9 +71,9 @@ export async function runRangeComputation(input: RangeRunInput): Promise<RangeRu
     }
     done = chunkEnd;
 
-    onProgress(snapshot(graph), done, total);
+    onProgress(done, total);
     if (done < total) await yieldToEventLoop();
   }
 
-  return { graph: snapshot(graph), sequences, lastComputed, cancelled: signal.cancelled };
+  return { graph, sequences, lastComputed, cancelled: signal.cancelled };
 }

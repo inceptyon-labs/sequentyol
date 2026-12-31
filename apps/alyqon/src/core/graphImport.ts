@@ -2,7 +2,7 @@
  * Parsing of untrusted node/edge arrays (persisted blobs, imported files)
  */
 
-import type { Classification } from './aliquot';
+import type { Classification } from '@sequentyol/math';
 import type { AEdge, ANode, AliquotGraph, NodeFlags } from './graph';
 import { addEdge, createGraph } from './graph';
 

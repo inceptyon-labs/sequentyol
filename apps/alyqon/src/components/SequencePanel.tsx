@@ -5,7 +5,7 @@
 import { useMemo, type ComponentProps } from 'react';
 import { Badge, Panel } from '@sequentyol/ui';
 import { useStore } from '../state/store';
-import { analyzeSequence, type SequenceOutcome } from '../core/sequence';
+import { analyzeSequence, type SequenceOutcome } from '@sequentyol/math';
 import { SequenceChain } from './SequenceChain';
 
 type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>;

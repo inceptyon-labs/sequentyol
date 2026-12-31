@@ -6,7 +6,7 @@ import { emptySnapshot, parseSnapshot, serializeSnapshot } from './persistence';
 import { buildOutgoing, longestFromHeads, pruneGraph, reachableFrom } from './reachability';
 import type { PersistedSnapshot, StoreGet, StoreSet } from './types';
 
-export function pickSnapshot(state: PersistedSnapshot): PersistedSnapshot {
+function pickSnapshot(state: PersistedSnapshot): PersistedSnapshot {
   return {
     graph: state.graph,
     heads: state.heads,
@@ -69,7 +69,7 @@ export function createGraphActions(set: StoreSet, get: StoreGet) {
     return true;
   };
 
-  const exportGraphData = () => serializeSnapshot(pickSnapshot(get()), 2);
+  const exportGraphData = () => serializeSnapshot(pickSnapshot(get()));
 
   return { removeSequence, clearGraph, importGraphData, exportGraphData };
 }

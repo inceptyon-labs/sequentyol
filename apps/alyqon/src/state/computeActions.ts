@@ -2,19 +2,16 @@
  * Compute actions: single-number (worker) and chunked range computation.
  */
 
-import { globalCache } from '../core/cache';
-import { mergeSequence } from '../core/graph';
-import { iterateAliquot } from '../core/sequence';
-import type { SequenceResult } from '../core/sequence';
+import { globalCache, iterateAliquot, type SequenceResult } from '@sequentyol/math';
+import { cloneGraph, mergeSequence } from '../core/graph';
 import { CANCELLED_MESSAGE, cancelWorkerCompute, computeAliquot } from '../core/worker';
 import type { IncompleteSequence, LongestSequence, StoreGet, StoreSet } from './types';
 
-const RANGE_BATCH_SIZE = 25;
-const PUBLISH_INTERVAL_MS = 400;
+/** Work done before handing the main thread back to the browser */
+const SLICE_MS = 24;
 export const MAX_RANGE_SIZE = 50000;
 export const MAX_SEQUENCE_VALUE = 1_000_000_000_000; // 10^12
-const MAX_RANGE_ITERATIONS = 512;
-const MAX_SINGLE_ITERATIONS = 1024;
+const MAX_ITERATIONS = 1024;
 
 let cancelRequested = false;
 
@@ -51,13 +48,21 @@ function longer(current: LongestSequence | null, startValue: number, length: num
 
 const yieldToBrowser = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+interface BatchInput {
+  values: Iterable<number>;
+  total: number;
+  /** Keep only sequences that reach this value */
+  magic?: number | null;
+  restoring?: boolean;
+}
+
 export function createComputeActions(set: StoreSet, get: StoreGet) {
-  const computeSequence = async (n: number): Promise<void> => {
-    if (get().isComputing) return;
+  const computeSequence = async (n: number): Promise<boolean> => {
+    if (get().isComputing) return false;
     cancelRequested = false;
     set({ isComputing: true, rangeProgress: null, notice: null });
     try {
-      const result = await computeAliquot(n, MAX_SINGLE_ITERATIONS, MAX_SEQUENCE_VALUE);
+      const result = await computeAliquot(n, MAX_ITERATIONS, MAX_SEQUENCE_VALUE);
       const state = get();
       const incomplete = incompleteFor(n, result);
       set({
@@ -69,6 +74,7 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
         reachabilityFilter: null,
         isComputing: false,
       });
+      return true;
     } catch (error) {
       const cancelled = error instanceof Error && error.message === CANCELLED_MESSAGE;
       set({
@@ -77,7 +83,59 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
           ? { kind: 'info', text: 'Computation cancelled.' }
           : { kind: 'error', text: `Failed to compute the sequence for ${n.toLocaleString()}.` },
       });
+      return false;
     }
+  };
+
+  /**
+   * Computes many sequences in short slices. The graph is published once at
+   * the end: every publish restarts the layout, which costs far more than the maths.
+   */
+  const runBatch = async ({ values, total, magic = null, restoring = false }: BatchInput) => {
+    cancelRequested = false;
+    const graph = cloneGraph(get().graph);
+    const heads: number[] = [];
+    const incomplete: IncompleteSequence[] = [];
+    let longest = get().longestSequence;
+    let lastResult: SequenceResult | null = null;
+    let processed = 0;
+
+    const progress = () => set({ rangeProgress: { processed, total, included: heads.length, restoring } });
+    set({ isComputing: true, notice: null });
+    progress();
+
+    let sliceStart = performance.now();
+    for (const n of values) {
+      if (cancelRequested) break;
+      const result = iterateAliquot(n, globalCache, MAX_ITERATIONS, { maxValue: MAX_SEQUENCE_VALUE });
+      processed++;
+
+      if (magic === null || result.chain.includes(magic)) {
+        mergeSequence(graph, result, globalCache, { mutable: true });
+        heads.push(n);
+        const entry = incompleteFor(n, result);
+        if (entry) incomplete.push(entry);
+        longest = longer(longest, n, result.chain.length);
+        lastResult = result;
+      }
+
+      if (performance.now() - sliceStart > SLICE_MS) {
+        progress();
+        await yieldToBrowser();
+        sliceStart = performance.now();
+      }
+    }
+
+    const state = get();
+    set({
+      ...(heads.length > 0 ? { graph } : {}),
+      heads: appendHeads(state.heads, heads),
+      truncatedSequences: appendIncomplete(state.truncatedSequences, incomplete),
+      longestSequence: longest,
+      isComputing: false,
+      rangeProgress: null,
+    });
+    return { processed, included: heads.length, lastResult, cancelled: cancelRequested };
   };
 
   const computeRange = async (start: number, end: number, options?: { magicNumber?: number | null }): Promise<void> => {
@@ -95,71 +153,38 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
       return;
     }
 
-    cancelRequested = false;
+    function* range() {
+      for (let n = min; n <= max; n++) yield n;
+    }
     const magic = options?.magicNumber ?? null;
-    set({ isComputing: true, notice: null, rangeProgress: { processed: 0, total, included: 0 } });
+    const { processed, included, lastResult, cancelled } = await runBatch({ values: range(), total, magic });
 
-    let processed = 0;
-    let included = 0;
-    let lastResult: SequenceResult | null = null;
-    let longest = get().longestSequence;
-    let pendingHeads: number[] = [];
-    let pendingIncomplete: IncompleteSequence[] = [];
-    let lastPublish = performance.now();
-
-    // Publishes a fresh graph reference so React sees the in-place merges.
-    const publish = () => {
-      const state = get();
-      set({
-        graph: { ...state.graph },
-        heads: appendHeads(state.heads, pendingHeads),
-        truncatedSequences: appendIncomplete(state.truncatedSequences, pendingIncomplete),
-        lastSequence: lastResult,
-        longestSequence: longest,
-        rangeProgress: { processed, total, included },
-      });
-      pendingHeads = [];
-      pendingIncomplete = [];
-      lastPublish = performance.now();
-    };
-
-    for (let n = min; n <= max; n++) {
-      if (cancelRequested) break;
-      const result = iterateAliquot(n, globalCache, MAX_RANGE_ITERATIONS, { maxValue: MAX_SEQUENCE_VALUE });
-      processed++;
-
-      if (magic === null || result.chain.includes(magic)) {
-        // Merge into the live graph so partial results survive cancellation.
-        mergeSequence(get().graph, result, globalCache, { mutable: true });
-        pendingHeads.push(n);
-        const incomplete = incompleteFor(n, result);
-        if (incomplete) pendingIncomplete.push(incomplete);
-        longest = longer(longest, n, result.chain.length);
-        lastResult = result;
-        included++;
-      }
-
-      if (processed % RANGE_BATCH_SIZE === 0) {
-        if (pendingHeads.length > 0 && performance.now() - lastPublish > PUBLISH_INTERVAL_MS) publish();
-        else set({ rangeProgress: { processed, total, included } });
-        await yieldToBrowser();
-      }
-    }
-
-    publish();
-    const cancelled = cancelRequested;
-    let notice = null;
+    if (included > 0) set({ lastSequence: lastResult, reachabilityFilter: magic });
     if (cancelled) {
-      notice = { kind: 'info' as const, text: `Cancelled after ${processed.toLocaleString()} of ${total.toLocaleString()} numbers.` };
+      set({
+        notice: { kind: 'info', text: `Cancelled after ${processed.toLocaleString()} of ${total.toLocaleString()} numbers.` },
+      });
     } else if (magic !== null && included === 0) {
-      notice = { kind: 'info' as const, text: `No sequence in ${min.toLocaleString()}–${max.toLocaleString()} reaches ${magic.toLocaleString()}.` };
+      set({
+        notice: {
+          kind: 'info',
+          text: `No sequence in ${min.toLocaleString()}–${max.toLocaleString()} reaches ${magic.toLocaleString()}.`,
+        },
+      });
     }
-    set({
-      isComputing: false,
-      rangeProgress: null,
-      reachabilityFilter: included > 0 ? magic : get().reachabilityFilter,
-      notice,
-    });
+  };
+
+  const restoreHeads = async (heads: readonly number[]): Promise<void> => {
+    if (heads.length === 0 || get().isComputing) return;
+    const { processed, cancelled } = await runBatch({ values: heads, total: heads.length, restoring: true });
+    if (cancelled) {
+      set({
+        notice: {
+          kind: 'warning',
+          text: `Stopped restoring. Kept ${processed.toLocaleString()} of ${heads.length.toLocaleString()} saved numbers.`,
+        },
+      });
+    }
   };
 
   const cancelCompute = () => {
@@ -167,5 +192,5 @@ export function createComputeActions(set: StoreSet, get: StoreGet) {
     cancelWorkerCompute();
   };
 
-  return { computeSequence, computeRange, cancelCompute };
+  return { computeSequence, computeRange, restoreHeads, cancelCompute };
 }

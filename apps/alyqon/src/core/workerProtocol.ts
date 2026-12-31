@@ -2,7 +2,7 @@
  * Message shapes shared by the aliquot worker and its main-thread client.
  */
 
-import type { SequenceResult } from './sequence';
+import type { SequenceResult } from '@sequentyol/math';
 
 export interface WorkerRequest {
   id: number;

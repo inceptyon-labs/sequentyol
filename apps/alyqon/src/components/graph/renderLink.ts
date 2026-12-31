@@ -5,9 +5,13 @@
 import { edgeKey } from '../../core/graph';
 import { rgba } from './colors';
 import type { GraphLink, GraphNode, RenderContext } from './types';
-import { NODE_MIN_RADIUS, endpointId, getNodeRadius, visibilityFor } from './types';
+import { NODE_MAX_RADIUS, NODE_MIN_RADIUS, endpointId, getNodeRadius, isInView, visibilityFor } from './types';
 
 const SHADOW_NODE_LIMIT = 500;
+/** Arrow heads keep a fixed screen size, so a zoomed-out large graph is all arrows */
+const ARROW_NODE_LIMIT = 1500;
+const ARROW_HIDE_BELOW_SCALE = 0.25;
+const ARROW_SCREEN_PX = 16;
 
 interface LinkInfo {
   sourceId: number;
@@ -80,6 +84,10 @@ export function linkCurvature(link: GraphLink): number {
 
 /** Arrow heads are drawn in screen-constant size; self-loops use the library arrow. */
 export function drawArrow(link: GraphLink, ctx: CanvasRenderingContext2D, globalScale: number, rc: RenderContext): void {
+  if (rc.nodeCount > ARROW_NODE_LIMIT && globalScale < ARROW_HIDE_BELOW_SCALE) return;
+  const end = resolveEndpoint(link.target, rc);
+  if (end && !isInView(rc.view, end.x ?? 0, end.y ?? 0, NODE_MAX_RADIUS + ARROW_SCREEN_PX / globalScale)) return;
+
   const info = linkInfo(link, rc);
   if (info.sourceId === info.targetId || !info.source || !info.target) return;
 
@@ -92,7 +100,7 @@ export function drawArrow(link: GraphLink, ctx: CanvasRenderingContext2D, global
   const angle = Math.atan2(ty - sy, tx - sx);
   const tipX = tx - Math.cos(angle) * targetRadius;
   const tipY = ty - Math.sin(angle) * targetRadius;
-  const screenSize = info.isAmicable || info.isSociable ? 16 : info.inBranch ? 13 : 11;
+  const screenSize = info.isAmicable || info.isSociable ? ARROW_SCREEN_PX : info.inBranch ? 13 : 11;
   const size = screenSize / globalScale;
   const color = baseColor(info, rc);
 

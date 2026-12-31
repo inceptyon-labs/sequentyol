@@ -14,8 +14,8 @@ function App() {
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-opacity-80 theme-panel border-b theme-border">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-0">
-            <img src="/s.png" alt="" className="h-8 w-auto" />
+          <a href="/" aria-label="Sequentyol home" className="flex items-center gap-0">
+            <img src="/s.webp" alt="" width={240} height={192} className="h-8 w-auto" />
             <span className="text-2xl font-display font-bold theme-primary -ml-3">equentyol</span>
           </a>
           <ThemeSwitcher theme={theme} setTheme={setTheme} />
