@@ -25,7 +25,7 @@ function describePath(start: number, { values, outcome, cycleStart }: RulePath):
   const name = formatNumber(start);
   const steps = (values.length - 1).toLocaleString();
   if (outcome === 'escaped') {
-    return `${name} passes the exact-number limit after ${steps} steps. Nobody has proved it never comes back.`;
+    return `${name} passes the exact-number limit on step ${values.length.toLocaleString()}. This page cannot follow it any further.`;
   }
   if (outcome === 'unresolved' || cycleStart === null) return `${name} is still going after ${steps} steps.`;
   const length = values.length - cycleStart;
@@ -74,7 +74,7 @@ export function RuleLab() {
           <p role="status" className="text-sm text-theme-muted">{status}</p>
           {scan && (
             <div className={state.status === 'scanning' ? 'opacity-50' : ''}>
-              <LoopTable scan={scan} start={start} onPick={(n) => setStartText(String(n))} />
+              <LoopTable scan={scan} start={start} disabled={state.status === 'scanning'} onPick={(n) => setStartText(String(n))} />
             </div>
           )}
         </section>

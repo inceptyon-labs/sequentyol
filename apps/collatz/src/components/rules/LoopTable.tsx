@@ -10,6 +10,8 @@ interface LoopTableProps {
   readonly scan: RuleScan;
   /** Start of the path on the chart */
   readonly start: number | null;
+  /** Set while the rows still belong to the previous rule */
+  readonly disabled: boolean;
   readonly onPick: (start: number) => void;
 }
 
@@ -26,7 +28,7 @@ function Share({ count, total }: { readonly count: number; readonly total: numbe
   );
 }
 
-export function LoopTable({ scan, start, onPick }: LoopTableProps) {
+export function LoopTable({ scan, start, disabled, onPick }: LoopTableProps) {
   const [showAll, setShowAll] = useState(false);
   const { cycles, escaped, firstEscaped, unresolved, scanned } = scan;
   const shown = showAll ? cycles : cycles.slice(0, FIRST_LOOPS);
@@ -51,7 +53,7 @@ export function LoopTable({ scan, start, onPick }: LoopTableProps) {
             return (
               <tr key={first} className="border-t border-theme-border">
                 <th scope="row" className="py-2 text-left align-top font-normal">
-                  <button type="button" aria-pressed={start === first} onClick={() => onPick(first)} className={pickClass}>
+                  <button type="button" disabled={disabled} aria-pressed={start === first} onClick={() => onPick(first)} className={pickClass}>
                     {formatLoop(members)}
                   </button>
                 </th>
@@ -65,6 +67,7 @@ export function LoopTable({ scan, start, onPick }: LoopTableProps) {
               <th scope="row" className="py-2 text-left align-top font-normal">
                 <button
                   type="button"
+                  disabled={disabled}
                   aria-pressed={start === firstEscaped}
                   onClick={() => onPick(firstEscaped)}
                   className={pickClass}
@@ -95,8 +98,8 @@ export function LoopTable({ scan, start, onPick }: LoopTableProps) {
       {firstEscaped !== null && (
         <p className="theme-notice rounded-md px-3 py-2 text-sm">
           {escaped.toLocaleString()} starting {escaped === 1 ? 'number' : 'numbers'} passed the exact-number limit,{' '}
-          {Number.MAX_SAFE_INTEGER.toLocaleString()}. This page cannot follow them any further, and nobody has proved
-          they never come back. The first is {formatNumber(firstEscaped)}.
+          {Number.MAX_SAFE_INTEGER.toLocaleString()}. This page cannot follow them any further, so they may still reach a
+          loop. The first is {formatNumber(firstEscaped)}.
         </p>
       )}
     </div>

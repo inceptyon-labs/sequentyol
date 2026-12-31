@@ -18,8 +18,10 @@ export const CORAL_COUNT = { min: 500, max: 50_000, step: 500 } as const;
 export const CORAL_ANGLE = { min: 1, max: 40, step: 0.5 } as const;
 
 export function isValidCoral({ count, even, odd }: CoralShape): boolean {
-  const angleFits = (a: number) => a >= CORAL_ANGLE.min && a <= CORAL_ANGLE.max;
-  return Number.isInteger(count) && count >= CORAL_COUNT.min && count <= CORAL_COUNT.max && angleFits(even) && angleFits(odd);
+  // Only values the sliders can show.
+  const fits = (v: number, { min, max, step }: { min: number; max: number; step: number }) =>
+    v >= min && v <= max && Number.isInteger((v - min) / step);
+  return fits(count, CORAL_COUNT) && fits(even, CORAL_ANGLE) && fits(odd, CORAL_ANGLE);
 }
 
 export interface CoralTree {

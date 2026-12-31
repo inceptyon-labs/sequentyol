@@ -22,6 +22,8 @@ const SLIDER_STYLE = { marginLeft: SLIDER_LEFT, width: `calc(100% - ${SLIDER_LEF
 interface RaceControlsProps {
   readonly player: RacePlayer;
   readonly length: number;
+  /** Last step on the chart, which is later than the race when a longer path is shown for comparison */
+  readonly axisLength: number;
   readonly slider: RefObject<HTMLInputElement>;
   readonly speed: RaceSpeed;
   readonly onSpeedChange: (speed: RaceSpeed) => void;
@@ -29,7 +31,7 @@ interface RaceControlsProps {
   readonly onSoundChange: (on: boolean) => void;
 }
 
-export function RaceControls({ player, length, slider, speed, onSpeedChange, soundOn, onSoundChange }: RaceControlsProps) {
+export function RaceControls({ player, length, axisLength, slider, speed, onSpeedChange, soundOn, onSoundChange }: RaceControlsProps) {
   const { playing, step, play, pause, restart, seek } = player;
 
   return (
@@ -38,7 +40,7 @@ export function RaceControls({ player, length, slider, speed, onSpeedChange, sou
         ref={slider}
         type="range"
         min={0}
-        max={length}
+        max={axisLength}
         step={1}
         defaultValue={length}
         onChange={(e) => {

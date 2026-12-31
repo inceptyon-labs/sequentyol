@@ -15,6 +15,9 @@ export interface SheetSize {
   readonly height: number;
 }
 
+/** Every sheet is meant for A3 paper, whatever its size in pixels. */
+export const SHEET_WIDTH_METRES = 0.297;
+
 /** A3 at 300 dpi, then smaller sheets for browsers that cannot hold an image that large. */
 export const POSTER_SIZES: readonly SheetSize[] = [
   { width: 3508, height: 4961 },

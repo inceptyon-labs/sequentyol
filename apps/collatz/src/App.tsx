@@ -2,8 +2,8 @@
  * Collatz Conjecture Visualizer - Main App
  */
 
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
-import { Button, Header, Footer, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { lazy, useEffect, useState, type ComponentType } from 'react';
+import { Button, Header, Footer, LazyView, ThemeSwitcher, useTheme } from '@sequentyol/ui';
 import {
   ComputePanel,
   SequencePanel,
@@ -117,9 +117,9 @@ function App() {
         )}
 
         <div className="flex-1 min-w-0 relative">
-          <Suspense fallback={null}>
+          <LazyView>
             <ViewComponent />
-          </Suspense>
+          </LazyView>
         </div>
 
         {hasSidebars && (

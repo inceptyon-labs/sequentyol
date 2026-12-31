@@ -57,7 +57,8 @@ export function queryFor({ view, selectedNode, treeRoot, comparedNumbers, rule, 
         ? { race: selectedNode }
         : {
             race: comparedNumbers.join(','),
-            n: selectedNode !== null && comparedNumbers.includes(selectedNode) ? null : selectedNode,
+            // The first runner is selected when the link opens.
+            n: selectedNode === comparedNumbers[0] ? null : selectedNode,
           };
     case 'rules':
       return { rule: `${rule.multiplier},${rule.offset}` };
@@ -89,9 +90,15 @@ export function openLink(): void {
   } else if (tree !== null) {
     store.buildTree(tree);
     store.setView('tree');
-  } else if (n !== null && store.view !== 'hailstone') {
+  } else if (n !== null) {
     store.setView('graph');
   }
+}
+
+/** The link to what is on screen now; the address bar itself runs slightly behind. */
+export function shareUrl(): string {
+  replaceQuery(queryFor(useCollatzStore.getState()));
+  return window.location.href;
 }
 
 /** Keeps the address bar in step with the store. Browsers limit how often it may change. */

@@ -11,6 +11,8 @@ const FADE_SECONDS = 0.02;
 export interface RaceSound {
   /** Plays the values reached at this step; null for a runner that has stopped. */
   readonly play: (step: number, values: readonly (number | null)[], highest: number) => void;
+  /** Brings sound back after the browser stopped it. Call from a click. */
+  readonly wake: () => void;
   readonly silence: () => void;
   readonly close: () => void;
 }
@@ -31,10 +33,15 @@ export function createRaceSound(voiceCount: number): RaceSound {
   let lastNote = -Infinity;
   let suspendTimer = 0;
 
+  const wake = () => {
+    if (context.state !== 'running') context.resume().catch(() => undefined);
+  };
+
   return {
+    wake,
     play: (step, values, highest) => {
       window.clearTimeout(suspendTimer);
-      if (context.state === 'suspended') void context.resume();
+      wake();
       const now = context.currentTime;
       if (step === lastStep || now - lastNote < NOTE_GAP_SECONDS) return;
       lastStep = step;

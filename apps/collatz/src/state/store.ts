@@ -120,14 +120,13 @@ export const useCollatzStore = create<CollatzState>()(
             graph: state.graph,
             sequences: state.sequences,
             signal,
-            onProgress: (done, total) => set({ rangeProgress: { done, total } }),
+            onProgress: (done, total) => {
+              if (activeRange === signal) set({ rangeProgress: { done, total } });
+            },
           });
 
           // Cleared while running: drop the result.
-          if (activeRange !== signal) {
-            set({ isComputing: false, rangeProgress: null });
-            return;
-          }
+          if (activeRange !== signal) return;
           activeRange = null;
 
           // Keep whatever was added while the range ran.
@@ -135,9 +134,10 @@ export const useCollatzStore = create<CollatzState>()(
           const { sequences } = output;
           let { graph } = output;
           for (const [n, result] of current.sequences) {
-            if (sequences.has(n)) continue;
-            sequences.set(n, result);
-            if (current.graph.nodes.has(n)) graph = mergeSequence(graph, result);
+            if (!sequences.has(n)) sequences.set(n, result);
+            const node = current.graph.nodes.get(n);
+            const merged = graph.nodes.get(n);
+            if (node && hasStats(node) && !(merged && hasStats(merged))) graph = mergeSequence(graph, result);
           }
           const last = output.lastComputed;
           set({
@@ -198,6 +198,8 @@ export const useCollatzStore = create<CollatzState>()(
             selectedNode: null,
             comparedNumbers: [],
             treePath: null,
+            isComputing: false,
+            rangeProgress: null,
           });
         },
 

@@ -11,6 +11,8 @@ import { useCoralWorker } from './coral/useCoralWorker';
 
 /** Drawn at twice the size on every screen: the finest twigs are thinner than one pixel. */
 const PIXEL_RATIO = 2;
+/** Keeps the drawing on very large screens to about 64 MB. */
+const MAX_PIXELS = 16_000_000;
 
 export function CoralView() {
   const { ref, size } = useContainerSize<HTMLDivElement>();
@@ -31,12 +33,13 @@ export function CoralView() {
 
   useEffect(() => {
     if (size.width === 0 || size.height === 0) return;
+    const ratio = Math.min(PIXEL_RATIO, Math.sqrt(MAX_PIXELS / (size.width * size.height)));
     drawView({
       type: 'view',
       shape,
       colors,
-      width: Math.round(size.width * PIXEL_RATIO),
-      height: Math.round(size.height * PIXEL_RATIO),
+      width: Math.round(size.width * ratio),
+      height: Math.round(size.height * ratio),
     });
   }, [shape, colors, size.width, size.height, drawView]);
 

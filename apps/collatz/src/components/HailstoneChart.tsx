@@ -78,6 +78,12 @@ export function HailstoneChart() {
     []
   );
 
+  // After a phone call or a locked screen, sound only comes back from a click.
+  const withSound = (start: () => void) => () => {
+    sound.current?.wake();
+    start();
+  };
+
   const toggleSound = (on: boolean) => {
     sound.current?.close();
     sound.current = on ? createRaceSound(MAX_COMPARED) : null;
@@ -103,8 +109,9 @@ export function HailstoneChart() {
       <div className="space-y-3 border-t border-theme-border bg-theme-panel px-4 py-3">
         {runners.length > 0 && (
           <RaceControls
-            player={player}
+            player={{ ...player, play: withSound(player.play), restart: withSound(restart) }}
             length={length}
+            axisLength={Math.max(...lineup.series.map((s) => s.values.length - 1))}
             slider={slider}
             speed={speed}
             onSpeedChange={setSpeed}

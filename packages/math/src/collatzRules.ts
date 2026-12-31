@@ -49,9 +49,9 @@ export function isValidRule({ multiplier, offset }: CollatzRule): boolean {
 export function applyRule(n: number, { multiplier, offset }: CollatzRule): number {
   if (n % 2 === 0) return n / 2;
   const product = multiplier * n;
-  const next = product + offset;
-  // An unsafe product is already rounded, even if the offset brings it back in range.
-  return Number.isSafeInteger(product) && Number.isSafeInteger(next) ? next : NaN;
+  // An unsafe product is already rounded, but the offset can still bring the exact result back in range.
+  const next = Number.isSafeInteger(product) ? product + offset : Number(BigInt(multiplier) * BigInt(n) + BigInt(offset));
+  return Number.isSafeInteger(next) ? next : NaN;
 }
 
 /** Follows one starting number until it loops, leaves exact range, or hits the step limit. */

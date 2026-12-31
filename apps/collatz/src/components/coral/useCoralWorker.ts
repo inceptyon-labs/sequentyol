@@ -44,15 +44,21 @@ export function useCoralWorker(canvas: RefObject<HTMLCanvasElement>) {
     }
     const current = new Worker(new URL('../../workers/coral.worker.ts', import.meta.url), { type: 'module' });
     worker.current = current;
-    current.onerror = () => setFailed(true);
+    current.onerror = () => {
+      busy.current = false;
+      setFailed(true);
+      setPoster((last) => (last === 'drawing' ? 'failed' : last));
+    };
     current.onmessage = ({ data }: MessageEvent<CoralResponse>) => {
-      if (data.type === 'view') {
+      if (data.type === 'view' || data.type === 'viewFailed') {
         const target = canvas.current;
-        if (target) {
+        const renderer = target?.getContext('bitmaprenderer');
+        if (data.type === 'view' && target && renderer) {
           target.width = data.bitmap.width;
           target.height = data.bitmap.height;
-          target.getContext('bitmaprenderer')?.transferFromImageBitmap(data.bitmap);
+          renderer.transferFromImageBitmap(data.bitmap);
         }
+        setFailed(data.type === 'viewFailed' || !renderer);
         busy.current = false;
         drawNext();
       } else if (data.type === 'poster') {
@@ -79,9 +85,13 @@ export function useCoralWorker(canvas: RefObject<HTMLCanvasElement>) {
   );
 
   const savePoster = useCallback((request: PosterRequest) => {
+    if (!worker.current) {
+      setPoster('failed');
+      return;
+    }
     fileName.current = posterFileName(request.shape);
     setPoster('drawing');
-    worker.current?.postMessage(request);
+    worker.current.postMessage(request);
   }, []);
 
   return { failed, poster, drawView, savePoster };

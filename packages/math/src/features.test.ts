@@ -99,8 +99,10 @@ describe('Collatz rule limits', () => {
     expect(cycles).toEqual([{ members: [27, 108, 54], basin: 5 }]);
   });
 
-  it('treats a rounded product as past the exact limit', () => {
-    expect(followRule(-3002399751580331, { multiplier: 3, offset: 5 }).values).toHaveLength(1);
+  it('takes an exact step when only the product passes the limit', () => {
+    expect(followRule(-3_002_399_751_580_331, { multiplier: 3, offset: 5 }).values[1]).toBe(-9_007_199_254_740_988);
+    expect(followRule(3_002_399_751_580_331, { multiplier: 3, offset: -3 }).values[1]).toBe(9_007_199_254_740_990);
+    expect(followRule(3_002_399_751_580_331, { multiplier: 3, offset: 1 }).values).toHaveLength(1);
     expect(() => followRule(1, { multiplier: 2, offset: 2 })).toThrow(RangeError);
   });
 });

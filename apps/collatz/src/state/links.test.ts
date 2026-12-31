@@ -37,7 +37,7 @@ beforeEach(() => vi.unstubAllGlobals());
 
 describe('links', () => {
   it('opens ?n= with that number computed and selected, whatever view was saved', async () => {
-    const { state, query } = await visit('?n=97', { ...OLD_SAVE, state: { ...OLD_SAVE.state, viewMode: 'tree' } });
+    const { state, query } = await visit('?n=97', OLD_SAVE);
     expect(state).toMatchObject({ view: 'graph', selectedNode: 97, currentSequence: { totalStoppingTime: 118 } });
     expect(query).toEqual({ n: 97 });
   });
@@ -46,6 +46,12 @@ describe('links', () => {
     const { state, query } = await visit('?race=27,abc,97,0,97,-5,871,99999999999999999999,6,7,9');
     expect(state).toMatchObject({ view: 'hailstone', comparedNumbers: [27, 97, 871, 6, 7], selectedNode: 27, autoplayRace: true });
     expect(query).toEqual({ race: '27,97,871,6,7', n: null });
+  });
+
+  it('keeps a selected number that is not the first runner', async () => {
+    const { state, query } = await visit('?race=27,97&n=97');
+    expect(state).toMatchObject({ view: 'hailstone', selectedNode: 97 });
+    expect(query).toEqual({ race: '27,97', n: 97 });
   });
 
   it('opens a rule with a negative offset', async () => {
@@ -60,7 +66,7 @@ describe('links', () => {
   });
 
   it('ignores malformed and out-of-range links', async () => {
-    for (const search of ['?n=1.5', '?n=0', '?race=x', '?rule=4,1', '?rule=5', '?rule=5,2', '?rule=101,1', '?coral=10,8,16', '?coral=3000,90,16']) {
+    for (const search of ['?n=1.5', '?n=0', '?race=x', '?rule=4,1', '?rule=5', '?rule=5,2', '?rule=101,1', '?coral=10,8,16', '?coral=501,8,16', '?coral=3000,1.25,16', '?coral=3000,90,16']) {
       const { link, state } = await visit(search);
       expect(link, search).toEqual({ n: null, tree: null, race: [], rule: null, coral: null });
       expect(state.view, search).toBe('graph');

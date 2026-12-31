@@ -11,18 +11,25 @@ export type RuleScanState =
   | { readonly status: 'done'; readonly scan: RuleScan }
   | { readonly status: 'failed' };
 
+/** What came back for one rule and limit; scan is null when it failed. */
+interface Settled {
+  readonly key: string;
+  readonly scan: RuleScan | null;
+}
+
 export function useRuleScan({ multiplier, offset }: CollatzRule, limit: number): RuleScanState {
-  const [state, setState] = useState<RuleScanState>({ status: 'scanning', previous: null });
+  const key = `${multiplier},${offset},${limit}`;
+  const [settled, setSettled] = useState<Settled | null>(null);
 
   useEffect(() => {
-    setState((last) => ({ status: 'scanning', previous: last.status === 'done' ? last.scan : null }));
     const worker = new Worker(new URL('../../workers/rules.worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<RuleScan>) => setState({ status: 'done', scan: data });
-    worker.onerror = () => setState({ status: 'failed' });
+    worker.onmessage = ({ data }: MessageEvent<RuleScan>) => setSettled({ key, scan: data });
+    worker.onerror = () => setSettled({ key, scan: null });
     const request: RuleScanRequest = { rule: { multiplier, offset }, limit };
     worker.postMessage(request);
     return () => worker.terminate();
-  }, [multiplier, offset, limit]);
+  }, [key, multiplier, offset, limit]);
 
-  return state;
+  if (settled?.key !== key) return { status: 'scanning', previous: settled?.scan ?? null };
+  return settled.scan ? { status: 'done', scan: settled.scan } : { status: 'failed' };
 }
