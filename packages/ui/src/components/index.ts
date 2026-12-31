@@ -5,6 +5,7 @@ export { Panel } from './Panel';
 export { Badge, type BadgeVariant } from './Badge';
 export { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 export { SegmentThumb } from './SegmentThumb';
+export { SidebarTab } from './SidebarTab';
 export { SupportButton } from './SupportButton';
 export { ShareButton } from './ShareButton';
 export * from './LazyView';

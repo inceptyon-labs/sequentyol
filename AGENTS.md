@@ -44,7 +44,7 @@ sequentyol/
 
 ### Shared Packages
 
-- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, SegmentedControl, LongNumber, Header, Footer, ThemeSwitcher), `MotionRoot`, `useContainerSize` for sizing canvases/force-graphs to their container, `useFocusTrap`, `ShareButton`, query-string helpers, `registerOffline`
+- `@sequentyol/ui` - Theme system, components (Button, Input, Panel, Badge, SegmentedControl, SidebarTab, LongNumber, Header, Footer, ThemeSwitcher), `MotionRoot`, `useContainerSize` for sizing canvases/force-graphs to their container, `useFocusTrap`, `ShareButton`, query-string helpers, `registerOffline`
 - `@sequentyol/math` - All number theory: Collatz sequences and records, aliquot sums and sequences, primes, caching. Pure functions, no DOM, covered by `*.test.ts`
 
 Motion's features load after first paint, so use `m` from `motion/react-m` and start hidden only when `useMotionReady()` is true: `initial={ready ? { opacity: 0 } : false}`. Animate state changes only, without bounce.
