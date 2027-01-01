@@ -23,12 +23,12 @@ describe('parsePassportPath', () => {
 
 describe('worker', () => {
   const headers = { 'x-frame-options': 'DENY', etag: '"file"' };
-  const files: Record<string, string> = { '/shell': indexHtml, '/n/220': 'finished page of 220' };
+  const files: Record<string, string> = { '/shell': indexHtml, '/n/220': 'finished page of 220', '/404': 'Page not found' };
   const env = {
     ASSETS: {
       fetch: async (input: Request | URL) => {
         const file = files[new URL(input instanceof URL ? input : input.url).pathname];
-        return file === undefined ? new Response('Page not found', { status: 404, headers }) : new Response(file, { headers });
+        return file === undefined ? new Response('page of the number 404', { status: 404, headers }) : new Response(file, { headers });
       },
     },
   };

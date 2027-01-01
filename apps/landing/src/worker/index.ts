@@ -34,7 +34,8 @@ export default {
     const path = parsePassportPath(url.pathname);
 
     if (path.kind === 'invalid') {
-      const missing = await env.ASSETS.fetch(request);
+      // By its own address: for a missing file under /n/, Pages sends n/404.html, the page of the number 404.
+      const missing = await env.ASSETS.fetch(new URL('/404', url));
       const headers = siteHeaders(missing);
       headers.set('cache-control', 'no-store');
       return new Response(missing.body, { status: 404, headers });
