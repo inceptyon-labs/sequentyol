@@ -4,21 +4,21 @@
   "meta": {
     "title": "Sequentyol System Overview",
     "locale": "en",
-    "output": ".archify/architecture-sequentyol-overview-20261231-000500/sequentyol-overview.html",
+    "output": ".archify/architecture-sequentyol-overview-20261231-230444/sequentyol-overview.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "git@github.com:inceptyon-labs/sequentyol.git",
-      "revision": "8daa0aecaeb67650556d999d296177df2eecb109",
+      "revision": "e84a08870d05b7795c90e51b335d536a5d1526ee",
       "link_mode": "local-only"
     }
   },
   "layout": {"mode": "auto"},
   "components": [
     {"id": "visitor", "type": "external", "label": "Visitor", "sublabel": "browser"},
-    {"id": "cf", "type": "cloud", "label": "Cloudflare Pages", "sublabel": "3 static projects", "tag": "static hosting", "sources": [{"path": "DEPLOYMENT.md", "line": 3}, {"path": "apps/alyqon/public/_headers", "line": 1, "end_line": 9}]},
-    {"id": "pages", "type": "backend", "label": "Number Page Worker", "sublabel": "runs for /n/* only", "sources": [{"path": "apps/landing/src/worker/index.ts", "line": 30, "end_line": 43}, {"path": "apps/landing/public/_routes.json", "line": 3}, {"path": "apps/landing/vite-passports.ts", "line": 35, "end_line": 43}]},
-    {"id": "github", "type": "external", "label": "GitHub", "sublabel": "source repo link", "sources": [{"path": "apps/landing/src/components/ProjectGrid.tsx", "line": 77}]},
-    {"id": "landing", "type": "frontend", "label": "Landing", "sublabel": "hero, number pages, daily", "sources": [{"path": "apps/landing/src/components/ProjectGrid.tsx", "line": 26, "end_line": 38}, {"path": "apps/landing/src/lib/sequences.ts", "line": 79}, {"path": "apps/landing/src/daily/useDaily.ts", "line": 20}]},
+    {"id": "cf", "type": "cloud", "label": "Cloudflare Pages", "sublabel": "3 static projects", "tag": "static hosting", "sources": [{"path": "DEPLOYMENT.md", "line": 3}, {"path": "apps/alyqon/public/_headers", "line": 1, "end_line": 8}]},
+    {"id": "pages", "type": "backend", "label": "Number Page Worker", "sublabel": "runs for /n/* only", "sources": [{"path": "apps/landing/src/worker/index.ts", "line": 30, "end_line": 60}, {"path": "apps/landing/public/_routes.json", "line": 3}, {"path": "apps/landing/vite-prerender.ts", "line": 23, "end_line": 42}]},
+    {"id": "github", "type": "external", "label": "GitHub", "sublabel": "source repo link", "sources": [{"path": "apps/landing/src/stories/Explorers.tsx", "line": 70}]},
+    {"id": "landing", "type": "frontend", "label": "Landing", "sublabel": "prerendered pages, daily", "sources": [{"path": "apps/landing/src/prerender/index.tsx", "line": 45, "end_line": 64}, {"path": "apps/landing/src/lib/sequences.ts", "line": 87}, {"path": "apps/landing/src/daily/useDaily.ts", "line": 20}]},
     {"id": "alyqon", "type": "frontend", "label": "Alyqon", "sublabel": "graph, climb, friends", "tag": "primary path", "sources": [{"path": "apps/alyqon/src/App.tsx", "line": 22, "end_line": 25}, {"path": "apps/alyqon/src/state/computeActions.ts", "line": 66, "end_line": 71}]},
     {"id": "collatz", "type": "frontend", "label": "Collatz", "sublabel": "graph, race, rules, coral", "sources": [{"path": "apps/collatz/src/state/store.ts", "line": 37}, {"path": "apps/collatz/src/state/store.ts", "line": 106, "end_line": 117}]},
     {"id": "aworkers", "type": "backend", "label": "Alyqon Web Workers", "sublabel": "sequence, climb, friends", "sources": [{"path": "apps/alyqon/src/core/worker.ts", "line": 24}, {"path": "apps/alyqon/src/core/climbClient.ts", "line": 45}, {"path": "apps/alyqon/src/state/friendsStore.ts", "line": 48}]},
@@ -37,7 +37,7 @@
     {"id": "cf-to-landing", "from": "cf", "to": "landing", "variant": "dashed"},
     {"id": "cf-to-collatz", "from": "cf", "to": "collatz", "variant": "dashed"},
     {"id": "cf-to-pages", "from": "cf", "to": "pages", "label": "/n/* requests"},
-    {"id": "pages-to-landing", "from": "pages", "to": "landing", "label": "page with its own head"},
+    {"id": "pages-to-landing", "from": "pages", "to": "landing", "label": "prebuilt or rewritten page"},
     {"id": "landing-to-math", "from": "landing", "to": "math", "label": "facts"},
     {"id": "alyqon-to-workers", "from": "alyqon", "to": "aworkers", "label": "postMessage", "variant": "emphasis"},
     {"id": "aworkers-to-math", "from": "aworkers", "to": "math", "label": "factors, sums"},
@@ -53,7 +53,7 @@
   ],
   "cards": [
     {"dot": "cyan", "title": "Primary path", "items": ["Visitor loads the Alyqon bundle from Cloudflare Pages", "Alyqon posts a number to a Web Worker", "The result joins the graph; only start values are saved"]},
-    {"dot": "rose", "title": "Trust boundary", "items": ["All calculations and saved data stay in the browser", "The only server code rewrites the head of /n/* pages", "The theme cookie is shared across *.sequentyol.com"]},
-    {"dot": "emerald", "title": "Supporting detail", "items": ["Landing links into both apps with ?n=", "Each site keeps an offline copy through its service worker", "Graphs: force-graph (Alyqon), react-force-graph-2d (Collatz)"]}
+    {"dot": "rose", "title": "Trust boundary", "items": ["All calculations and saved data stay in the browser", "The only server code answers /n/* requests", "The theme cookie is shared across *.sequentyol.com"]},
+    {"dot": "emerald", "title": "Supporting detail", "items": ["The build writes finished HTML for indexed landing pages", "Each site keeps an offline copy through its service worker", "Graphs: force-graph (Alyqon), react-force-graph-2d (Collatz)"]}
   ]
 }
