@@ -7,7 +7,7 @@
  * script; this store takes over once React mounts.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { isThemeMode, readThemeColors, type ThemeMode } from './types';
@@ -85,8 +85,9 @@ export const useThemeStore = create<ThemeStore>()(
  * Hook to access theme state, actions, and the resolved palette.
  */
 export function useTheme() {
-  const theme = useThemeStore((s) => s.theme);
-  const setTheme = useThemeStore((s) => s.setTheme);
+  // Prerendered pages have the light theme selected, and the first render has to match them.
+  const theme = useSyncExternalStore(useThemeStore.subscribe, () => useThemeStore.getState().theme, () => 'light' as const);
+  const { setTheme } = useThemeStore.getState();
   // `theme` is the trigger: the colours live in CSS variables that change with it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const themeColors = useMemo(() => readThemeColors(), [theme]);

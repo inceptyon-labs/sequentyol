@@ -4,7 +4,8 @@
  */
 
 import { lazy, useRef } from 'react';
-import { Footer, Header, LazyView, MotionRoot, ShareButton, SidebarTab, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { LazyView, MotionRoot, ShareButton, SidebarTab, ThemeSwitcher, useTheme } from '@sequentyol/ui';
+import { AppFooter, AppHeader } from './components/Frame';
 import { SequencePanel } from './components/SequencePanel';
 import { SettingsPanel } from './components/SettingsPanel';
 import { NodeModal } from './components/NodeModal';
@@ -15,21 +16,13 @@ import { SidebarResizeHandle } from './components/SidebarResizeHandle';
 import { ViewSwitch } from './components/ViewSwitch';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useUrlSync } from './hooks/useUrlSync';
-import type { View } from './state/links';
 import { MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH, useStore } from './state/store';
-import logo from '../assets/logo.webp';
 
 // The graph library is most of the bundle, so it loads after the page is usable.
 const GraphView = lazy(() => import('./components/GraphView').then((m) => ({ default: m.GraphView })));
 const ClimbView = lazy(() => import('./components/climb').then((m) => ({ default: m.ClimbView })));
 const ClimbSidebar = lazy(() => import('./components/climb').then((m) => ({ default: m.ClimbSidebar })));
 const FriendsView = lazy(() => import('./components/friends/FriendsView').then((m) => ({ default: m.FriendsView })));
-
-const VIEW_ABOUT: Record<View, string> = {
-  graph: 'Add up the divisors of a number, then do it again',
-  climb: 'Follow one number as high as it goes',
-  friends: 'Find numbers that lead back to themselves',
-};
 
 function App() {
   const { theme, setTheme } = useTheme();
@@ -52,12 +45,9 @@ function App() {
       <div className="min-h-dvh lg:h-dvh flex flex-col bg-theme-bg">
         <NodeModal />
 
-        <Header
-          name="Alyqon"
-          wordmark="lyqon"
-          logo={<img src={logo} alt="" width={125} height={120} className="h-8 w-auto" />}
+        <AppHeader
+          view={view}
           nav={<ViewSwitch />}
-          about={VIEW_ABOUT[view]}
           actions={
             <>
               <ShareButton label={isDesktop ? 'Copy link' : 'Share'} title="Alyqon" />
@@ -120,15 +110,7 @@ function App() {
           )}
         </main>
 
-        <Footer
-          compact
-          appName="Alyqon"
-          infoLink={{
-            label: 'About the sequences',
-            href: 'https://en.wikipedia.org/wiki/Aliquot_sequence',
-          }}
-          infoText="Works offline"
-        />
+        <AppFooter />
       </div>
     </MotionRoot>
   );

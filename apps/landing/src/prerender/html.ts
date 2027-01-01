@@ -1,11 +1,11 @@
 /**
- * Rewrites the head of the built index.html for one number.
+ * Rewrites the built index.html for another page: its head, and the text inside #root.
  */
 
-import { formatNumber } from '../lib/format';
 import type { NumberFacts } from '@sequentyol/math';
-import { passportMeta } from '../lib/meta';
-import { SITE_ORIGIN } from '../lib/passportPath';
+import { formatNumber } from '../lib/format';
+import { passportMeta, type PageMeta } from '../lib/meta';
+import { structuredData, type Topic } from './structuredData';
 
 const ENTITIES: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -25,18 +25,9 @@ function setContent(html: string, attribute: 'name' | 'property', key: string, c
   return html.replace(tag, (_match, open: string) => open + escapeHtml(content));
 }
 
-export function renderPassportHtml(html: string, facts: NumberFacts): string {
-  const { title, description, canonical, robots } = passportMeta(facts);
-  const jsonLd = scriptJson({
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: title,
-    description,
-    url: canonical,
-    about: { '@type': 'Thing', name: `The number ${formatNumber(facts.n)}` },
-    isPartOf: { '@type': 'WebSite', name: 'Sequentyol', url: `${SITE_ORIGIN}/` },
-    publisher: { '@type': 'Organization', name: 'Inceptyon Labs', url: 'https://inceptyon.io/' },
-  });
+export function withHead(html: string, meta: PageMeta, topic?: Topic): string {
+  const { title, description, canonical, robots } = meta;
+  const jsonLd = scriptJson(structuredData(meta, topic));
 
   let page = html
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
@@ -44,13 +35,23 @@ export function renderPassportHtml(html: string, facts: NumberFacts): string {
     .replace(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, (_match, open: string, close: string) =>
       open + jsonLd + close
     );
-  page = setContent(page, 'name', 'title', title);
   page = setContent(page, 'name', 'description', description);
   page = setContent(page, 'name', 'robots', robots);
   page = setContent(page, 'property', 'og:url', canonical);
   page = setContent(page, 'property', 'og:title', title);
   page = setContent(page, 'property', 'og:description', description);
-  page = setContent(page, 'name', 'twitter:url', canonical);
   page = setContent(page, 'name', 'twitter:title', title);
   return setContent(page, 'name', 'twitter:description', description);
+}
+
+export function withPassportHead(html: string, facts: NumberFacts): string {
+  return withHead(html, passportMeta(facts), { name: `The number ${formatNumber(facts.n)}` });
+}
+
+const EMPTY_ROOT = '<div id="root"></div>';
+
+/** Puts the drawn page in #root. main.tsx takes it over when the address is `path`. */
+export function withBody(html: string, body: string, path: string): string {
+  if (!html.includes(EMPTY_ROOT)) throw new Error(`index.html has no ${EMPTY_ROOT}`);
+  return html.replace(EMPTY_ROOT, () => `<div id="root" data-path="${escapeHtml(path)}">${body}</div>`);
 }

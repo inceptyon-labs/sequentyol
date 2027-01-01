@@ -3,9 +3,9 @@
  */
 
 import { useMemo, type ComponentProps } from 'react';
-import { Badge, Button, Panel } from '@sequentyol/ui';
+import { Badge, Button, NumberPageLink, Panel } from '@sequentyol/ui';
 import { useStore } from '../state/store';
-import { analyzeSequence, type SequenceOutcome } from '@sequentyol/math';
+import { analyzeSequence, MAX_PASSPORT, type SequenceOutcome } from '@sequentyol/math';
 import { useOpenClimb } from '../hooks/useOpenClimb';
 import { SequenceChain } from './SequenceChain';
 
@@ -49,6 +49,7 @@ export function SequencePanel() {
               <Badge variant={OUTCOME_LABEL[analysis.outcome].variant}>{OUTCOME_LABEL[analysis.outcome].label}</Badge>
               <span className="text-sm tabular-nums theme-muted">{lastSequence.chain.length.toLocaleString()} numbers</span>
             </p>
+            {first <= MAX_PASSPORT && <NumberPageLink n={first} />}
           </div>
 
           {(lastSequence.truncated || lastSequence.capped) && (

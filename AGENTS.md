@@ -79,10 +79,14 @@ The palette has one source of truth: the CSS custom properties in `packages/ui/s
 
 ### Landing
 
-- Hero, number pages (`/n/220`) and the daily number. One single-page app; `src/lib/router.tsx` handles the paths
+- Hero, number pages (`/n/220`), the daily number and five pages in `src/pages/` (listed in `src/lib/pages.ts`). One single-page app; `src/lib/router.tsx` handles the paths
+- `vite-prerender.ts` runs `src/prerender/` in the build and writes finished HTML for the home page, the five pages and every indexed number, plus both sitemaps. React hydrates it when the address matches `data-path` on `#root`
+- Prerendered components must render the same on the server: read the theme, media queries and the address through hooks with a server value (`useTheme`, `useReducedMotion`, `useHydrated`). Keep updates out of `App` while it hydrates, because React then discards the HTML of a page whose code has not loaded
+- `shell.html` is the page without content. The worker and the offline copy use it
 - The home page sections below the daily number are in `src/stories/`. `public/coral.webp` is a mask drawn from the paths of 1 to 8,000, coloured in CSS; `stories/climb276.ts` holds precomputed sizes of the 276 climb
-- `src/worker/` is bundled to `dist/_worker.js` by `vite-passports.ts`. It runs on Cloudflare for `/n/*` only (`public/_routes.json`) and rewrites the head of `index.html` per number
-- `/n/1` to `/n/1000` are indexable; higher numbers are `noindex` (`src/lib/siteLinks.ts`)
+- `src/worker/` is bundled to `dist/_worker.js`. It runs on Cloudflare for `/n/*` only (`public/_routes.json`), sends the finished file of an indexed number and rewrites the head of `shell.html` for the others
+- `/n/1` to `/n/1000` and the numbers in `LARGER_INDEXED` are indexable; the rest are `noindex` (`src/lib/siteLinks.ts`)
+- The record step counts on the unsolved page come from factordb.com and carry the date they were read
 - The daily number depends on the pool and seed in `src/daily/numberForDay.ts`. Changing either changes everyone's number
 - LocalStorage key: `sequentyol:daily:v1`
 
@@ -178,6 +182,8 @@ Cloudflare Pages with three separate projects:
 - `sequentyol-landing` → `apps/landing/dist`
 - `sequentyol-alyqon` → `apps/alyqon/dist`
 - `sequentyol-collatz` → `apps/collatz/dist`
+
+Alyqon and Collatz put a static frame (`src/shell.tsx`: name, explanation, links) in `index.html` during the build (`scripts/vite-shell.mjs`), and the app replaces it. It shares `components/Frame.tsx` with the app, so both keep the same layout.
 
 Each build emits `sw.js` (`scripts/vite-offline.mjs`), which precaches the site for offline use. There is no catch-all redirect: unknown paths must return `404.html`, or missing assets get cached as HTML for a year.
 

@@ -3,7 +3,7 @@
  * change is shown at once, so nothing waits for it or stays hidden without it.
  */
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useCallback, useContext, useState, type ReactNode } from 'react';
 import { LazyMotion, MotionConfig, type FeatureBundle } from 'motion/react';
 
 /** Small parts: thumbs, rows, notices */
@@ -31,7 +31,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
     await whenIdle();
     try {
       const { default: features } = await import('./features');
-      setReady(true);
+      startTransition(() => setReady(true));
       return features;
     } catch {
       return new Promise(() => undefined);

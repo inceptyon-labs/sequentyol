@@ -3,6 +3,8 @@
  */
 
 import { LongNumber } from '@sequentyol/ui';
+import { PAGES } from '../lib/pages';
+import { AppLink } from '../lib/router';
 import { LAST_TERM, TERM_SIZES } from './climb276';
 
 const WIDTH = 1000;
@@ -24,7 +26,7 @@ export function ClimbStory() {
         </h2>
         <div>
           <p className="theme-muted sm:text-lg">
-            Keep adding up its divisors and it keeps growing. After {STEPS} steps it has {DIGITS} digits:
+            Keep adding up its divisors and it grows, shrinks, then grows again. After {STEPS} steps it has {DIGITS} digits:
           </p>
           <p className="mt-3 text-lg font-semibold tabular-nums theme-heading sm:text-xl">
             <LongNumber value={LAST_TERM} />
@@ -33,6 +35,11 @@ export function ClimbStory() {
             <a href="https://alyqon.sequentyol.com/?climb=276" className="font-medium theme-link">
               Climb further in Alyqon
             </a>
+          </p>
+          <p className="mt-2">
+            <AppLink href={PAGES.unsolved.path} className="font-medium theme-link">
+              Four more numbers like 276
+            </AppLink>
           </p>
         </div>
       </div>

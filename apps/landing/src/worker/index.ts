@@ -1,13 +1,14 @@
 /**
  * Cloudflare Pages worker for /n/* (see public/_routes.json).
  *
- * Sends the built index.html with the head rewritten for one number, so links
- * shared in chats and search results describe that number.
+ * Numbers that search engines index have a finished HTML file from the build.
+ * For the others it sends the empty page with the head rewritten for the
+ * number, so links shared in chats still describe it.
  */
 
 import { getNumberFacts } from '@sequentyol/math';
-import { isIndexed, parsePassportPath, SITE_ORIGIN } from '../lib/passportPath';
-import { renderPassportHtml } from './html';
+import { isIndexed, parsePassportPath } from '../lib/passportPath';
+import { withPassportHead } from '../prerender/html';
 
 interface Env {
   /** The static files of this deployment, served with the rules in _headers. */
@@ -21,8 +22,7 @@ const REDIRECT_CACHE = 'public, max-age=86400';
 /** The site's security headers, without those that describe the original file. */
 function siteHeaders(asset: Response): Headers {
   const headers = new Headers(asset.headers);
-  // _headers names the home page as canonical for every path.
-  for (const name of ['link', 'etag', 'content-length', 'content-encoding']) headers.delete(name);
+  for (const name of ['etag', 'content-length', 'content-encoding']) headers.delete(name);
   return headers;
 }
 
@@ -40,9 +40,11 @@ export default {
       return new Response(missing.body, { status: 404, headers });
     }
 
-    const home = await env.ASSETS.fetch(new URL('/', url));
-    if (!home.ok) return home;
-    const headers = siteHeaders(home);
+    if (path.kind === 'number' && isIndexed(path.n)) return env.ASSETS.fetch(request);
+
+    const shell = await env.ASSETS.fetch(new URL('/shell', url));
+    if (!shell.ok) return shell;
+    const headers = siteHeaders(shell);
 
     if (path.kind === 'redirect') {
       headers.delete('content-type');
@@ -51,10 +53,9 @@ export default {
       return new Response(null, { status: 301, headers });
     }
 
-    headers.set('link', `<${SITE_ORIGIN}${url.pathname}>; rel="canonical"`);
     headers.set('cache-control', PAGE_CACHE);
-    if (!isIndexed(path.n)) headers.set('x-robots-tag', 'noindex, nofollow');
-    const page = renderPassportHtml(await home.text(), getNumberFacts(path.n));
+    headers.set('x-robots-tag', 'noindex, nofollow');
+    const page = withPassportHead(await shell.text(), getNumberFacts(path.n));
     return new Response(request.method === 'HEAD' ? null : page, { headers });
   },
 };

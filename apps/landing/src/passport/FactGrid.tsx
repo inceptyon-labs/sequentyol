@@ -7,7 +7,8 @@ import { PassportLink } from '../components/PassportLink';
 import { formatFactors, formatNumber, listDivisors } from '../lib/format';
 import { MAX_PASSPORT, type NumberFacts } from '@sequentyol/math';
 
-const SHOWN_DIVISORS = 24;
+/** Enough for every number up to 1,000. */
+const SHOWN_DIVISORS = 32;
 
 const COMPARISONS = {
   deficient: 'less than',
@@ -56,9 +57,9 @@ export function FactGrid({ facts }: { facts: NumberFacts }) {
       <Fact label="Sum of smaller divisors" value={<LinkedNumber n={aliquotSum} />}>
         {classification && `That is ${COMPARISONS[classification]} ${name}, so it is ${classification}.`}
       </Fact>
-      <Fact label="Friend" value={friend === null ? 'None' : <LinkedNumber n={friend} />}>
+      <Fact label="Amicable partner" value={friend === null ? 'None' : <LinkedNumber n={friend} />}>
         {friend === null
-          ? 'Two numbers are friends when the smaller divisors of each add up to the other.'
+          ? 'Two numbers are amicable when the smaller divisors of each add up to the other.'
           : `The smaller divisors of ${name} add up to ${formatNumber(friend)}, and the other way round.`}
       </Fact>
       <Fact label="Number families" value={families.length > 0 ? families.join(', ') : 'None'}>

@@ -26,6 +26,15 @@ const MAX_ALIQUOT_VALUE = 1_000_000_000_000;
 const MAX_ALIQUOT_STEPS = 1024;
 const MIN_LOOP_POINTS = 9;
 
+/**
+ * Every start below 1,000 whose aliquot sequence nobody has followed to an end
+ * (OEIS A131884). The first five are the known cases; the others join them.
+ */
+export const UNSOLVED = [276, 552, 564, 660, 966] as const;
+export const JOINS_UNSOLVED = [306, 396, 696, 780, 828, 888, 996] as const;
+
+const isUnsolved = (n: number) => [...UNSOLVED, ...JOINS_UNSOLVED].some((start) => start === n);
+
 const cache = new AliquotCache();
 
 export function collatzView({ n, collatzSteps, collatzPeak }: NumberFacts): SequenceView {
@@ -66,8 +75,8 @@ function describeLoop(n: number, cycle: readonly number[], stepsBefore: number):
   }
   if (cycle.length === 2) {
     const pair = `${formatNumber(first)} and ${formatNumber(second)}`;
-    const reason = 'They are amicable: the smaller divisors of each add up to the other.';
-    return [inside ? `${pair} are friends` : `Reaches the friends ${pair} ${after}`, reason];
+    const reason = 'The smaller divisors of each add up to the other.';
+    return [inside ? `${pair} are amicable` : `Reaches the amicable pair ${pair} ${after}`, reason];
   }
   return [
     inside ? `${formatNumber(n)} is in a loop of ${cycle.length} numbers` : `Reaches a loop of ${cycle.length} numbers ${after}`,
@@ -96,7 +105,7 @@ export function aliquotView(n: number): SequenceView {
       headline: result.truncated
         ? `Grows past 1 trillion after ${plural(steps, 'step')}`
         : `Still going after ${plural(steps, 'step')}`,
-      detail: 'We stop counting there.',
+      detail: isUnsolved(n) ? 'Nobody knows how this sequence ends.' : 'The chart stops there, but the sequence goes on.',
     };
   }
 

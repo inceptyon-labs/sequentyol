@@ -29,7 +29,7 @@ This monorepo deploys 3 separate Cloudflare Pages projects from the same reposit
 
 **Custom domain:** `sequentyol.com` and `www.sequentyol.com`
 
-**Server code:** the build also writes `_worker.js`, which Pages runs for `/n/*` only (see `apps/landing/public/_routes.json`). Those requests count toward the Workers request quota; everything else is served as static files. To test it locally:
+**Server code:** the build also writes `_worker.js`, which Pages runs for `/n/*` only (see `apps/landing/public/_routes.json`). It sends the finished page of an indexed number, and the empty page with a rewritten head for any other. Those requests count toward the Workers request quota; everything else is served as static files. To test it locally:
 
 ```bash
 pnpm --filter @sequentyol/landing build

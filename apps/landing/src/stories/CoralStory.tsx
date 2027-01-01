@@ -1,3 +1,5 @@
+import { PAGES } from '../lib/pages';
+import { AppLink } from '../lib/router';
 import { useNear } from './useNear';
 
 const COUNT = 8000;
@@ -26,6 +28,11 @@ export function CoralStory() {
             <a href={LINK} className="font-medium theme-link">
               Change the angles and print it
             </a>
+          </p>
+          <p className="mt-2">
+            <AppLink href={PAGES.coral.path} className="font-medium theme-link">
+              How it is drawn
+            </AppLink>
           </p>
         </div>
       </div>

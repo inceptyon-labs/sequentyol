@@ -3,7 +3,8 @@
  */
 
 import { useMemo } from 'react';
-import { Badge } from '@sequentyol/ui';
+import { MAX_PASSPORT } from '@sequentyol/math';
+import { Badge, NumberPageLink } from '@sequentyol/ui';
 import { useCollatzStore } from '../state/store';
 import { getRecordInfo, type CollatzResult } from '../core';
 import { JumpToNumber } from './sequence/JumpToNumber';
@@ -58,6 +59,8 @@ export function SequencePanel() {
           </h2>
 
           <SequenceStats result={currentSequence} />
+
+          {currentSequence.startValue <= MAX_PASSPORT && <NumberPageLink n={currentSequence.startValue} />}
 
           <div className="flex flex-wrap gap-2 empty:hidden">
             {recordInfo?.isStoppingTimeRecord && (

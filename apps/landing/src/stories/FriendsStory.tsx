@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { SegmentedControl } from '@sequentyol/ui';
 import { properDivisors } from '@sequentyol/math';
 import { formatNumber } from '../lib/format';
+import { PAGES } from '../lib/pages';
+import { AppLink } from '../lib/router';
 
 const PAIRS = { '220': 284, '1184': 1210, '2620': 2924 } as const;
 type First = keyof typeof PAIRS;
@@ -44,11 +46,16 @@ export function FriendsStory() {
             <h2 id="friends-title" className="title-2">
               Some numbers have a friend
             </h2>
-            <p className="lead mt-2">Add up everything that divides one of them, except itself, and you get the other.</p>
+            <p className="lead mt-2">Add up everything that divides one of them, except itself, and you get the other. Mathematicians call them amicable numbers.</p>
             <p className="mt-4">
               <a href="https://alyqon.sequentyol.com/?view=friends" className="font-medium theme-link">
                 Search for more in Alyqon
               </a>
+            </p>
+            <p className="mt-2">
+              <AppLink href={PAGES.families.path} className="font-medium theme-link">
+                Perfect, amicable and sociable numbers explained
+              </AppLink>
             </p>
           </div>
           <SegmentedControl label="Pair of friends" options={OPTIONS} value={first} onChange={setFirst} className="w-full max-w-md" />

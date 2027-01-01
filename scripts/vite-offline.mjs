@@ -15,7 +15,7 @@ import { join } from 'node:path';
 /** Files in public/ that only crawlers, social cards or Cloudflare read. */
 const NOT_CACHED = /^(_|robots\.txt|sitemap\.xml|og-image|404\.html|.*\.map$)/;
 
-function serviceWorker(name, version, files) {
+function serviceWorker(name, version, files, shell) {
   return `const PREFIX = ${JSON.stringify(`${name}-`)};
 const CACHE = PREFIX + ${JSON.stringify(version)};
 const FILES = ${JSON.stringify(files)};
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/cdn-cgi/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match('/', MATCH))));
+    event.respondWith(fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match(${JSON.stringify(shell)}, MATCH))));
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(caches.match(request, MATCH).then((hit) => hit || fetch(request)));
   } else {
@@ -57,7 +57,8 @@ self.addEventListener('fetch', (event) => {
 `;
 }
 
-export function offline(name) {
+/** `shell` is the address of the page that answers every path when there is no connection. */
+export function offline(name, { shell = '/' } = {}) {
   let publicDir = '';
   return {
     name: 'sequentyol-offline',
@@ -73,7 +74,7 @@ export function offline(name) {
         for (const fileName of Object.keys(bundle).sort()) {
           const item = bundle[fileName];
           hash.update(fileName).update(item.type === 'chunk' ? item.code : item.source);
-          if (!fileName.endsWith('.map')) files.push(fileName === 'index.html' ? '/' : `/${fileName}`);
+          if (!fileName.endsWith('.map')) files.push(fileName === 'index.html' ? shell : `/${fileName}`);
         }
         for (const fileName of readdirSync(publicDir).sort()) {
           if (NOT_CACHED.test(fileName)) continue;
@@ -81,7 +82,7 @@ export function offline(name) {
           files.push(`/${fileName}`);
         }
         const version = hash.digest('hex').slice(0, 12);
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: serviceWorker(name, version, files) });
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: serviceWorker(name, version, files, shell) });
       },
     },
   };

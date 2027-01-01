@@ -27,7 +27,7 @@ These tools are for anyone who's ever stared at a sequence and wondered *where d
 <td align="center" width="50%">
 <img src="apps/landing/public/collatz.webp" alt="Collatz" width="80" /><br/>
 <h3><a href="https://collatz.sequentyol.com">Collatz</a></h3>
-<p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Race up to five numbers to 1, change the rule and look for new loops, or print thousands of paths as a poster. Every number eventually reaches 1—but the journey is where the magic lives.</p>
+<p>Explore the famous 3n+1 problem. Watch numbers rise and fall through hailstone sequences, visualize the branching tree of all paths to 1, and hunt for record-breaking stopping times. Race up to five numbers to 1, change the rule and look for new loops, or print thousands of paths as a poster. Every number anyone has tried reaches 1—but the journey is where the magic lives.</p>
 </td>
 <td align="center" width="50%">
 <img src="apps/landing/public/alyqon.webp" alt="Alyqon" width="80" /><br/>
@@ -37,7 +37,7 @@ These tools are for anyone who's ever stared at a sequence and wondered *where d
 </tr>
 </table>
 
-The [landing page](https://sequentyol.com) shows both sequences for any number you type, has a page for every number up to a billion (try [220](https://sequentyol.com/n/220)), and a new number to guess each day.
+The [landing page](https://sequentyol.com) shows both sequences for any number you type, has a page for every number up to a billion (try [220](https://sequentyol.com/n/220)), and a new number to guess each day. It also explains [the sequences nobody has solved](https://sequentyol.com/unsolved-aliquot-sequences), [perfect, amicable and sociable numbers](https://sequentyol.com/perfect-amicable-sociable-numbers) and [how the coral is drawn](https://sequentyol.com/collatz-coral).
 
 ---
 
@@ -106,4 +106,4 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for Cloudflare Pages deployment instruction
 
 ## License
 
-MIT
+[MIT](./LICENSE)

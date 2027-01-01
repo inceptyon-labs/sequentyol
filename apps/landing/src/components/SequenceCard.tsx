@@ -6,7 +6,7 @@ import { formatNumber } from '../lib/format';
 import type { SequenceView } from '../lib/sequences';
 import { SequenceChart } from './chart/SequenceChart';
 import { useReveal } from './chart/useReveal';
-import { SEQUENCES } from './sequenceInfo';
+import { explorerLink, SEQUENCES } from './sequenceInfo';
 
 interface SequenceCardProps {
   view: SequenceView;
@@ -16,7 +16,8 @@ interface SequenceCardProps {
 }
 
 export function SequenceCard({ view, showList = false, heading: Heading = 'h2' }: SequenceCardProps) {
-  const { name, rule, app, url } = SEQUENCES[view.kind];
+  const { name, rule } = SEQUENCES[view.kind];
+  const link = explorerLink(view);
   const progress = useReveal(`${view.kind}:${view.n}`, view.values.length);
   const n = formatNumber(view.n);
 
@@ -35,7 +36,8 @@ export function SequenceCard({ view, showList = false, heading: Heading = 'h2' }
         className="mt-1 sm:mt-3 h-24 sm:h-52"
       />
 
-      <div className={`transition-opacity duration-300 ${progress < 1 ? 'opacity-0' : 'opacity-100'}`}>
+      {/* In the daily game the line is drawn before the answer shows. On a number page the text is there from the start. */}
+      <div className={`transition-opacity duration-300 ${progress < 1 && !showList ? 'opacity-0' : 'opacity-100'}`}>
         <p className="mt-1 sm:mt-2 sm:text-lg font-semibold theme-heading">{view.headline}</p>
         <p className="text-xs sm:text-sm theme-muted min-h-8 sm:min-h-5">
           {view.detail} {view.note}
@@ -51,8 +53,8 @@ export function SequenceCard({ view, showList = false, heading: Heading = 'h2' }
           </p>
         </details>
       )}
-      <a href={url + view.n} className="inline-block mt-1 sm:mt-2 text-sm font-medium theme-link">
-        Open {n} in {app}
+      <a href={link.href} className="inline-block mt-1 sm:mt-2 text-sm font-medium theme-link">
+        {link.text}
       </a>
     </article>
   );

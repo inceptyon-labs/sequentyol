@@ -24,10 +24,8 @@
     </script>
 
     <!-- Primary Meta Tags -->
-    <title>Sequentyol - Interactive Mathematical Sequence Visualizations</title>
-    <meta name="title" content="Sequentyol - Interactive Mathematical Sequence Visualizations" />
-    <meta name="description" content="Explore beautiful interactive visualizations of mathematical sequences. Discover aliquot sums, Collatz conjecture, and more through engaging graph explorations." />
-    <meta name="keywords" content="mathematical sequences, number theory, Collatz conjecture, aliquot sums, perfect numbers, visualization, interactive mathematics, educational math tools" />
+    <title>Collatz and Aliquot Sequence Visualizer | Sequentyol</title>
+    <meta name="description" content="Type a number to see its Collatz and aliquot sequences as charts. Guess the daily number, race numbers to 1, or look up factors and divisors. Free, no account." />
     <meta name="author" content="Inceptyon Labs" />
     <meta name="robots" content="index, follow" />
 
@@ -46,12 +44,12 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sequentyol.com/" />
-    <meta property="og:title" content="Sequentyol - Interactive Mathematical Sequence Visualizations" />
-    <meta property="og:description" content="Explore beautiful interactive visualizations of mathematical sequences. Discover aliquot sums, Collatz conjecture, and more." />
+    <meta property="og:title" content="Collatz and Aliquot Sequence Visualizer | Sequentyol" />
+    <meta property="og:description" content="Type a number to see its Collatz and aliquot sequences as charts. Guess the daily number, race numbers to 1, or look up factors and divisors. Free, no account." />
     <meta property="og:image" content="https://sequentyol.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Sequentyol - Interactive Mathematical Sequence Visualizations" />
+    <meta property="og:image:alt" content="The Collatz and aliquot sequences of 330 as two lines on one chart" />
     <meta property="og:site_name" content="Sequentyol" />
     <meta property="og:locale" content="en_US" />
 
@@ -59,31 +57,41 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@inceptyonlabs" />
     <meta name="twitter:creator" content="@inceptyonlabs" />
-    <meta name="twitter:url" content="https://sequentyol.com/" />
-    <meta name="twitter:title" content="Sequentyol - Interactive Mathematical Sequence Visualizations" />
-    <meta name="twitter:description" content="Explore beautiful interactive visualizations of mathematical sequences." />
+    <meta name="twitter:title" content="Collatz and Aliquot Sequence Visualizer | Sequentyol" />
+    <meta name="twitter:description" content="Type a number to see its Collatz and aliquot sequences as charts. Guess the daily number, race numbers to 1, or look up factors and divisors. Free, no account." />
     <meta name="twitter:image" content="https://sequentyol.com/og-image.png" />
-    <meta name="twitter:image:alt" content="Sequentyol - Interactive Mathematical Sequence Visualizations" />
+    <meta name="twitter:image:alt" content="The Collatz and aliquot sequences of 330 as two lines on one chart" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Sequentyol",
-      "description": "Interactive mathematical sequence visualizations. Explore aliquot sums, Collatz conjecture, and more through beautiful graph explorations.",
-      "url": "https://sequentyol.com/",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Inceptyon Labs",
-        "url": "https://inceptyon.io/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://sequentyol.com/apple-touch-icon.png",
-          "width": 180,
-          "height": 180
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://sequentyol.com/#website",
+          "name": "Sequentyol",
+          "url": "https://sequentyol.com/",
+          "description": "Interactive pictures of number sequences: the Collatz conjecture, aliquot sequences, and a page for every number.",
+          "inLanguage": "en",
+          "sameAs": [
+            "https://github.com/inceptyon-labs/sequentyol"
+          ],
+          "publisher": {
+            "@id": "https://inceptyon.io/#organization"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://inceptyon.io/#organization",
+          "name": "Inceptyon Labs",
+          "url": "https://inceptyon.io/",
+          "sameAs": [
+            "https://github.com/inceptyon-labs",
+            "https://x.com/inceptyonlabs"
+          ]
         }
-      }
+      ]
     }
     </script>
 

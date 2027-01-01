@@ -9,15 +9,15 @@ import { formatNumber } from '../lib/format';
 import { aliquotView, collatzView, type SequenceView } from '../lib/sequences';
 import { TwinChart } from './chart/TwinChart';
 import { PassportLink } from './PassportLink';
-import { SEQUENCES } from './sequenceInfo';
+import { explorerLink, SEQUENCES } from './sequenceInfo';
 import type { YourNumber } from './useYourNumber';
 
 /** Shorter numbers keep the size of a four-digit one. */
 const MIN_DIGITS = 4;
 
 function Result({ view }: { view: SequenceView }) {
-  const { name, rule, app, url } = SEQUENCES[view.kind];
-  const n = formatNumber(view.n);
+  const { name, rule } = SEQUENCES[view.kind];
+  const link = explorerLink(view);
   return (
     <section aria-label={name} className={`min-w-0 series-${view.kind}`}>
       <h2 className="flex items-center gap-2 font-semibold theme-heading">
@@ -29,8 +29,8 @@ function Result({ view }: { view: SequenceView }) {
       <p className="text-sm theme-muted sm:min-h-10">
         {view.detail} {view.note}
       </p>
-      <a href={url + view.n} className="mt-1 inline-block text-sm font-medium theme-link">
-        Open {n} in {app}
+      <a href={link.href} className="mt-1 inline-block text-sm font-medium theme-link">
+        {link.text}
       </a>
     </section>
   );

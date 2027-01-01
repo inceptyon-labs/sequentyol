@@ -28,7 +28,7 @@ export const RESULTS: Record<RuleKey, RuleResult> = {
   },
   '3,-1': {
     label: '3n − 1',
-    summary: 'Take 1 away instead of adding it, and there are three loops. Each one catches about a third of the numbers.',
+    summary: 'Take 1 away instead of adding it, and the numbers from 1 to 10,000 end in three loops. Each one catches about a third of them.',
     loops: [
       { members: [1, 2], starts: 3244 },
       { members: [5, 14, 7, 20, 10], starts: 3213 },

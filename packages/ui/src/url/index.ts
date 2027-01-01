@@ -4,6 +4,7 @@
 
 /** Reads a whole number from the query string, or null when absent or malformed. */
 export function readIntegerParam(name: string, max = Number.MAX_SAFE_INTEGER): number | null {
+  if (typeof window === 'undefined') return null;
   const raw = new URLSearchParams(window.location.search).get(name);
   if (raw === null || !/^\d+$/.test(raw)) return null;
   const value = Number(raw);

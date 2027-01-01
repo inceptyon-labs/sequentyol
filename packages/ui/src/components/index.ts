@@ -1,6 +1,7 @@
 export { Button, type ButtonVariant, type ButtonSize } from './Button';
 export { Input } from './Input';
 export { LongNumber } from './LongNumber';
+export { NumberPageLink } from './NumberPageLink';
 export { Panel } from './Panel';
 export { Badge, type BadgeVariant } from './Badge';
 export { SegmentedControl, type SegmentedOption } from './SegmentedControl';

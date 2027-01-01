@@ -1,13 +1,15 @@
 /**
- * The site has two kinds of page, so the address bar is the whole router.
+ * The site has few kinds of page, so the address bar is the whole router.
  */
 
 import { startTransition, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react';
+import { pageAt, type PageId } from './pages';
 import { parsePassportPath } from './passportPath';
 
 export type Route =
   | { readonly view: 'home' }
   | { readonly view: 'number'; readonly n: number }
+  | { readonly view: 'page'; readonly page: PageId }
   | { readonly view: 'missing' };
 
 const NAVIGATE = 'sequentyol:navigate';
@@ -15,6 +17,8 @@ const NAVIGATE = 'sequentyol:navigate';
 /** Offline, the service worker answers every address with this app, so all paths must resolve. */
 function currentRoute(): Route {
   const { pathname, search, hash } = window.location;
+  const page = pageAt(pathname);
+  if (page) return { view: 'page', page };
   if (!pathname.startsWith('/n/')) return { view: 'home' };
   const path = parsePassportPath(pathname);
   if (path.kind === 'invalid') return { view: 'missing' };
@@ -43,8 +47,9 @@ interface Arrival {
   readonly by: 'load' | 'link' | 'history';
 }
 
-export function useRoute(): Arrival {
-  const [arrival, setArrival] = useState<Arrival>(() => ({ route: currentRoute(), by: 'load' }));
+/** `prerendered` is the page to start from where there is no address bar, in the build. */
+export function useRoute(prerendered?: Route): Arrival {
+  const [arrival, setArrival] = useState<Arrival>(() => ({ route: prerendered ?? currentRoute(), by: 'load' }));
 
   useEffect(() => {
     // A transition keeps the old page on screen until the new page's code has loaded.

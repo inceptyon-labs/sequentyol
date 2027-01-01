@@ -5,8 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Badge, Button, ShareButton, useFocusTrap, useMotionReady, type BadgeVariant } from '@sequentyol/ui';
-import { getNumberProperties, primeFactorization, properDivisors } from '@sequentyol/math';
+import { Badge, Button, NumberPageLink, ShareButton, useFocusTrap, useMotionReady, type BadgeVariant } from '@sequentyol/ui';
+import { getNumberProperties, MAX_PASSPORT, primeFactorization, properDivisors } from '@sequentyol/math';
 import { useOpenClimb } from '../hooks/useOpenClimb';
 import { MAX_SEQUENCE_VALUE } from '../state/computeActions';
 import { graphLink } from '../state/links';
@@ -147,11 +147,12 @@ function NodeDialog({ node }: { node: ANode }) {
         )}
 
         {value > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={() => openClimb(value)}>
               Climb from here
             </Button>
             {value <= MAX_SEQUENCE_VALUE && <ShareButton url={graphLink(value)} />}
+            {value <= MAX_PASSPORT && <NumberPageLink n={value} />}
           </div>
         )}
       </m.div>

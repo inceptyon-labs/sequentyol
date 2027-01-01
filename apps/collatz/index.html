@@ -24,10 +24,8 @@
     </script>
 
     <!-- Primary Meta Tags -->
-    <title>Collatz Visualizer | Sequentyol - Interactive 3n+1 Problem Explorer</title>
-    <meta name="title" content="Collatz Visualizer | Sequentyol - Interactive 3n+1 Problem Explorer" />
-    <meta name="description" content="Interactive visualization of the Collatz conjecture (3n+1 problem). Explore sequences, stopping times, record holders, and reverse trees through beautiful graph visualizations." />
-    <meta name="keywords" content="Collatz conjecture, 3n+1 problem, hailstone sequence, stopping time, number theory, mathematical visualization, reverse tree, interactive mathematics" />
+    <title>Collatz Conjecture Visualizer (3n + 1) | Sequentyol</title>
+    <meta name="description" content="Graph every Collatz step from your number to 1, race up to five numbers, see which numbers lead to a target, or swap 3n + 1 for your own rule. Free, no account." />
     <meta name="author" content="Inceptyon Labs" />
     <meta name="robots" content="index, follow" />
 
@@ -50,12 +48,12 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://collatz.sequentyol.com/" />
-    <meta property="og:title" content="Collatz Visualizer | Sequentyol" />
-    <meta property="og:description" content="Interactive visualization of the Collatz conjecture (3n+1 problem). Explore sequences, stopping times, record holders, and reverse trees." />
+    <meta property="og:title" content="Collatz Conjecture Visualizer (3n + 1) | Sequentyol" />
+    <meta property="og:description" content="Graph every Collatz step from your number to 1, race up to five numbers, see which numbers lead to a target, or swap 3n + 1 for your own rule. Free, no account." />
     <meta property="og:image" content="https://collatz.sequentyol.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Collatz Visualizer - Interactive 3n+1 Problem Explorer" />
+    <meta property="og:image:alt" content="The paths of the numbers 1 to 2,000 drawn as coral" />
     <meta property="og:site_name" content="Collatz Visualizer" />
     <meta property="og:locale" content="en_US" />
 
@@ -63,41 +61,64 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@inceptyonlabs" />
     <meta name="twitter:creator" content="@inceptyonlabs" />
-    <meta name="twitter:url" content="https://collatz.sequentyol.com/" />
-    <meta name="twitter:title" content="Collatz Visualizer | Sequentyol" />
-    <meta name="twitter:description" content="Interactive visualization of the Collatz conjecture (3n+1 problem). Explore sequences, stopping times, record holders, and reverse trees." />
+    <meta name="twitter:title" content="Collatz Conjecture Visualizer (3n + 1) | Sequentyol" />
+    <meta name="twitter:description" content="Graph every Collatz step from your number to 1, race up to five numbers, see which numbers lead to a target, or swap 3n + 1 for your own rule. Free, no account." />
     <meta name="twitter:image" content="https://collatz.sequentyol.com/og-image.png" />
-    <meta name="twitter:image:alt" content="Collatz Visualizer - Interactive 3n+1 Problem Explorer" />
+    <meta name="twitter:image:alt" content="The paths of the numbers 1 to 2,000 drawn as coral" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Collatz Visualizer",
-      "description": "Interactive visualization of the Collatz conjecture (3n+1 problem). Explore sequences, stopping times, record holders, and reverse trees.",
-      "url": "https://collatz.sequentyol.com/",
-      "applicationCategory": "EducationalApplication",
-      "operatingSystem": "Web Browser",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Inceptyon Labs",
-        "url": "https://inceptyon.io/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://collatz.sequentyol.com/apple-touch-icon.png",
-          "width": 180,
-          "height": 180
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://collatz.sequentyol.com/#app",
+          "name": "Collatz Visualizer",
+          "url": "https://collatz.sequentyol.com/",
+          "description": "See every Collatz step from a number down to 1 as a graph, a reverse tree or a hailstone chart, and try rules other than 3n + 1.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "about": {
+            "@type": "Thing",
+            "name": "Collatz conjecture",
+            "sameAs": "https://en.wikipedia.org/wiki/Collatz_conjecture"
+          },
+          "featureList": [
+            "Collatz graph",
+            "Reverse tree",
+            "Hailstone chart and race for up to five numbers",
+            "Rules other than 3n + 1",
+            "Coral drawing"
+          ],
+          "screenshot": "https://collatz.sequentyol.com/og-image.png",
+          "isPartOf": {
+            "@id": "https://sequentyol.com/#website"
+          },
+          "publisher": {
+            "@id": "https://inceptyon.io/#organization"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://sequentyol.com/#website",
+          "name": "Sequentyol",
+          "url": "https://sequentyol.com/"
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://inceptyon.io/#organization",
+          "name": "Inceptyon Labs",
+          "url": "https://inceptyon.io/"
         }
-      },
-      "keywords": "Collatz conjecture, 3n+1 problem, hailstone sequence, stopping time, number theory, mathematical visualization",
-      "softwareVersion": "1.0",
-      "screenshot": "https://collatz.sequentyol.com/og-image.png"
+      ]
     }
     </script>
   </head>

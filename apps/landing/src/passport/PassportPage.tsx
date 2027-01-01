@@ -8,6 +8,7 @@ import { PassportLink } from '../components/PassportLink';
 import { SequenceCard } from '../components/SequenceCard';
 import { formatNumber } from '../lib/format';
 import { getNumberFacts, MAX_PASSPORT, type NumberFacts } from '@sequentyol/math';
+import { passportSummary } from '../lib/meta';
 import { aliquotView, collatzView } from '../lib/sequences';
 import { FactGrid } from './FactGrid';
 import { NumberSearch } from './NumberSearch';
@@ -16,7 +17,7 @@ function labels({ n, isPrime, classification, friend, isStepsRecord, isPeakRecor
   const found: string[] = [];
   if (isPrime) found.push('Prime');
   if (classification) found.push(classification.charAt(0).toUpperCase() + classification.slice(1));
-  if (friend !== null) found.push(`Friend of ${formatNumber(friend)}`);
+  if (friend !== null) found.push(`Amicable with ${formatNumber(friend)}`);
   if (n > 1 && isStepsRecord) found.push('Record number of Collatz steps');
   if (n > 1 && isPeakRecord) found.push('Record Collatz height');
   return found;
@@ -65,6 +66,7 @@ export default function PassportPage({ n }: { n: number }) {
             <Neighbour n={n + 1} arrow="right" />
           </nav>
         </div>
+        <p className="lead mx-auto mt-4 text-center md:mt-6">{passportSummary(facts)}</p>
         <ul aria-label="Kinds of number" className="mt-4 md:mt-6 flex flex-wrap justify-center gap-2">
           {labels(facts).map((label) => (
             <li key={label}>
